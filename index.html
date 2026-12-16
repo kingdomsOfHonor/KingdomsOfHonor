@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.16-1">
+<meta name="app-version" content="2026.12.16-2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -303,6 +303,13 @@ textarea.inp{resize:vertical}
 #updbar{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:rgba(24,19,13,.96);border:1px solid rgba(142,210,106,.6);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;animation:updin .35s ease-out}
 #updbar .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px}
 @keyframes updin{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#msgbox,#renbox{position:fixed;inset:0;z-index:9500;background:rgba(6,4,2,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.msgcard{width:min(440px,94vw);background:#1d1610;border:1px solid rgba(242,214,143,.4);border-radius:16px;padding:22px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}.msgcard.bad{border-color:rgba(255,122,102,.6)}.msgcard h3{margin:4px 0 10px;font-family:Cinzel,serif;color:var(--gold2)}.msgcard .msgic{font-size:38px}.msgcard .btn{margin-top:12px;min-width:160px}.msgcard .inp{text-align:center}
+.admgrid{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.4fr);gap:14px;align-items:start}@media (max-width:900px){.admgrid{grid-template-columns:1fr}}
+.admlist{display:flex;flex-direction:column;gap:4px;max-height:56vh;overflow-y:auto}.admp{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.03);cursor:pointer;font-size:13.5px}.admp>span:last-child{margin-left:auto}.admp.on,.admp:hover{border-color:var(--gold2);background:rgba(242,214,143,.08)}
+.admact h4{margin:0 0 8px}.admact+.admact{margin-top:10px}.admrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.admrow .inp{flex:1;min-width:140px}
+.admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.admg label{font-size:11.5px;color:var(--muted)}.admg .inp{margin-top:2px;padding:6px 8px}
+.admc{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line2);border-radius:9px;background:rgba(255,255,255,.03);font-size:13px}.admc>div{flex:1;min-width:200px}
 .heroes{display:grid;grid-template-columns:310px 1fr;gap:18px}
 @media (max-width:820px){.heroes{grid-template-columns:1fr}}
 .hlist{display:flex;flex-direction:column;gap:8px;max-height:660px;overflow:auto;padding-right:4px}
@@ -2359,7 +2366,7 @@ const tutOn=()=>G&&G.tut&&!G.tut.done;
 function tutAllow(t,L){if(!tutOn())return true;const s=G.tut.step;
   if(s===0)return t==='woodcutter'&&L===1;if(s===1)return t==='quarry'&&L===1;if(s===2)return t==='warehouse'&&L===1;
   if(s===3)return (t==='woodcutter'||t==='quarry'||t==='castle')&&L===2;if(s===4)return t==='harbor'&&L===1;if(s===7)return t==='tavern'&&L===1;return false;}
-function tutScreen(k){if(!tutOn())return true;const s=G.tut.step;if(k==='village'||k==='menu')return true;if(k==='harbor')return s>=5;if(k==='heroes')return s>=7;if(k==='tavern')return s>=7&&!!G.b.tavern;return false;}
+function tutScreen(k){if(k==='admin'||k==='menu')return true;if(!tutOn())return true;const s=G.tut.step;if(k==='village'||k==='menu')return true;if(k==='harbor')return s>=5;if(k==='heroes')return s>=7;if(k==='tavern')return s>=7&&!!G.b.tavern;return false;}
 function tutStartRes(){const need=[['woodcutter',1],['quarry',1],['warehouse',1],['woodcutter',2],['quarry',2],['castle',2],['harbor',1],['tavern',1]],r={wood:0,stone:0,iron:0,steel:0,gold:0,knowledge:0};need.forEach(([t,l])=>{const c=costOf(t,l);for(const k in c)r[k]+=c[k];});r.gold+=700;for(const k in r)r[k]=Math.min(capAt(0),Math.ceil(r[k]*1.1/10)*10);return r;}
 function rwHtml(rw){return Object.entries(rw).map(([k,v])=>k==='ae'?`<span class="ci">${aeIc(15)}<b style="color:#c9a6ff">${v}</b></span>`:`<span class="ci">${resIcon(k)}${fmt(v)}</span>`).join(' ');}
 function tutTick(){if(!G||!G.tut||G.tut.done)return;let ch=false;while(G.tut.step<TUT.length&&TUT[G.tut.step].ok()){const S=TUT[G.tut.step];for(const k in S.rw){if(k==='ae')G.aether=(G.aether||0)+S.rw[k];else gain(k,S.rw[k]);}toast(`📜 Schritt erledigt: ${S.t}!`,'good');G.tut.step++;ch=true;}
@@ -2686,7 +2693,7 @@ const pendScr=r=>!r?null:r.kind==='loot'?'loot':(r.area!=null&&!r.kind)?'harbor'
 const pendFor=k=>(G.pend||[]).filter(id=>pendScr(G.reports.find(r=>r.id===id))===k).length;
 function showPend(){if(!G||UI.modal)return;G.pend=(G.pend||[]).filter(id=>G.reports.some(r=>r.id===id));const id=G.pend.find(id=>pendScr(G.reports.find(r=>r.id===id))===UI.screen);if(id==null)return;G.pend=G.pend.filter(x=>x!==id);renderNav();act.fight(id);}
 function renderNav(){
-  const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['loot','⛏️','Beutezüge'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.auction?[['auction','⚖️','Auktion']]:[]),...(G.b.arena?[['arena','⚔️','Arena'],['ranking','🏆','Rangliste']]:[]),...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),['menu','⚙️','Menü']];
+  const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['loot','⛏️','Beutezüge'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.auction?[['auction','⚖️','Auktion']]:[]),...(G.b.arena?[['arena','⚔️','Arena'],['ranking','🏆','Rangliste']]:[]),...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),...(typeof NET!=='undefined'&&NET.isStaff&&NET.isStaff()?[['admin','🛡️',NET.isAdmin()?'Admin':'Moderation']]:[]),['menu','⚙️','Menü']];
   $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='harbor'&&shipExp().length&&!pendFor(k)?`<span class="badge" style="background:#2f62b5">${shipExp().length}</span>`:''}${k==='loot'&&G.exp.some(isLoot)&&!pendFor(k)?`<span class="badge" style="background:#6b8f2f">${G.exp.filter(isLoot).length}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
 }
 function updateLive(){
@@ -3463,7 +3470,7 @@ Object.assign(act,{
 /* ================= Online (Supabase) ================= */
 const NET={on:false,sb:null,user:null,profile:null,saveT:null,lastSave:0,chatSub:null,cache:{arena:[],allies:[],allyJoin:[]},busy:{}};
 NET.init=function(){try{const c=window.CB_CONFIG||{};if(c.supabaseUrl&&c.supabaseAnonKey&&window.supabase&&window.supabase.createClient&&!/DEIN|YOUR/i.test(c.supabaseUrl)){NET.sb=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});NET.on=true;}}catch(e){console.warn('Online-Modus nicht verfügbar',e);NET.on=false;}return NET.on;};
-NET.err=function(e){const m=(e&&(e.message||e.error_description||e.msg))||String(e);const map={'Invalid login credentials':'E-Mail oder Passwort ist falsch.','Email not confirmed':'Bitte bestätige zuerst deine E-Mail-Adresse (Link in deinem Postfach).','User already registered':'Für diese E-Mail gibt es schon ein Konto.','cooldown':'Abklingzeit läuft noch.','not_logged_in':'Bitte melde dich an.','username_taken':'Dieser Spielername ist schon vergeben.','name_taken':'Diesen Namen gibt es schon.','already_member':'Du bist bereits in einer Allianz.','alliance_full':'Diese Allianz ist voll (30 Mitglieder).','not_leader':'Nur der Allianzleiter darf das.','no_fighters':'Keine angemeldeten Kämpfer.','opp_no_fighters':'Die gegnerische Allianz hat keine angemeldeten Kämpfer.','not_available':'Dieses Angebot ist nicht mehr verfügbar.','own_listing':'Du kannst dein eigenes Angebot nicht kaufen.','not_expired':'Das Angebot läuft noch.','bad_hours':'Ungültige Laufzeit.','bad_price':'Ungültiger Preis.','self':'Du kannst dich nicht selbst angreifen.'};
+NET.err=function(e){const m=(e&&(e.message||e.error_description||e.msg))||String(e);const map={'Invalid login credentials':'E-Mail oder Passwort ist falsch.','Email not confirmed':'Bitte bestätige zuerst deine E-Mail-Adresse (Link in deinem Postfach).','User already registered':'Für diese E-Mail gibt es schon ein Konto.','cooldown':'Abklingzeit läuft noch.','not_logged_in':'Bitte melde dich an.','username_taken':'Dieser Spielername ist schon vergeben.','name_taken':'Diesen Namen gibt es schon.','already_member':'Du bist bereits in einer Allianz.','alliance_full':'Diese Allianz ist voll (30 Mitglieder).','not_leader':'Nur der Allianzleiter darf das.','no_fighters':'Keine angemeldeten Kämpfer.','opp_no_fighters':'Die gegnerische Allianz hat keine angemeldeten Kämpfer.','not_available':'Dieses Angebot ist nicht mehr verfügbar.','own_listing':'Du kannst dein eigenes Angebot nicht kaufen.','not_expired':'Das Angebot läuft noch.','bad_hours':'Ungültige Laufzeit.','bad_price':'Ungültiger Preis.','self':'Du kannst dich nicht selbst angreifen.','banned':'Dein Konto ist gesperrt.','muted':'Du bist im Chat stummgeschaltet.','no_permission':'Dafür fehlen dir die Rechte.'};
   for(const k in map)if(m.includes(k))return map[k];return m;};
 NET.saveKey=()=>NET.user?SAVEKEY+'_'+NET.user.id:SAVEKEY;
 /* ---------- Konto ---------- */
@@ -3495,10 +3502,11 @@ NET.logout=async function(){try{await NET.flush();}catch(e){}if(loopId)clearInte
 /* ---------- Spielstand ---------- */
 NET.afterLogin=async function(user){NET.user=user;NET.msg&&NET.msg('Lade Spielstand…');
   const {data:prof}=await NET.sb.from('profiles').select('*').eq('id',user.id).maybeSingle();NET.profile=prof;
+  const {data:st}=await NET.sb.rpc('my_status');NET.status=st||null;if(st&&tsFuture(st.banned_until))return NET.showBan(st);
   const {data:sv,error}=await NET.sb.from('saves').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)console.warn(error);
   let local=null;try{const s=localStorage.getItem(NET.saveKey());local=s?JSON.parse(s):null;}catch(e){}
   const cloud=sv&&sv.data&&sv.data.heroes?sv.data:null;G=cloud&&local?((local.lastTick||0)>(cloud.lastTick||0)?local:cloud):(cloud||local);
-  showIntro();};
+  showIntro();setTimeout(NET.poll,1500);};
 NET.queueSave=function(force){if(!NET.on||!NET.user||!G)return;clearTimeout(NET.saveT);const wait=force?300:Math.max(0,20000-(Date.now()-NET.lastSave));NET.saveT=setTimeout(NET.flush,wait);};
 NET.flush=async function(){if(!NET.on||!NET.user||!G)return;clearTimeout(NET.saveT);NET.lastSave=Date.now();const h=mainHero();
   const {error}=await NET.sb.from('saves').upsert({user_id:NET.user.id,data:G,updated_at:new Date().toISOString()});if(error)console.warn('Speichern fehlgeschlagen',error);
@@ -3560,8 +3568,110 @@ NET.patch=function(){
 NET.boot=async function(){NET.patch();NET.sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')NET.showAuth('reset');});
   if(/type=recovery/.test(location.hash))return NET.showAuth('reset');
   const {data}=await NET.sb.auth.getSession();if(data&&data.session)await NET.afterLogin(data.session.user);else NET.showAuth('login');
-  setInterval(()=>{if(G&&NET.user&&UI.screen==='alliance')NET.loadAlly();},60000);};
+  setInterval(()=>{if(G&&NET.user&&UI.screen==='alliance')NET.loadAlly();},60000);setInterval(()=>NET.poll(),60000);};
 
+
+/* ================= Spielerstatus (Sperre, Verwarnungen, Umbenennung, Gutschriften) ================= */
+NET.status=null;const tsFuture=v=>!!v&&(String(v).includes('infinity')||new Date(v)>new Date());const tsPerm=v=>!!v&&(String(v).includes('infinity')||new Date(v).getFullYear()>9000);
+NET.poll=async function(){if(!NET.on||!NET.user)return;try{
+  const {data:st}=await NET.sb.rpc('my_status');if(st){const was=NET.status;NET.status=st;if(NET.profile){NET.profile.username=st.username;NET.profile.role=st.role;}
+    if(tsFuture(st.banned_until)){NET.showBan(st);return;}
+    if(!was||was.role!==st.role)renderNav&&G&&renderNav();}
+  if(!G)return;
+  const {data:gr}=await NET.sb.rpc('claim_grants');if(gr&&gr.length)gr.forEach(g=>NET.applyGrant(g));
+  const {data:ms}=await NET.sb.from('player_messages').select('*').eq('read',false).order('id',{ascending:true}).limit(20);
+  NET.inbox=(ms||[]);NET.showInbox();
+  if(NET.status&&NET.status.must_rename)NET.showRename();
+}catch(e){console.warn('Statusabfrage',e);}};
+NET.showBan=function(st){if(loopId)clearInterval(loopId);const until=new Date(st.banned_until),perm=tsPerm(st.banned_until);
+  $('#intro').innerHTML=`<div class="ishade" style="background:rgba(10,6,4,.92)"></div><div class="ic"><h1>Kingdoms of Honor</h1><div class="aubox" style="text-align:center"><div style="font-size:42px">⛔</div><h2>Dein Konto ist gesperrt</h2>
+   <p>${perm?'Die Sperre ist <b>dauerhaft</b>.':`Die Sperre endet am <b>${until.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</b>.`}</p>${st.ban_reason?`<p class="muted">Grund: ${esc(st.ban_reason)}</p>`:''}
+   <p class="muted" style="font-size:12.5px">Wenn du glaubst, dass es sich um einen Irrtum handelt, wende dich an das Spielteam.</p><button class="btn" style="width:100%" onclick="NET.logout()">Abmelden</button></div></div>`;
+  $('#intro').classList.add('show');G=null;};
+NET.applyGrant=function(g){const p=g.payload||{},h=mainHero(),msg=[];
+  for(const k in (p.res||{})){if(!(k in G.res))continue;const v=Math.round(+p.res[k]||0);G.res[k]=Math.max(0,G.res[k]+v);msg.push(`${v>0?'+':''}${fmt(v)} ${(RES.find(r=>r.k===k)||{n:k}).n}`);}
+  if(p.aether){const v=Math.round(+p.aether);G.aether=Math.max(0,(G.aether||0)+v);msg.push(`${v>0?'+':''}${v} Aetherkristalle`);}
+  if(p.lvl&&h){const v=Math.round(+p.lvl),old=h.lvl;h.lvl=clamp(h.lvl+v,1,250);const d=h.lvl-old;if(d>0)h.pts=(h.pts||0)+d;if(d<0){h.alloc={};h.pts=h.lvl-1;}h.xp=Math.min(h.xp,xpNeed(h.lvl)-1);msg.push(`${d>0?'+':''}${d} Stufe${Math.abs(d)===1?'':'n'}`);}
+  if(p.items&&p.items.length){p.items.forEach(it=>{let i=G.inv.indexOf(null);if(i<0){G.inv.push(null);i=G.inv.length-1;}G.inv[i]=it;});msg.push(`${p.items.length} Gegenstand${p.items.length>1?'e':''}`);}
+  if(msg.length){toast(`🛡️ Vom Spielteam: ${msg.join(', ')}${g.reason?` (${g.reason})`:''}`,'good');updateTop();renderMe&&renderMe();renderScreen();save(true);}};
+NET.inbox=[];
+NET.showInbox=function(){if(!NET.inbox.length||$('#msgbox'))return;const m=NET.inbox[0];const t={warning:['⚠️','Verwarnung vom Spielteam','bad'],rename:['✏️','Bitte ändere deinen Spielernamen','bad'],info:['📜','Nachricht vom Spielteam',''],broadcast:['📣','Ankündigung',''],ban:['⛔','Sperre','bad'],grant:['🎁','Gutschrift','']}[m.kind]||['📜','Nachricht',''];
+  const d=document.createElement('div');d.id='msgbox';d.innerHTML=`<div class="msgcard ${t[2]}"><div class="msgic">${t[0]}</div><h3>${t[1]}</h3><p style="white-space:pre-wrap">${esc(m.text)}</p><div class="muted" style="font-size:12px">${m.from_name?`von ${esc(m.from_name)} · `:''}${new Date(m.created_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</div>${m.kind==='warning'?'<p class="muted" style="font-size:12.5px">Wiederholte Verstöße können zu einer Sperre führen.</p>':''}<button class="btn green" onclick="NET.ackMsg(${m.id})">Verstanden</button></div>`;document.body.appendChild(d);};
+NET.ackMsg=async function(id){const e=$('#msgbox');if(e)e.remove();NET.inbox=NET.inbox.filter(x=>x.id!==id);await NET.sb.rpc('ack_message',{p_id:id});if(NET.inbox.length)NET.showInbox();else if(NET.status&&NET.status.must_rename)NET.showRename();};
+NET.showRename=function(){if($('#msgbox')||$('#renbox'))return;const d=document.createElement('div');d.id='renbox';d.innerHTML=`<div class="msgcard bad"><div class="msgic">✏️</div><h3>Neuer Spielername erforderlich</h3><p>Das Spielteam hat dich gebeten, deinen Spielernamen „<b>${esc(NET.status.username)}</b>“ zu ändern. Du kannst weiterspielen, sobald du einen neuen Namen gewählt hast.</p><input class="inp" id="ren_in" maxlength="20" placeholder="Neuer Spielername (3–20 Zeichen)"><div id="ren_msg" class="warn" style="font-size:13px;min-height:18px;margin:6px 0"></div><button class="btn green" onclick="NET.doRename()">Namen speichern</button></div>`;document.body.appendChild(d);setTimeout(()=>$('#ren_in')&&$('#ren_in').focus(),50);};
+NET.doRename=async function(){const v=($('#ren_in').value||'').trim();if(!/^[A-Za-zÀ-ÿ0-9 _\-]{3,20}$/.test(v)){$('#ren_msg').textContent='3–20 Zeichen: Buchstaben, Zahlen, Leerzeichen, _ und -';return;}
+  const {error}=await NET.sb.rpc('rename_self',{p_name:v});if(error){$('#ren_msg').textContent=NET.err(error);return;}NET.status.must_rename=false;NET.status.username=v;if(NET.profile)NET.profile.username=v;$('#renbox').remove();toast(`✏️ Dein Spielername ist jetzt „${v}“.`,'good');};
+NET.isStaff=()=>NET.on&&NET.status&&['admin','moderator'].includes(NET.status.role);
+NET.isAdmin=()=>NET.on&&NET.status&&NET.status.role==='admin';
+/* ================= Adminpanel ================= */
+const ADM={tab:'players',q:'',list:[],sel:null,save:null,chat:[],ah:[],allies:[],log:[],busy:0};
+async function admLoad(what){if(!NET.isStaff())return;ADM.busy=1;try{
+  if(what==='players'){const {data,error}=await NET.sb.rpc('admin_players',{p_search:ADM.q||'',p_limit:200});if(error)throw error;ADM.list=data||[];if(ADM.sel)ADM.sel=ADM.list.find(p=>p.id===ADM.sel.id)||ADM.sel;}
+  if(what==='chat'){const {data,error}=await NET.sb.rpc('admin_chat',{p_limit:150});if(error)throw error;ADM.chat=data||[];}
+  if(what==='ah'){const {data,error}=await NET.sb.from('ah_listings').select('*').eq('status','active').order('created_at',{ascending:false}).limit(200);if(error)throw error;ADM.ah=data||[];}
+  if(what==='allies'){const {data,error}=await NET.sb.from('alliance_overview').select('*').order('apts',{ascending:false}).limit(300);if(error)throw error;ADM.allies=data||[];}
+  if(what==='log'){const {data,error}=await NET.sb.rpc('admin_log_list',{p_limit:200});if(error)throw error;ADM.log=data||[];}
+  if(what==='save'&&ADM.sel&&NET.isAdmin()){const {data}=await NET.sb.rpc('admin_save_summary',{p_target:ADM.sel.id});ADM.save=data;}
+}catch(e){toast('Adminpanel: '+NET.err(e),'bad');}ADM.busy=0;if(UI.screen==='admin')renderScreen();}
+async function admDo(fn,args,ok,reload){const {error}=await NET.sb.rpc(fn,args);if(error){toast(NET.err(error),'bad');return false;}toast(ok,'good');await admLoad(reload||'players');return true;}
+const admVal=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+const admReason=()=>admVal('adm_reason');
+const admDate=d=>d?new Date(d).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–';
+const admBanned=p=>tsFuture(p.banned_until);
+const admMuted=p=>p.muted_until&&new Date(p.muted_until)>new Date();
+const ROLE_N={player:'Spieler',moderator:'Moderator',admin:'Admin'};
+Object.assign(act,{
+  admTab(t){ADM.tab=t;renderScreen();admLoad(t==='players'?'players':t);},
+  admSearch(){ADM.q=admVal('adm_q');admLoad('players');},
+  admPick(id){ADM.sel=ADM.list.find(p=>p.id===id)||null;ADM.save=null;renderScreen();if(NET.isAdmin())admLoad('save');},
+  admWarn(){const r=admReason();if(!r)return toast('Bitte einen Grund angeben.','bad');admDo('admin_warn',{p_target:ADM.sel.id,p_reason:r},`⚠️ ${ADM.sel.username} wurde verwarnt.`);},
+  admRename(){admDo('admin_request_rename',{p_target:ADM.sel.id,p_reason:admReason()},`✏️ ${ADM.sel.username} muss den Namen ändern.`);},
+  admMute(){const m=parseInt(admVal('adm_mute'))||0;admDo('admin_mute',{p_target:ADM.sel.id,p_minutes:m,p_reason:admReason()},m?`🔇 ${ADM.sel.username} ist stummgeschaltet.`:`🔊 Stummschaltung aufgehoben.`);},
+  admBan(){const r=admReason();if(!r)return toast('Bitte einen Grund angeben.','bad');const v=admVal('adm_ban');const h=v==='perm'?null:parseInt(v);
+    if(UI.admConf!=='ban'){UI.admConf='ban';toast(`Nochmal auf „Sperren“ klicken, um ${ADM.sel.username} ${h?`für ${h} Std`:'dauerhaft'} zu sperren.`,'bad');setTimeout(()=>UI.admConf=null,4000);return;}UI.admConf=null;
+    admDo('admin_ban',{p_target:ADM.sel.id,p_hours:h,p_reason:r},`⛔ ${ADM.sel.username} wurde gesperrt.`);},
+  admUnban(){admDo('admin_unban',{p_target:ADM.sel.id},`✅ ${ADM.sel.username} wurde entsperrt.`);},
+  admGrant(){const res={};['wood','stone','iron','steel','gold','knowledge'].forEach(k=>{const v=parseInt(admVal('adm_g_'+k))||0;if(v)res[k]=v;});const p={};if(Object.keys(res).length)p.res=res;
+    const ae=parseInt(admVal('adm_g_ae'))||0,lv=parseInt(admVal('adm_g_lvl'))||0;if(ae)p.aether=ae;if(lv)p.lvl=lv;if(!Object.keys(p).length)return toast('Bitte mindestens einen Wert eintragen.','bad');
+    admDo('admin_grant',{p_target:ADM.sel.id,p_payload:p,p_reason:admReason()},`🎁 Gutschrift für ${ADM.sel.username} gespeichert – wird beim nächsten Abruf angewendet.`).then(ok=>{if(ok)document.querySelectorAll('.admg input').forEach(i=>i.value='');});},
+  admSetName(){const v=admVal('adm_newname');if(!v)return;admDo('admin_rename',{p_target:ADM.sel.id,p_name:v},`Name geändert in „${v}“.`);},
+  admSetRole(){const r=admVal('adm_role');admDo('admin_set_role',{p_target:ADM.sel.id,p_role:r},`Rolle von ${ADM.sel.username}: ${ROLE_N[r]}.`);},
+  admArena(){const v=parseInt(admVal('adm_arena'));if(isNaN(v))return;admDo('admin_set_arena',{p_target:ADM.sel.id,p_pts:v},'Arena-Punkte gesetzt.');},
+  admDelChat(id){admDo('admin_delete_chat',{p_id:id},'Nachricht gelöscht.','chat');},
+  admDelListing(id){const r=admVal('adm_ah_reason');admDo('admin_remove_listing',{p_id:id,p_reason:r},'Angebot entfernt, Gegenstand geht an den Verkäufer zurück.','ah');},
+  admDissolve(id,n){if(UI.admConf!=='al'+id){UI.admConf='al'+id;toast(`Nochmal klicken, um „${n}“ endgültig aufzulösen.`,'bad');setTimeout(()=>UI.admConf=null,4000);return;}UI.admConf=null;admDo('admin_dissolve_alliance',{p_id:id,p_reason:admVal('adm_al_reason')},`Allianz „${n}“ aufgelöst.`,'allies');},
+  async admBroadcast(){const t=admVal('adm_bc');if(!t)return toast('Bitte einen Text eingeben.','bad');const {data,error}=await NET.sb.rpc('admin_broadcast',{p_text:t});if(error)return toast(NET.err(error),'bad');toast(`📣 Nachricht an ${data} Spieler verschickt.`,'good');document.getElementById('adm_bc').value='';}
+});
+function admPlayerDetail(p){const adm=NET.isAdmin(),me=NET.user.id===p.id,protectedT=!adm&&p.role!=='player';
+  const badges=`${admBanned(p)?`<span class="tag" style="border-color:#ff7a66;color:#ff9a8a">⛔ gesperrt ${tsPerm(p.banned_until)?'dauerhaft':'bis '+admDate(p.banned_until)}</span>`:''}${admMuted(p)?`<span class="tag">🔇 stumm bis ${admDate(p.muted_until)}</span>`:''}${p.must_rename?'<span class="tag">✏️ muss umbenennen</span>':''}${p.warnings?`<span class="tag">⚠️ ${p.warnings} Verwarnung${p.warnings>1?'en':''}</span>`:''}`;
+  let h=`<div class="card"><h3 style="margin:0">${esc(p.username)} <span class="tag">${ROLE_N[p.role]}</span></h3><div class="muted" style="font-size:12.5px">${p.email?esc(p.email)+' · ':''}Stufe ${p.lvl} · ⚔️ ${fmt(p.power)} · 🏅 ${p.arena_pts}${p.alliance_name?' · ⚜️ '+esc(p.alliance_name):''}<br>Registriert ${admDate(p.created_at)} · zuletzt aktiv ${admDate(p.last_seen)}</div><div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${badges}</div>${p.ban_reason&&admBanned(p)?`<div class="muted" style="font-size:12px;margin-top:4px">Sperrgrund: ${esc(p.ban_reason)}</div>`:''}</div>`;
+  if(protectedT)return h+'<p class="muted">Teammitglieder kann nur ein Admin bearbeiten.</p>';
+  h+=`<div class="card admact"><h4>Moderation</h4><label class="muted" style="font-size:12px">Grund / Nachricht an den Spieler</label><input class="inp" id="adm_reason" maxlength="500" placeholder="z. B. Beleidigung im Allianzchat">
+    <div class="admrow"><button class="btn sm" onclick="act.admWarn()">⚠️ Verwarnen</button><button class="btn sm" onclick="act.admRename()">✏️ Umbenennung fordern</button></div>
+    <div class="admrow"><select class="inp" id="adm_mute"><option value="10">10 Minuten</option><option value="60">1 Stunde</option><option value="1440">1 Tag</option><option value="10080">7 Tage</option><option value="0">Aufheben</option></select><button class="btn sm" onclick="act.admMute()">🔇 Chat stummschalten</button></div>
+    <div class="admrow">${me?'<span class="muted">Du kannst dich nicht selbst sperren.</span>':`<select class="inp" id="adm_ban"><option value="1">1 Stunde</option><option value="24">1 Tag</option><option value="72">3 Tage</option><option value="168">7 Tage</option>${adm?'<option value="720">30 Tage</option><option value="perm">Dauerhaft</option>':''}</select><button class="btn sm red" onclick="act.admBan()">⛔ Sperren</button>${admBanned(p)?'<button class="btn sm green" onclick="act.admUnban()">✅ Entsperren</button>':''}`}</div></div>`;
+  if(adm){const R=['wood','stone','iron','steel','gold','knowledge'];const sv=ADM.save;
+    h+=`<div class="card admact"><h4>Geben / Nehmen <span class="muted" style="font-weight:400;font-size:12px">(negative Zahl = abziehen)</span></h4><div class="admg">${R.map(k=>`<label>${RES.find(r=>r.k===k).n}<input class="inp" type="number" id="adm_g_${k}" placeholder="0"></label>`).join('')}<label>Aetherkristalle<input class="inp" type="number" id="adm_g_ae" placeholder="0"></label><label>Stufen (Hauptcharakter)<input class="inp" type="number" id="adm_g_lvl" placeholder="0"></label></div>
+      <div class="admrow"><button class="btn sm green" onclick="act.admGrant()">🎁 Ausführen</button><span class="muted" style="font-size:12px">Wird beim Spieler innerhalb von 1 Minute angewendet (oder beim nächsten Login). Grund aus dem Feld oben wird angezeigt.</span></div>
+      ${sv?`<div class="muted" style="font-size:12px;margin-top:6px">Letzter Spielstand: ${R.map(k=>`${RES.find(r=>r.k===k).n} ${fmt(Math.floor((sv.res||{})[k]||0))}`).join(' · ')} · 💎 ${sv.aether||0} · Burg ${sv.castle||1} · ${sv.main?`${esc(sv.main.name)} St. ${sv.main.lvl}`:''}</div>`:''}</div>
+     <div class="card admact"><h4>Konto</h4><div class="admrow"><input class="inp" id="adm_newname" maxlength="20" placeholder="Neuer Spielername"><button class="btn sm" onclick="act.admSetName()">Namen ändern</button></div>
+      <div class="admrow"><select class="inp" id="adm_role">${['player','moderator','admin'].map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${ROLE_N[r]}</option>`).join('')}</select><button class="btn sm" onclick="act.admSetRole()">Rolle setzen</button></div>
+      <div class="admrow"><input class="inp" type="number" id="adm_arena" value="${p.arena_pts}"><button class="btn sm" onclick="act.admArena()">Arena-Punkte setzen</button></div></div>`;}
+  return h;}
+SCREENS.admin=()=>{if(!NET.isStaff())return sheet('Adminpanel','<p>Kein Zugriff.</p>');const adm=NET.isAdmin(),t=ADM.tab;
+  if(!ADM._init){ADM._init=1;setTimeout(()=>admLoad('players'),0);}
+  const tabs=[['players','👥 Spieler'],['chat','💬 Chat'],['ah','⚖️ Auktionen'],['allies','⚜️ Allianzen'],['log','📜 Protokoll'],...(adm?[['bc','📣 Rundnachricht']]:[])];
+  let body='';
+  if(t==='players'){const l=ADM.list;body=`<div class="admgrid"><div><form class="rksearch" onsubmit="event.preventDefault();act.admSearch()"><input class="inp" id="adm_q" value="${esc(ADM.q)}" placeholder="Spielername${adm?' oder E-Mail':''} suchen…"><button class="btn sm green">Suchen</button></form>
+     <div class="admlist">${l.length?l.map(p=>`<div class="admp ${ADM.sel&&ADM.sel.id===p.id?'on':''}" onclick="act.admPick('${p.id}')"><b>${esc(p.username)}</b>${p.role!=='player'?` <span class="tag">${ROLE_N[p.role]}</span>`:''}<span class="muted">St. ${p.lvl}</span><span>${admBanned(p)?'⛔':''}${admMuted(p)?'🔇':''}${p.must_rename?'✏️':''}${p.warnings?`⚠️${p.warnings}`:''}</span></div>`).join(''):`<p class="muted">${ADM.busy?'Lade…':'Keine Spieler gefunden.'}</p>`}</div></div>
+     <div>${ADM.sel?admPlayerDetail(ADM.sel):'<p class="muted">Wähle links einen Spieler aus.</p>'}</div></div>`;}
+  if(t==='chat')body=`<div class="admlist" style="max-height:60vh">${ADM.chat.map(c=>`<div class="admc"><span class="muted">${admDate(c.created_at)} · ⚜️ ${esc(c.alliance_name)}</span><div><b>${esc(c.username||'System')}:</b> ${esc(c.msg)}</div>${c.sys?'':`<button class="btn sm ghost" onclick="act.admDelChat(${c.id})">🗑️ Löschen</button>`}</div>`).join('')||'<p class="muted">Keine Nachrichten.</p>'}</div>`;
+  if(t==='ah')body=`<input class="inp" id="adm_ah_reason" placeholder="Grund für das Entfernen (wird dem Verkäufer angezeigt)" style="margin-bottom:8px"><div class="admlist" style="max-height:58vh">${ADM.ah.map(l=>`<div class="admc"><span class="muted">${admDate(l.created_at)} · von ${esc(l.seller_name)}</span><div><b>${esc(l.name)}</b> · St. ${l.ilvl} · ${fmt(l.price)} Gold</div><button class="btn sm ghost" onclick="act.admDelListing('${l.id}')">Entfernen</button></div>`).join('')||'<p class="muted">Keine aktiven Angebote.</p>'}</div>`;
+  if(t==='allies')body=`${adm?'<input class="inp" id="adm_al_reason" placeholder="Grund für das Auflösen" style="margin-bottom:8px">':''}<div class="admlist" style="max-height:58vh">${ADM.allies.map(a=>`<div class="admc"><div><span class="allyb">${allyLogo(a.logo||{},26)}<b>${esc(a.name)}</b></span> · 👥 ${a.members} · 🏅 ${a.apts}</div>${adm?`<button class="btn sm red" onclick="act.admDissolve('${a.id}','${esc(a.name).replace(/'/g,'')}')">Auflösen</button>`:''}</div>`).join('')||'<p class="muted">Keine Allianzen.</p>'}</div>`;
+  if(t==='log')body=`<div class="admlist" style="max-height:62vh"><table class="st" style="width:100%"><tr><th style="text-align:left">Zeit</th><th style="text-align:left">Wer</th><th style="text-align:left">Aktion</th><th style="text-align:left">Spieler</th><th style="text-align:left">Details</th></tr>${ADM.log.map(r=>`<tr><td>${admDate(r.created_at)}</td><td>${esc(r.actor_name||'')}</td><td>${esc(r.action)}</td><td>${esc(r.target_name||'')}</td><td style="font-size:12px">${esc(Object.entries(r.details||{}).map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · '))}</td></tr>`).join('')}</table></div>`;
+  if(t==='bc')body=`<p class="muted" style="margin-top:0">Diese Nachricht erscheint bei allen Spielern als Ankündigung (z. B. Wartungsarbeiten, Events).</p><textarea class="inp" id="adm_bc" rows="5" maxlength="1000" placeholder="Text der Ankündigung…"></textarea><div style="margin-top:8px"><button class="btn green" onclick="act.admBroadcast()">📣 An alle senden</button></div>`;
+  return sheet(adm?'Adminpanel':'Moderation',`<div class="altabs" style="margin:0 0 12px">${tabs.map(([k,l])=>`<button class="${t===k?'on':''}" onclick="act.admTab('${k}')">${l}</button>`).join('')}<button style="margin-left:auto" onclick="admLoad('${t==='players'?'players':t}')">${ADM.busy?'⏳':'🔄'} Aktualisieren</button></div>${body}`);
+};
 
 /* ================= Versionsprüfung (neue index.html auf GitHub) ================= */
 const APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
