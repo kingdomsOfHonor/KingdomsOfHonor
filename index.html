@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.16-5">
+<meta name="app-version" content="2026.12.16-6">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -404,6 +404,56 @@ body.vpause #village *,body.vpause #village{animation-play-state:paused!importan
 @keyframes fxpuff{from{transform:translate(-50%,-50%) scale(.4);opacity:.9}to{transform:translate(-50%,-120%) scale(2.4);opacity:0}}
 #fxl .flash{position:fixed;inset:0;background:var(--c);animation:fxfl .3s ease-out forwards}@keyframes fxfl{from{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#fxl{display:none}}
+
+/* Hafen */
+#nav .ncd{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1d4f86;color:#e8f3ff;border:1px solid #5d9ad8;border-radius:8px;font-size:10px;font-weight:800;padding:0 5px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.45);line-height:15px}
+.tcnt{display:inline-block;background:#2f62b5;color:#fff;border-radius:9px;font-size:11px;padding:0 6px;margin-left:3px}
+.hbhead{display:flex;gap:14px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(40,80,120,.22),rgba(0,0,0,.18));margin-bottom:10px;flex-wrap:wrap}
+.hbship{width:120px;height:80px;border-radius:12px;overflow:hidden;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.hbboat{animation:hbbob 3.2s ease-in-out infinite;transform-origin:58px 55px}@keyframes hbbob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(2px) rotate(1.5deg)}}
+.hbstats{display:flex;gap:18px;flex-wrap:wrap;align-items:center;flex:1}.hbstats>div{display:flex;flex-direction:column;gap:3px}.hbstats .lb{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.hbslots{display:flex;gap:3px}.hbslots i{font-style:normal;font-size:15px;opacity:.25;filter:grayscale(1)}.hbslots i.on{opacity:1;filter:none}
+.hbsec{font-family:Cinzel,serif;color:var(--gold2);font-size:15px;margin:12px 0 6px}.hbsec .muted{font-family:Inter,sans-serif;font-size:12px}
+.hbrun{display:flex;gap:10px;align-items:center;padding:7px 10px;border:1px solid rgba(93,154,216,.35);background:rgba(29,79,134,.14);border-radius:12px;margin-bottom:6px}
+.hbic{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:22px;background:rgba(0,0,0,.28);border:1px solid var(--line)}.hbic.sm{width:34px;height:34px;font-size:19px}
+.hbmid{flex:1;min-width:0}.hbtop{display:flex;gap:6px;align-items:baseline;min-width:0;white-space:nowrap}.hbtop>.muted{overflow:hidden;text-overflow:ellipsis;min-width:0}.hbtop b{font-size:14px}.hbcls{font-size:14px;letter-spacing:1px}.hbch{font-weight:800;font-size:12.5px}
+.hbbar{height:5px;margin-top:5px}.hbcd{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:7px}
+.hbt{display:flex;gap:9px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);transition:border-color .15s,background .15s}.hbt:hover{border-color:rgba(242,214,143,.4);background:rgba(242,214,143,.05)}
+.hbt.lock{opacity:.45}.hbn{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#1a140c;background:#777}
+.hbchips{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.hbchips span{font-size:11px;padding:0 5px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.04);white-space:nowrap}
+.rchip.fillable{cursor:pointer}.rchip.fillable:hover{border-color:rgba(242,214,143,.45);background:rgba(242,214,143,.07)}
+.rchip .fillb{position:absolute;right:3px;top:2px;font-size:10px;opacity:.55;transition:opacity .15s}.rchip.fillable:hover .fillb{opacity:1}
+.fillrow{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:rgba(0,0,0,.16)}.fillrow.sel{border-color:rgba(242,214,143,.5)}
+.fillco{margin-left:5px;padding:0 6px 0 3px;border-radius:8px;background:rgba(30,12,60,.78)}.fillco b{color:#dcc6ff}
+.fillic{width:44px;height:44px;flex:none;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.25)}
+
+/* Chat-Klappfenster */
+#chatpop{position:fixed;left:76px;bottom:98px;z-index:59;width:min(360px,calc(100vw - 92px));height:min(430px,calc(100vh - 200px));display:flex;flex-direction:column;background:rgba(22,17,12,.97);border:1px solid rgba(242,214,143,.38);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.6);overflow:hidden;animation:cpin .18s ease-out}
+@keyframes cpin{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.cphead{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-bottom:1px solid var(--line);background:rgba(242,214,143,.06)}
+.cptabs{display:flex;gap:3px;flex:1;min-width:0}.cptabs button{flex:1;min-width:0;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:9px;padding:5px 4px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.cptabs button.on{background:rgba(242,214,143,.16);border-color:rgba(242,214,143,.35);color:var(--gold2)}
+.cpb{display:inline-block;margin-left:3px;background:#d9412b;color:#fff;border-radius:8px;font-size:10px;padding:0 5px}
+.cpmin{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:28px;height:28px;font-size:14px;flex:none}.cpmin:hover{color:var(--gold2);border-color:var(--gold2)}
+.cplist{flex:1;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.cpempty{flex:1;display:grid;place-items:center;text-align:center;padding:16px;font-size:13px}
+.cpmsg{max-width:88%;align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:4px 9px 6px}
+.cpmsg.me{align-self:flex-end;background:rgba(242,214,143,.1);border-color:rgba(242,214,143,.25);border-radius:12px 4px 12px 12px}
+.cpw{display:flex;align-items:center;gap:6px;font-size:11.5px}.cpt{color:var(--muted);font-size:10.5px;margin-left:auto}.cpx{font-size:13.5px;word-break:break-word;white-space:pre-wrap}
+.cpdel{background:none;border:none;padding:0;font-size:11px;cursor:pointer;opacity:.6}.cpdel:hover{opacity:1}
+.cpsend{display:flex;gap:6px;align-items:center;padding:7px;border-top:1px solid var(--line)}.cpsend .inp{flex:1;min-width:0;padding:7px 10px;font-size:13px}.cpsend #chcnt{font-size:10.5px;color:var(--muted);min-width:38px;text-align:right}
+#socdock button.on{border-color:var(--gold2);background:rgba(60,46,22,.96)}
+/* Spielernamen + Spielerinfo */
+a.pn{color:var(--gold2);font-weight:700;cursor:pointer;text-decoration:none;border-bottom:1px dotted rgba(242,214,143,.45)}a.pn:hover{color:#fff;border-bottom-color:#fff}
+.pinfo{max-width:520px}.pitop{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.piav{width:54px;height:54px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 40% 35%,rgba(242,214,143,.25),rgba(0,0,0,.35));border:1px solid rgba(242,214,143,.4)}.piav.sm{width:40px;height:40px;font-size:22px;border-radius:11px}
+.pigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px}
+.pist{display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.18)}.pist>span{font-size:18px}.pist small{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pist b{font-size:14px}
+.piact{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.frc{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);cursor:pointer}.frc:hover{border-color:rgba(242,214,143,.4)}
+.mlrow.mlfr{border-color:rgba(127,211,106,.4)}.mlfrb{display:flex;gap:6px;margin-top:4px;grid-column:1/-1}
+@media (max-width:700px){#chatpop{left:8px;bottom:136px;width:calc(100vw - 16px);height:min(380px,calc(100vh - 220px))}}
 </style>
 </head>
 <body>
@@ -418,7 +468,7 @@ body.vpause #village *,body.vpause #village{animation-play-state:paused!importan
   <div id="topbar">
     <div class="logo">Kingdoms of Honor</div>
     <div id="res"></div>
-    <div id="me" onclick="act.custOpen()" title="Charakter anpassen"></div>
+    <div id="me" onclick="act.meOpen()" title="Heldenfenster: Ausrüstung ansehen und Charakter anpassen"></div>
   </div>
   <div id="nav"></div>
 </div>
@@ -2301,7 +2351,9 @@ function buffTag(h){const b=buffOn(h);return b?`<span class="tag" style="border-
 const WRES=['wood','stone','iron','gold','steel','knowledge'];
 const PRODB={wood:'woodcutter',stone:'quarry',iron:'ironmine',gold:'goldmine',steel:'foundry',knowledge:'school'};
 function giveSkill(h){if(!h||h.main||h.skill)return;h.skill={r:pick(WRES),p:rnd(6,12)+(h.ti||0)*2};}
-const workSlots=t=>G.b[t]?1+Math.floor(G.b[t]/5):0;
+const workSlots=t=>{const L=G.b[t]||0;return L>=15?3:L>=8?2:L>=1?1:0;};
+const nextWorkLv=L=>L<8?8:L<15?15:0;
+function trimWork(){if(!G||!G.work)return;for(const t in G.work){const sl=workSlots(t),l=G.work[t];if(l&&l.length>sl)l.splice(sl).forEach(id=>{const x=heroById(id);if(x&&x.work===t)x.work=null;});}}
 const workOf=t=>((G.work||{})[t]||[]).map(heroById).filter(Boolean);
 const heroWorkBonus=(h,t)=>{const r=Object.keys(B[t].prod)[0];return h.skill&&h.skill.r===r?h.skill.p:2;};
 const workBonus=t=>workOf(t).filter(h=>!h.busy).reduce((a,h)=>a+heroWorkBonus(h,t),0)/100;
@@ -2311,7 +2363,7 @@ function workerBlock(t){
   const cur=ws.map(h=>`<div class="wrk"><div class="pf">${C3.portrait(heroLook(h),h.cls)}</div><div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div class="muted" style="font-size:12.5px">${skillTxt(h)}</div><div style="font-size:13px">Bonus hier: <b class="${h.skill&&h.skill.r===r?'pos':''}">+${heroWorkBonus(h,t)}%</b>${h.busy?` <span class="warn">– gerade ${busyTxt(h)}, Bonus pausiert</span>`:''}</div></div><button class="btn ghost sm" onclick="act.unassign('${t}',${h.id})">Abziehen</button></div>`).join('');
   const free=G.heroes.filter(h=>!h.main&&!h.work).sort((a,b)=>heroWorkBonus(b,t)-heroWorkBonus(a,t));
   const cand=free.map(h=>`<div class="wrk"><div class="pf">${C3.portrait(heroLook(h),h.cls)}</div><div style="flex:1;min-width:0"><b>${esc(h.name)}</b><div class="muted" style="font-size:12.5px">${skillTxt(h)}</div><div style="font-size:13px">Bonus hier: <b class="${h.skill&&h.skill.r===r?'pos':''}">+${heroWorkBonus(h,t)}%</b>${h.skill&&h.skill.r===r?' ⭐ passende Fähigkeit':''}</div></div><button class="btn green sm" ${ws.length>=sl?'disabled':''} onclick="act.assign('${t}',${h.id})">Einsetzen</button></div>`).join('');
-  return `<div class="card" style="margin-top:10px"><h4 style="margin:0 0 4px">🛠️ Arbeiter (${ws.length}/${sl})</h4><div class="muted" style="font-size:13px;margin-bottom:8px">Angeheuerte Gefährten können hier arbeiten. Mit passender Fähigkeit bringen sie ihren vollen Bonus, sonst nur +2 %. Weitere Plätze ab Stufe ${Math.min(20,(Math.floor(L/5)+1)*5)}. Arbeitende Helden können trotzdem auf Expeditionen, Beutezüge usw. – solange sie unterwegs sind, pausiert ihr Bonus, danach arbeiten sie automatisch weiter.</div><div style="font-size:14px;margin-bottom:8px">Produktion: ${fmt(prodAt(t,L))} ${RESN[r]}/h ${wb?`<b class="pos">+${Math.round(wb*100)}%</b> durch Arbeiter = <b>${fmt(Math.round(prodAt(t,L)*(1+wb)))}/h</b>`:''} <span class="muted">(vor Forschung)</span></div>${cur||'<p class="muted" style="margin:0 0 6px">Noch niemand im Einsatz.</p>'}${cand&&ws.length<sl?`<div class="muted" style="font-size:12.5px;margin:8px 0 4px">Verfügbare Gefährten:</div>${cand}`:''}${!free.length&&!ws.length?'<p class="muted" style="margin:6px 0 0">Heuere in der Taverne Gefährten an, um sie hier einzusetzen.</p>':''}</div>`;
+  return `<div class="card" style="margin-top:10px"><h4 style="margin:0 0 4px">🛠️ Arbeiter (${ws.length}/${sl})</h4><div class="muted" style="font-size:13px;margin-bottom:8px">Angeheuerte Gefährten können hier arbeiten. Mit passender Fähigkeit bringen sie ihren vollen Bonus, sonst nur +2 %. Höchstens 3 Helden pro Gebäude: 1 Platz ab Stufe 1, 2 ab Stufe 8, 3 ab Stufe 15.${nextWorkLv(L)?` Nächster Platz ab Stufe <b>${nextWorkLv(L)}</b>.`:''} Arbeitende Helden können trotzdem auf Expeditionen, Beutezüge usw. – solange sie unterwegs sind, pausiert ihr Bonus, danach arbeiten sie automatisch weiter.</div><div style="font-size:14px;margin-bottom:8px">Produktion: ${fmt(prodAt(t,L))} ${RESN[r]}/h ${wb?`<b class="pos">+${Math.round(wb*100)}%</b> durch Arbeiter = <b>${fmt(Math.round(prodAt(t,L)*(1+wb)))}/h</b>`:''} <span class="muted">(vor Forschung)</span></div>${cur||'<p class="muted" style="margin:0 0 6px">Noch niemand im Einsatz.</p>'}${cand&&ws.length<sl?`<div class="muted" style="font-size:12.5px;margin:8px 0 4px">Verfügbare Gefährten:</div>${cand}`:''}${!free.length&&!ws.length?'<p class="muted" style="margin:6px 0 0">Heuere in der Taverne Gefährten an, um sie hier einzusetzen.</p>':''}</div>`;
 }
 
 /* ================= Virtual combat ================= */
@@ -2900,8 +2952,14 @@ function renderVillage(){
 }
 
 /* ================= Top bar / nav ================= */
+const FILLRES=['wood','stone','iron','steel'],FILL_STEP=500,FILL_AE=5;
+const fillCost=n=>Math.ceil(n/FILL_STEP)*FILL_AE;
+function fillHtml(k){const c=cap(),cur=Math.floor(G.res[k]),free=Math.max(0,c-cur),ae=G.aether||0;
+  const opts=[500,2500,10000].filter(n=>n<free).map(n=>({n,lab:'+'+fmt(n)}));opts.push({n:free,lab:'Ganz auffüllen'});
+  return `<div class="fillrow ${UI.modal&&UI.modal.arg===k?'sel':''}"><div class="fillic">${resIcon(k).replace('<svg','<svg width="30" height="30"')}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${RESN[k]}</b><span class="muted" style="font-size:12.5px">${fmt(cur)} / ${fmt(c)}</span></div><div class="bar" style="margin:4px 0 6px"><i style="width:${Math.min(100,cur/c*100)}%"></i></div>
+    ${free<=0?'<span class="ok" style="font-size:13px">✔ Lager ist voll</span>':`<div style="display:flex;gap:6px;flex-wrap:wrap">${opts.map(o=>{const co=fillCost(o.n);return `<button class="btn sm ${o.n===free?'green':''}" ${ae<co?'disabled':''} onclick="act.fill('${k}',${o.n})">${o.lab} <span class="ci fillco">${aeIc(13)}<b>${co}</b></span></button>`;}).join('')}</div>`}</div></div>`;}
 function renderTop(){
-  $('#res').innerHTML=RES.map(r=>`<div class="rchip" id="rc-${r.k}" title="${r.n}">${resIcon(r.k)}<div><div class="v" id="rv-${r.k}"></div><div class="c" id="rr-${r.k}"></div></div><i class="f" id="rf-${r.k}"></i></div>`).join('')+`<div class="rchip ae" title="Aetherkristalle – beschleunigen den Gebäudeausbau. Gibt es selten bei Aufgaben (1 %) und bei jedem 5. Stufenaufstieg (5 Stück).">${AE_ICON}<div><div class="v" id="rv-ae"></div><div class="c">Aetherkristalle</div></div></div>`;
+  $('#res').innerHTML=RES.map(r=>{const fl=FILLRES.includes(r.k);return `<div class="rchip ${fl?'fillable':''}" id="rc-${r.k}" title="${r.n}${fl?' – Klick: Lager mit Aetherkristallen auffüllen':''}" ${fl?`onclick="openModal('fill','${r.k}')"`:''}>${resIcon(r.k)}<div><div class="v" id="rv-${r.k}"></div><div class="c" id="rr-${r.k}"></div></div>${fl?'<span class="fillb">📦</span>':''}<i class="f" id="rf-${r.k}"></i></div>`;}).join('')+`<div class="rchip ae" title="Aetherkristalle – beschleunigen den Gebäudeausbau. Gibt es selten bei Aufgaben (1 %) und bei jedem 5. Stufenaufstieg (5 Stück).">${AE_ICON}<div><div class="v" id="rv-ae"></div><div class="c">Aetherkristalle</div></div></div>`;
   renderMe();updateTop();
 }
 function renderMe(){const h=mainHero();$('#me').innerHTML=`<div class="av">${C3.portrait(heroLook(h),h.cls,{crop:1})}</div><div><b>${esc(h.name)}</b><small>${clsName(h)} · Stufe <span id="me-l">${h.lvl}</span></small></div>`;}
@@ -2911,12 +2969,12 @@ function updateTop(){
   const ml=$('#me-l');if(ml)ml.textContent=mainHero().lvl;const ae=$('#rv-ae');if(ae)ae.textContent=fmt(G.aether||0);
 }
 function pendAdd(id){G.pend=(G.pend||[]);G.pend.push(id);G.pend=G.pend.slice(-6);UI.dirty=true;}
-const pendScr=r=>!r?null:r.kind==='loot'?'loot':(r.area!=null&&!r.kind)?'harbor':null;
+const pendScr=r=>!r?null:r.kind==='loot'?'harbor':(r.area!=null&&!r.kind)?'harbor':null;
 const pendFor=k=>(G.pend||[]).filter(id=>pendScr(G.reports.find(r=>r.id===id))===k).length;
 function showPend(){if(!G||UI.modal)return;G.pend=(G.pend||[]).filter(id=>G.reports.some(r=>r.id===id));const id=G.pend.find(id=>pendScr(G.reports.find(r=>r.id===id))===UI.screen);if(id==null)return;G.pend=G.pend.filter(x=>x!==id);renderNav();act.fight(id);}
 function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);
-  const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['loot','⛏️','Beutezüge'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.arena?[['arena','⚔️','Arena'],['ranking','🏆','Rangliste']]:[]),...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),...(typeof NET!=='undefined'&&NET.isStaff&&NET.isStaff()?[['admin','🛡️',NET.isAdmin()?'Admin':'Moderation']]:[]),['menu','⚙️','Menü']];
-  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='admin'&&typeof ADM!=='undefined'&&ADM.openRep?`<span class="badge">${ADM.openRep}</span>`:''}${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='harbor'&&shipExp().length&&!pendFor(k)?`<span class="badge" style="background:#2f62b5">${shipExp().length}</span>`:''}${k==='loot'&&G.exp.some(isLoot)&&!pendFor(k)?`<span class="badge" style="background:#6b8f2f">${G.exp.filter(isLoot).length}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
+  const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.arena?[['arena','⚔️','Arena']]:[]),['ranking','🏆','Rangliste'],...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),...(typeof NET!=='undefined'&&NET.isStaff&&NET.isStaff()?[['admin','🛡️',NET.isAdmin()?'Admin':'Moderation']]:[]),['menu','⚙️','Menü']];
+  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='admin'&&typeof ADM!=='undefined'&&ADM.openRep?`<span class="badge">${ADM.openRep}</span>`:''}${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${k==='harbor'&&G.exp.length?`<span class="ncd" data-end="${Math.min(...G.exp.map(e=>e.end))}"></span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
 }
 function updateLive(){
   const t=now();
@@ -3254,7 +3312,7 @@ const MODALS={
     const lv=Math.max(L,1),tr=C3.tierOf(lv,d.max),im=C3.bldImg(t,lv,d.max);let nxt='';for(let l=lv+1;l<=d.max;l++){if(C3.tierOf(l,d.max)>tr){nxt=`Nächste Epoche <b>${C3.EPOCH[tr+1]}</b> ab Stufe ${l}`;break;}}
     const pv=im?`<img class="bpv" src="${im.url}" alt="">`:`<svg viewBox="${t==='castle'?'-140 -240 280 260':'-60 -100 120 120'}" width="140" height="130" style="flex:none">${t==='castle'?castleArt(L,CLS[mainHero().cls].col):lit(bArt(t))}</svg>`;
     let body=`<div style="display:flex;gap:14px;align-items:flex-start">${pv}<div><p style="margin-top:0">${d.d}</p><p class="muted">Stufe <b>${L}</b> / ${d.max}</p><p style="margin:4px 0"><span class="tag" style="border-color:rgba(242,214,143,.5);color:var(--gold2)">🏛️ Epoche: ${C3.EPOCH[tr]}</span></p>${nxt?`<p class="muted" style="margin:4px 0">${nxt}</p>`:'<p class="muted" style="margin:4px 0">Höchste Epoche erreicht.</p>'}</div></div>`;
-    body+=bInfo(t,L,false);body+=workerBlock(t);
+    body+=bInfo(t,L,false);body+=workerBlock(t);if(t==='warehouse'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">📦</span><div style="flex:1;min-width:200px"><b>Lager auffüllen</b><div class="muted" style="font-size:12.5px">${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)} Holz, Stein, Eisen oder Stahl. Auch über einen Klick auf die Rohstoffe oben.</div></div><button class="btn sm" onclick="openModal('fill','wood')">Auffüllen</button></div>`;
     if(c){const rem=Math.max(0,(c.end-now())/1000),full=aeCost(rem),have=G.aether||0;body+=`<div class="card"><b>Ausbau auf Stufe ${c.to} läuft…</b> noch <b data-end="${c.end}"></b><div class="bar" style="margin-top:6px"><i data-pstart="${c.start}" data-pend="${c.end}"></i></div><div class="aebox"><b>${aeIc(18)} Mit Aetherkristallen beschleunigen</b> <span class="muted">(du hast ${have})</span><div class="muted" style="font-size:13px;margin:3px 0 8px">Restzeit bis 30 Sekunden: kostenlos. Sonst z. B. 1 Min = 1, 5 Min = 10, 20 Min = 30 Kristalle.</div><div style="display:flex;gap:8px;flex-wrap:wrap">${full===0?`<button class="btn green sm" onclick="act.aeSpeed('${t}',1)">⚡ Kostenlos fertigstellen</button>`:`<button class="btn ae sm" ${have>=full?'':'disabled'} onclick="act.aeSpeed('${t}',1)">${aeIc(14)} ${full} · Sofort fertig</button>`}</div>${have<1?'<div class="muted" style="font-size:12.5px;margin-top:6px">Aetherkristalle findest du mit 1 % Chance bei Expeditionen, Beutezügen und im Training. Bei jedem 5. Stufenaufstieg eines Helden gibt es 5 Stück.</div>':''}</div></div>`;}
     else if(L<d.max){const blk=upgradeBlock(t),co=costOf(t,L+1);
       body+=`<div class="card"><h4>Ausbau auf Stufe ${L+1}</h4>${bInfo(t,L,true)}<div style="margin:6px 0">${costHtml(co)}</div><div class="muted">⏳ Bauzeit: ${fmtT(timeOf(t,L+1)/G.speed)}</div>${reqHtml(t,L+1)}${blk?`<p class="warn">${blk}</p>`:''}<button class="btn green" style="margin-top:8px" data-ok="${blk?0:1}" data-cost='${JSON.stringify(co)}' onclick="act.upgrade('${t}')">Ausbauen</button></div>`;}
@@ -3325,7 +3383,7 @@ const MODALS={
 
 /* ================= Actions ================= */
 const act={
-  screen(s){if(s==='school')s='research';setTimeout(()=>document.body.classList.toggle('vpause',UI.screen!=='village'),0);if(s==='auction'){s='market';UI.mkTab='ah';UI.ahLoaded=0;}if(G&&!tutScreen(s)){toast('🔒 Erst das Tutorial abschließen (oben links).','bad');return;}if(s!=='village'&&!SCREENS[s])s='village';UI.screen=s;UI.confirm=null;renderScreen();renderTut();renderNav();setTimeout(showPend,150);},
+  screen(s){if(s==='school')s='research';setTimeout(()=>document.body.classList.toggle('vpause',UI.screen!=='village'),0);if(s==='auction'){s='market';UI.mkTab='ah';UI.ahLoaded=0;}if(s==='loot'){s='harbor';UI.hbTab='loot';}if(G&&!tutScreen(s)){toast('🔒 Erst das Tutorial abschließen (oben links).','bad');return;}if(s!=='village'&&!SCREENS[s])s='village';UI.screen=s;UI.confirm=null;renderScreen();renderTut();renderNav();setTimeout(showPend,150);},
   closeModal(){UI.modal=null;renderModal();},
   confirm(v){UI.confirm=v;renderScreen();},
   swapB(i,j){const a=G.plots[i],b=G.plots[j];if(!a||!b)return;G.plots[i]=b;G.plots[j]=a;act.closeModal();renderVillage();save();toast(`↔️ ${B[a].n} und ${B[b].n} haben die Plätze getauscht.`,'good');},
@@ -3382,6 +3440,8 @@ const act={
   rentBoat(id){const b=BOAT[id];if(!b||!G.b.shipyard)return;if(!canPay(b.c))return toast('Nicht genug Gold.','bad');if((G.aether||0)<b.ae)return toast('Nicht genug Aetherkristalle.','bad');pay(b.c);G.aether-=b.ae;const cur=boatOn();G.boat={id,end:(cur&&cur.id===id?G.boat.end:now())+WEEK};toast(`⛵ ${b.n} gemietet: −${Math.round(b.p*100)}% Aufgabenzeit für 7 Tage.`,'good');renderModal();updateTop();if(UI.screen!=='village')renderScreen();save();},
   eat(i){const it=G.inv[i],h=heroById(UI.hero)||mainHero();if(!it||it.slot!=='meal'||!h)return;const m=MEAL[it.meal],T=MEALT[m.t];h.buff={n:m.n,ic:m.ic,st:{...it.stats},end:now()+T.min*60000};G.inv[i]=null;toast(`${m.ic} ${h.name} genießt: ${m.n} (${statLines(it)})`,'good');act.closeModal();renderScreen();renderMe();save();},
   buyMeal(id){const m=MEAL[id];if(!m)return;if(mainHero().lvl<MEALT[m.t].lv)return toast(`Ab Heldenstufe ${MEALT[m.t].lv}.`,'bad');const idx=G.inv.indexOf(null);if(idx<0)return toast('Inventar voll.','bad');const c=mealPrice(m);if(!canPay(c))return toast('Nicht genug Rohstoffe.','bad');pay(c);G.inv[idx]=genMeal(id);toast(`${m.ic} ${m.n} gekauft – im Inventar.`,'good');renderScreen();updateTop();save();},
+  fill(k,n){if(!FILLRES.includes(k))return;const free=Math.max(0,cap()-Math.floor(G.res[k]));n=Math.min(n,free);if(n<=0)return toast('Das Lager ist bereits voll.','bad');const co=fillCost(n);if((G.aether||0)<co)return toast('Nicht genug Aetherkristalle.','bad');
+    G.aether-=co;G.res[k]=Math.min(cap(),G.res[k]+n);toast(`📦 +${fmt(n)} ${RESN[k]} für ${co} Aetherkristalle`,'good');save();updateTop();renderModal();},
   assign(t,id){const h=heroById(id);if(!h||h.main||h.work||!B[t].prod)return;G.work=G.work||{};G.work[t]=G.work[t]||[];if(G.work[t].length>=workSlots(t))return toast('Alle Arbeitsplätze sind belegt.','bad');G.work[t].push(id);h.work=t;toast(`🛠️ ${h.name} arbeitet jetzt in: ${B[t].n} (+${heroWorkBonus(h,t)}%)`,'good');renderModal();updateTop();save();},
   unassign(t,id){const h=heroById(id);G.work=G.work||{};G.work[t]=(G.work[t]||[]).filter(x=>x!==id);if(h){if(h.busy==='work')h.busy=null;h.work=null;}renderModal();if(UI.screen!=='village')renderScreen();updateTop();save();},
   research(k){const L=rsL(k);if(L>=RSMAX||!G.b.school)return;if(L+1>G.b.school)return toast(`Benötigt Schule Stufe ${L+1}.`,'bad');const c=rsCost(k,L);if(!canPay(c))return toast('Nicht genug Wissen.','bad');
@@ -3710,7 +3770,7 @@ SCREENS.ranking=()=>{
     all=all.map(p=>({...p})).sort(sort==='lvl'?(x,y)=>y.lvl-x.lvl||y.pts-x.pts:(x,y)=>y.pts-x.pts||y.pow-x.pow);all.forEach((p,i)=>p.pos=i+1);
     const rows=all.filter(p=>(!q||p.name.toLowerCase().includes(q)||(p.ally||'').toLowerCase().includes(q))&&(!rq||p.pos===rq));
     body=`${search('Spieler oder Allianz suchen…')}<div class="rksort">Sortieren nach: ${[['pts','🏅 Arena-Punkte'],['lvl','⭐ Spielerstufe']].map(([k,l])=>`<button class="${sort===k?'on':''}" onclick="UI.rkSort='${k}';renderScreen()">${l}</button>`).join('')}</div>
-     <div class="card"><table class="st" style="width:100%"><tr><th>Platz</th><th style="text-align:left">Name</th><th style="text-align:left">Allianz</th><th style="text-align:left">Klasse</th><th>Stufe</th><th>Kampfkraft</th><th>Punkte</th></tr>${rows.map(p=>`<tr${p.me?' class="arme"':''}><td style="text-align:center">${p.pos<=3?['🥇','🥈','🥉'][p.pos-1]:p.pos}</td><td>${esc(p.name)}${p.me?' <span class="muted">(du)</span>':''}</td><td>${p.ally?esc(p.ally):'<span class="muted">–</span>'}</td><td>${CLS[p.cls]?CLS[p.cls].n:''}</td><td style="text-align:center">${p.lvl}</td><td style="text-align:center">${fmt(p.pow)}</td><td style="text-align:center"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="7" class="muted" style="text-align:center;padding:14px">Kein Spieler gefunden.</td></tr>'}</table>
+     <div class="card"><table class="st" style="width:100%"><tr><th>Platz</th><th style="text-align:left">Name</th><th style="text-align:left">Allianz</th><th style="text-align:left">Klasse</th><th>Stufe</th><th>Kampfkraft</th><th>Punkte</th></tr>${rows.map(p=>`<tr${p.me?' class="arme"':''}><td style="text-align:center">${p.pos<=3?['🥇','🥈','🥉'][p.pos-1]:p.pos}</td><td>${p.me?`<b>${esc(p.name)}</b> <span class="muted">(du)</span>`:(typeof pName==='function'?pName(p.name):esc(p.name))}</td><td>${p.ally?esc(p.ally):'<span class="muted">–</span>'}</td><td>${CLS[p.cls]?CLS[p.cls].n:''}</td><td style="text-align:center">${p.lvl}</td><td style="text-align:center">${fmt(p.pow)}</td><td style="text-align:center"><b>${p.pts}</b></td></tr>`).join('')||'<tr><td colspan="7" class="muted" style="text-align:center;padding:14px">Kein Spieler gefunden.</td></tr>'}</table>
      ${all.length<2?'<p class="muted" style="text-align:center;font-size:13px;margin:12px 0 0">Noch bist du allein in der Rangliste – andere Spieler erscheinen hier, sobald sie dazukommen.</p>':''}</div>`;}
   else{const board=allyBoard(),own=allyArena(),cd=own&&own.acd>now();const rows=board.filter(a=>(!q||a.name.toLowerCase().includes(q))&&(!rq||a.rank===rq));
     const ownBox=own?`<div class="card arstat">${allyLogo(own.logo,58)}<div style="flex:1"><b style="font-family:${allyFont(own.logo)};font-size:18px">${esc(own.name)}</b><div class="muted">🏅 ${own.apts} Punkte · ${own.aw} Siege · ${own.al} Niederlagen · ${allyRoster(own).length} angemeldet</div>
@@ -3721,6 +3781,55 @@ SCREENS.ranking=()=>{
      ${own&&own.alog.length?`<div class="card" style="margin-top:10px"><h3 style="margin-top:0">Letzte Allianzkämpfe</h3>${own.alog.map(l=>`<details class="rklog"><summary>${l.win?'⚜️ Sieg':'💀 Niederlage'} gegen <b>${esc(l.opp)}</b> · <span class="${l.d>0?'pos':l.d<0?'neg':'muted'}">${l.d>0?'+':''}${l.d}</span> Punkte</summary>${l.duels.map((d,k)=>`<div style="font-size:12.5px">${k+1}. ${esc(d.a)} vs. ${esc(d.b)} → <b>${esc(d.w==='a'?d.a:d.b)}</b> gewinnt</div>`).join('')}</details>`).join('')}</div>`:''}`;}
   return sheet('Rangliste',tabs+body);
 };
+
+MODALS.fill=k=>`<div class="sheet" style="max-width:560px"><div class="sheet-head"><h2>📦 Lager auffüllen</h2><button class="x" onclick="act.closeModal()">✕</button></div>
+  <p class="muted" style="margin-top:0">Fülle dein Lager sofort mit Aetherkristallen auf: <b>${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)}</b> Rohstoffe. Möglich für Holz, Stein, Eisen und Stahl – höchstens bis zur Lagergrenze.</p>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${aeIc(18)} <span style="flex:1;margin-left:6px">Deine Aetherkristalle</span><b style="color:#c9a6ff;font-size:17px">${fmt(G.aether||0)}</b></div>
+  ${FILLRES.map(fillHtml).join('')}</div>`;
+/* ================= Hafen (Expeditionen + Beutezüge) ================= */
+const AREA_IC=n=>{const m=[[/wyrm|drache/,'🐉'],[/wolf/,'🐺'],[/bär/,'🐻'],[/basilisk|schlange/,'🐍'],[/geister|schiff/,'👻'],[/thron|könig/,'👑'],[/söldner|lager/,'⛺'],[/salz|mine|stollen|höhle|grotte/,'⛏️'],[/küste|strand|bucht|insel|bernstein/,'🏝️'],[/dorf|stadt|markt/,'🏘️'],[/dorn/,'🌿'],[/forst|wald|hain/,'🌲'],[/kloster|abtei|kapelle|kirche|ketzer/,'⛪'],[/moor|sumpf|marsch|morast/,'🐸'],[/burg|feste|festung|schloss/,'🏰'],[/berg|gipfel|pass|klippe|fels|schlucht/,'⛰️'],[/wüste|sand|dünen/,'🏜️'],[/eis|frost|gletscher|schnee/,'❄️'],[/vulkan|feuer|asche|glut/,'🌋'],[/tempel|heiligtum|schrein/,'🛕'],[/turm/,'🗼'],[/grab|gruft|friedhof|toten|hünen/,'⚰️'],[/meer|fjord|tiefe|riff|strudel|see/,'🌊'],[/ruine/,'🏚️'],[/stern|himmel|götter|gott/,'✨'],[/schatten|nacht|dunkel/,'🌑']];const s=n.toLowerCase();for(const [r,i] of m)if(r.test(s))return i;return '🗺️';};
+const bestPP=n=>partyPower(G.heroes.filter(x=>!x.busy).sort((a,b)=>power(b)-power(a)).slice(0,n).map(x=>x.id));
+const chCol=c=>c>=.8?'#7fd36a':c>=.5?'#f0c75a':'#ff8f78';
+function hbRun(e){const loot=isLoot(e),m=loot?LOOTM.find(x=>x.k===e.lm):null,a=loot?null:AREAS[e.area];
+  const ic=loot?resIcon(m.k).replace('<svg','<svg width="26" height="26"'):AREA_IC(a.n);
+  return `<div class="hbrun"><div class="hbic">${ic}</div><div class="hbmid"><div class="hbtop"><b>${loot?m.n:a.n}</b><span class="hbcls">${e.heroes.map(id=>{const h=heroById(id);return h?`<span title="${esc(h.name)}">${CLS[h.cls].ic}</span>`:'';}).join('')}</span><span class="hbch" style="color:${chCol(e.chance)}">${Math.round(e.chance*100)}%</span>${loot?`<span class="ci" style="font-size:12.5px">${resIcon(m.k).replace('<svg','<svg width="13" height="13"')}~${fmt(e.yield)}</span>`:''}</div><div class="bar hbbar"><i data-pstart="${e.start}" data-pend="${e.end}"></i></div></div><div class="hbcd">⏳ <b data-end="${e.end}"></b></div></div>`;}
+function hbSlots(n,mx,ic){return `<span class="hbslots">${[...Array(mx)].map((_,i)=>`<i class="${i<n?'on':''}">${ic}</i>`).join('')}</span>`;}
+function hbExp(){
+  const maxE=2,run=shipExp(),pp=bestPP(4),full=run.length>=maxE;
+  const vis=Math.min(AREAS.length,HAREA(G.b.harbor)+3);
+  const tiles=AREAS.slice(0,vis).map((a,i)=>{const need=areaNeed(i),lock=G.b.harbor<need,ch=chanceOf(Math.max(1,pp),a.p);
+    if(lock)return `<div class="hbt lock"><div class="hbn">${i+1}</div><div class="hbic sm">${AREA_IC(a.n)}</div><div style="flex:1;min-width:0"><b>${a.n}</b><div class="muted" style="font-size:12px">🔒 Hafen Stufe ${need}</div></div></div>`;
+    return `<div class="hbt" title="${esc(a.d)}"><div class="hbn" style="background:${chCol(ch)}">${i+1}</div><div class="hbic sm">${AREA_IC(a.n)}</div><div style="flex:1;min-width:0"><div class="hbtop"><b>${a.n}</b><span class="muted" style="font-size:12px">· ${a.e}</span></div>
+      <div class="hbchips"><span>⏳${fmtT(a.t*durMult())}</span><span title="Empfohlene Kampfkraft">⚔${fmt(a.p)}</span><span title="Gold">🪙${fmt(a.gold)}</span><span title="Erfahrung pro Held">✨${a.xp}</span><span title="Chance mit deiner besten freien Gruppe" style="color:${chCol(ch)};border-color:${chCol(ch)}55">🎯${pp?Math.round(ch*100)+'%':'–'}</span></div></div>
+      <button class="btn sm" ${full?'disabled':''} onclick="act.planExp(${i})">Planen</button></div>`;}).join('');
+  return `<div class="hbhead"><div class="hbship">${hbShipSvg(run.length)}</div><div class="hbstats"><div><span class="lb">Auf See</span>${hbSlots(run.length,maxE,'⛵')}<b>${run.length}/${maxE}</b></div><div><span class="lb">Beste Gruppe</span><b>⚔ ${fmt(pp)}</b> <span class="muted" style="font-size:12px">(4 freie Helden)</span></div>
+    ${G.b.shipyard?`<div><span class="lb">Boot</span>${boatOn()?`<b>${boatOn().n}</b> <span class="muted" style="font-size:12px">−${Math.round(boatF()*100)}% Zeit · <span data-end="${G.boat.end}"></span></span>`:'<span class="muted">keins gemietet</span>'} <button class="btn ghost sm" onclick="act.openB('shipyard')">Werft</button></div>`:''}</div></div>
+    ${run.length?`<div class="hbsec">Unterwegs</div>${run.map(hbRun).join('')}`:''}
+    <div class="hbsec">Questgebiete <span class="muted">· Farbe = Chance deiner besten Gruppe · bis zu 4 Helden, verschiedene Klassen geben Bonus</span></div><div class="hbgrid">${tiles}</div>
+    <div class="hbsec">Zurückgekehrt <span class="muted">(letzte 3)</span></div>${repList(r=>r.area!=null&&!r.kind,3,'Noch keine Expedition abgeschlossen.')}`;}
+function hbLoot(){
+  const sel=UI.lootMin||10,mx=maxLoot(),run=G.exp.filter(isLoot),pp=bestPP(3),full=run.length>=mx;
+  const durs=LOOT_DUR.map(m=>`<button class="${sel===m?'on':''}" onclick="act.lootMin(${m})">${fmtT(m*30*durMult())}</button>`).join('');
+  const tiles=LOOTM.map(m=>{const lock=G.b.castle<m.req,ch=chanceOf(Math.max(1,pp),lootP(sel));
+    if(lock)return `<div class="hbt lock"><div class="hbic sm">${resIcon(m.k).replace('<svg','<svg width="24" height="24"')}</div><div style="flex:1;min-width:0"><b>${m.n}</b><div class="muted" style="font-size:12px">🔒 Burg Stufe ${m.req}</div></div></div>`;
+    return `<div class="hbt" title="${esc(m.d)}"><div class="hbic sm">${resIcon(m.k).replace('<svg','<svg width="24" height="24"')}</div><div style="flex:1;min-width:0"><div class="hbtop"><b>${m.n}</b><span class="muted" style="font-size:12px">· ${m.f[2]} ${m.f[0]}</span></div>
+      <div class="hbchips"><span>${RESN[m.k]} ~${fmt(lootYield(m.k,sel,pp||0))}</span><span title="Empfohlene Kampfkraft">⚔ ${fmt(lootP(sel))}</span><span title="Erfahrung pro Held">✨${lootXp(sel)}</span><span style="color:${chCol(ch)};border-color:${chCol(ch)}55" title="Chance mit deiner besten freien Gruppe">🎯 ${pp?Math.round(ch*100)+'%':'–'}</span></div></div>
+      <button class="btn sm" ${full?'disabled':''} onclick="act.planLoot('${m.k}')">Planen</button></div>`;}).join('');
+  return `<div class="hbhead"><div class="hbship" style="font-size:44px;display:grid;place-items:center">⛏️</div><div class="hbstats"><div><span class="lb">Unterwegs</span>${hbSlots(run.length,mx,'⛏️')}<b>${run.length}/${mx}</b></div><div><span class="lb">Beste Gruppe</span><b>⚔ ${fmt(pp)}</b> <span class="muted" style="font-size:12px">(3 freie Helden)</span></div><div><span class="lb">Dauer</span><div class="seg" style="flex-wrap:wrap">${durs}</div></div></div></div>
+    ${run.length?`<div class="hbsec">Unterwegs</div>${run.map(hbRun).join('')}`:''}
+    <div class="hbsec">Beuteziele <span class="muted">· bis zu 3 Helden · Sieg = volle Beute, sonst ein Teil · längere Züge bringen mehr</span></div><div class="hbgrid">${tiles}</div>
+    <div class="hbsec">Zurückgekehrt <span class="muted">(letzte 3)</span></div>${repList(r=>r.kind==='loot',3,'Noch kein Beutezug abgeschlossen.')}`;}
+function hbShipSvg(n){return `<svg viewBox="0 0 120 80" width="120" height="80"><defs><linearGradient id="hbsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6f9a"/><stop offset="1" stop-color="#123049"/></linearGradient><linearGradient id="hbsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c77a"/><stop offset="1" stop-color="#e88e5a"/></linearGradient></defs>
+  <rect width="120" height="80" rx="12" fill="url(#hbsky)"/><circle cx="92" cy="30" r="11" fill="#ffe7a8" opacity=".9"/><rect y="50" width="120" height="30" fill="url(#hbsea)"/>
+  <g class="hbboat"><path d="M30 50 L86 50 L78 60 L38 60Z" fill="#6b3f22" stroke="#3a2210" stroke-width="1.2"/><rect x="56" y="16" width="2.4" height="34" fill="#4a2c16"/><path d="M58 18 Q78 28 58 46Z" fill="#f2e6cc" stroke="#b9a37a"/><path d="M56 20 Q40 30 56 44Z" fill="#e8dbbd" stroke="#b9a37a"/><path d="M58 14 l10 3 -10 3z" fill="#c9423a"/></g>
+  <path d="M0 56 q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#bfe3f5" stroke-width="1.6" fill="none" opacity=".7" class="hbwave"/>
+  ${n?`<text x="8" y="16" font-size="11" fill="#5b2a10" font-weight="700">${n} auf See</text>`:`<text x="8" y="16" font-size="11" fill="#5b2a10" font-weight="700">im Hafen</text>`}</svg>`;}
+SCREENS.harbor=()=>{
+  if(!G.b.harbor)return sheet('Hafen',lockedMsg('harbor'));
+  const t=UI.hbTab==='loot'?'loot':'exp',nE=shipExp().length,nL=G.exp.filter(isLoot).length;
+  const bar=`<div class="mktabs"><button class="${t==='exp'?'on':''}" onclick="UI.hbTab='exp';renderScreen()">⚓ Expeditionen${nE?` <span class="tcnt">${nE}</span>`:''}</button><button class="${t==='loot'?'on':''}" onclick="UI.hbTab='loot';renderScreen()">⛏️ Beutezüge${nL?` <span class="tcnt">${nL}</span>`:''}</button></div>`;
+  return sheet('Hafen',bar+(t==='loot'?hbLoot():hbExp()));};
+SCREENS.loot=SCREENS.harbor;
 
 /* ================= Auktionshaus ================= */
 {const _mk=SCREENS.market;SCREENS.market=()=>{const ah=UI.mkTab==='ah';const html=ah?SCREENS.auction():_mk();
@@ -3854,7 +3963,7 @@ NET.loadAlly=async function(){if(!NET.user)return;const {data:m}=await NET.sb.fr
   G.ally={id:a.id,name:a.name,logo:a.logo||{},own:a.leader===NET.user.id?1:0,title:a.title||'',desc:a.description||'',founded:new Date(a.created_at).getTime(),signed:m.signed?1:0,apts:a.apts,aw:a.aw,al:a.al,acd:new Date(a.acd).getTime()||0,alog:prev?prev.alog:[],
     members:(mem||[]).map(x=>({n:x.username,lv:x.lvl,cls:x.cls,role:x.role,me:x.user_id===NET.user.id?1:0,pow:x.power,signed:x.signed})),chat:(chat||[]).reverse().map(c=>({w:c.username,t:new Date(c.created_at).getTime(),x:c.msg,s:c.sys?1:0})),unread:prev?prev.unread||0:0};
   NET.subChat(a.id);UI.dirty=true;};
-NET.subChat=function(aid){if(NET.chatSub&&NET.chatSub._aid===aid)return;NET.unsubChat();NET.chatSub=NET.sb.channel('chat_'+aid).on('postgres_changes',{event:'INSERT',schema:'public',table:'alliance_chat',filter:'alliance_id=eq.'+aid},p=>{const c=p.new;if(!G||!G.ally)return;G.ally.chat.push({w:c.username,t:new Date(c.created_at).getTime(),x:c.msg,s:c.sys?1:0});if(G.ally.chat.length>150)G.ally.chat.shift();if(!(UI.screen==='alliance'&&(UI.allyTab||'chat')==='chat')&&c.user_id!==NET.user.id)G.ally.unread=(G.ally.unread||0)+1;if(UI.screen==='alliance'&&!(document.activeElement&&document.activeElement.id==='alin'&&document.activeElement.value))renderScreen();renderNav();}).subscribe();NET.chatSub._aid=aid;};
+NET.subChat=function(aid){if(NET.chatSub&&NET.chatSub._aid===aid)return;NET.unsubChat();NET.chatSub=NET.sb.channel('chat_'+aid).on('postgres_changes',{event:'INSERT',schema:'public',table:'alliance_chat',filter:'alliance_id=eq.'+aid},p=>{const c=p.new;if(!G||!G.ally)return;G.ally.chat.push({w:c.username,t:new Date(c.created_at).getTime(),x:c.msg,s:c.sys?1:0});if(G.ally.chat.length>150)G.ally.chat.shift();if(!(UI.screen==='alliance'&&(UI.allyTab||'chat')==='chat')&&!(UI.chatOpen&&UI.chTab==='ally')&&c.user_id!==NET.user.id)G.ally.unread=(G.ally.unread||0)+1;if(UI.chatOpen&&UI.chTab==='ally'&&typeof chatPop==='function')chatPop();if(UI.screen==='alliance'&&!(document.activeElement&&document.activeElement.id==='alin'&&document.activeElement.value))renderScreen();renderNav();}).subscribe();NET.chatSub._aid=aid;};
 NET.unsubChat=function(){if(NET.chatSub){try{NET.sb.removeChannel(NET.chatSub);}catch(e){}NET.chatSub=null;}};
 NET.call=async function(fn,args,okMsg){const {data,error}=await NET.sb.rpc(fn,args||{});if(error){toast(NET.err(error),'bad');return {err:error};}if(okMsg)toast(okMsg,'good');return {data};};
 NET.loadAllyBoard=async function(){const {data,error}=await NET.sb.from('alliance_overview').select('*').order('apts',{ascending:false}).limit(500);if(error)return;NET.cache.allies=(data||[]).map(a=>({id:a.id,own:G.ally&&G.ally.id===a.id?1:0,name:a.name,logo:a.logo||{},pts:a.apts,mem:a.members,signed:a.signed,pow:a.signed_power,rank:a.rank,src:a}));UI.dirty=true;};
@@ -4031,7 +4140,7 @@ function socDock(){let d=document.getElementById('socdock');if(!socOn()){if(d)d.
 async function socLoadChat(ch){const {data,error}=await NET.sb.from('chat_messages').select('*').eq('channel',ch).order('id',{ascending:false}).limit(20);if(error)return toast(NET.err(error),'bad');SOC.chat[ch]=(data||[]).reverse();SOC.loaded[ch]=1;}
 function socSub(){if(SOC.sub||!socOn())return;
   SOC.sub=NET.sb.channel('world_chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>{const m=p.new;const l=SOC.chat[m.channel];if(!l)return;if(l.some(x=>x.id===m.id))return;l.push(m);while(l.length>20)l.shift();
-      const vis=UI.screen==='chat'&&(UI.chTab||'world')===m.channel;if(!vis&&m.user_id!==NET.user.id)SOC.unread[m.channel]++;socRefresh(m.channel);})
+      const vis=UI.chatOpen&&(UI.chTab||'world')===m.channel;if(!vis&&m.user_id!==NET.user.id)SOC.unread[m.channel]++;socRefresh(m.channel);})
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},p=>{const id=p.old&&p.old.id;if(!id)return;['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));socRefresh();}).subscribe();
   SOC.mailSub=NET.sb.channel('mail_'+NET.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'mail',filter:'recipient=eq.'+NET.user.id},p=>{SOC.mailUnread++;toast(`✉️ Neue Post von ${p.new.sender_name}: „${p.new.subject}“`,'good');if(UI.screen==='mail')socLoadMail().then(()=>renderScreen());socDock();}).subscribe();}
 function socRefresh(ch){socDock();if(UI.screen!=='chat')return;if(ch&&(UI.chTab||'world')!==ch)return;const inp=document.getElementById('chin');const v=inp?inp.value:'',f=document.activeElement===inp;renderScreen();const n=document.getElementById('chin');if(n){n.value=v;if(f)n.focus();const c=document.getElementById('chlist');if(c)c.scrollTop=c.scrollHeight;}}
@@ -4055,11 +4164,11 @@ SCREENS.chat=()=>{if(!socOn())return sheet('Chat','<p>Der Chat ist nur in der On
   return sheet('Chat',tabs+body);};
 function mailItem(m,box){return `<div class="mlrow ${box==='in'&&!m.read?'unread':''} ${UI.mailSel===m.id?'on':''}" onclick="act.mailOpen(${m.id},'${box}')"><b>${esc(box==='in'?m.sender_name:'An: '+m.recipient_name)}</b><span class="mlsub">${esc(m.subject)}</span><span class="muted">${socTime(m.created_at)}</span></div>`;}
 SCREENS.mail=()=>{if(!socOn())return sheet('Post','<p>Die Post ist nur in der Online-Version verfügbar.</p>');socSub();if(!SOC.loaded.mail)socLoadMail().then(()=>{if(UI.screen==='mail')renderScreen();});
-  const tab=UI.mailTab||'in';const tabs=`<div class="altabs" style="margin:0 0 10px">${[['in',`📥 Posteingang${SOC.mailUnread?` (${SOC.mailUnread})`:''}`],['out','📤 Gesendet'],['new','✍️ Neue Post'],['rep','🚩 Spieler melden']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="UI.mailTab='${k}';UI.mailSel=null;renderScreen()">${l}</button>`).join('')}<button style="margin-left:auto" onclick="socLoadMail().then(()=>renderScreen())">🔄</button></div>`;
-  let body='';
+  const tab=UI.mailTab||'in';const tabs=`<div class="altabs" style="margin:0 0 10px">${[['in',`📥 Posteingang${SOC.mailUnread?` (${SOC.mailUnread})`:''}`],['out','📤 Gesendet'],['friends','👥 Freunde'],['new','✍️ Neue Post'],['rep','🚩 Spieler melden']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="UI.mailTab='${k}';UI.mailSel=null;if('${k}'==='friends')SOC.friends=null;renderScreen()">${l}</button>`).join('')}<button style="margin-left:auto" onclick="SOC.friends=null;socLoadMail().then(()=>renderScreen())">🔄</button></div>`;
+  let body='';if(tab==='friends')body=friendsHtml();
   if(tab==='in'||tab==='out'){const l=tab==='in'?SOC.mailIn:SOC.mailOut,sel=l.find(m=>m.id===UI.mailSel);
-    body=`<div class="mlgrid"><div class="mllist">${l.length?l.map(m=>mailItem(m,tab)).join(''):`<p class="muted">${tab==='in'?'Dein Posteingang ist leer.':'Du hast noch keine Post verschickt.'}</p>`}</div><div>${sel?`<div class="card"><div class="muted" style="font-size:12.5px">${tab==='in'?`Von <b>${esc(sel.sender_name)}</b>`:`An <b>${esc(sel.recipient_name)}</b>`} · ${socTime(sel.created_at)}</div><h3 style="margin:6px 0 8px">${esc(sel.subject)}</h3><div style="white-space:pre-wrap;word-break:break-word">${esc(sel.body)}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${tab==='in'?`<button class="btn sm green" onclick="act.mailReply(${sel.id})">↩️ Antworten</button><button class="btn sm ghost" onclick="act.reportOpen('${esc(sel.sender_name).replace(/'/g,'')}','Post „${esc(sel.subject).replace(/'/g,'’')}“: ${esc(sel.body).replace(/'/g,'’').replace(/\n/g,' ').slice(0,200)}')">🚩 Melden</button>`:''}<button class="btn sm red" onclick="act.mailDel(${sel.id})">🗑️ Löschen</button></div></div>`:'<p class="muted">Wähle links eine Nachricht aus.</p>'}</div></div>`;}
+    body=`<div class="mlgrid"><div class="mllist">${l.length?l.map(m=>mailItem(m,tab)).join(''):`<p class="muted">${tab==='in'?'Dein Posteingang ist leer.':'Du hast noch keine Post verschickt.'}</p>`}</div><div>${sel?`<div class="card"><div class="muted" style="font-size:12.5px">${tab==='in'?`Von ${pName(sel.sender_name)}`:`An ${pName(sel.recipient_name)}`} · ${socTime(sel.created_at)}</div><h3 style="margin:6px 0 8px">${esc(sel.subject)}</h3><div style="white-space:pre-wrap;word-break:break-word">${esc(sel.body)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${tab==='in'&&sel.kind==='friend'?`<button class="btn sm green" onclick="act.friendRespond(${sel.ref},true,'${pnSafe(sel.sender_name)}')">✔ Annehmen</button><button class="btn sm red" onclick="act.friendRespond(${sel.ref},false,'${pnSafe(sel.sender_name)}')">✕ Ablehnen</button>`:tab==='in'&&sel.kind==='info'?'':tab==='in'?`<button class="btn sm green" onclick="act.mailReply(${sel.id})">↩️ Antworten</button><button class="btn sm ghost" onclick="act.reportOpen('${esc(sel.sender_name).replace(/'/g,'')}','Post „${esc(sel.subject).replace(/'/g,'’')}“: ${esc(sel.body).replace(/'/g,'’').replace(/\n/g,' ').slice(0,200)}')">🚩 Melden</button>`:''}<button class="btn sm red" onclick="act.mailDel(${sel.id})">🗑️ Löschen</button></div></div>`:'<p class="muted">Wähle links eine Nachricht aus.</p>'}</div></div>`;}
   if(tab==='new'){const d=UI.mailDraft||{to:'',sub:'',body:''};body=`<div class="card mlform"><label>An (Spielername)<input class="inp" id="ml_to" maxlength="20" value="${esc(d.to)}" placeholder="Spielername"></label><label>Betreff<input class="inp" id="ml_sub" maxlength="60" value="${esc(d.sub)}" placeholder="Betreff"></label>
      <label>Nachricht <span class="muted" id="ml_cnt">${d.body.length}/300</span><textarea class="inp" id="ml_body" rows="6" maxlength="300" oninput="document.getElementById('ml_cnt').textContent=this.value.length+'/300'">${esc(d.body)}</textarea></label><button class="btn green" onclick="act.mailSend()">✉️ Senden</button></div>`;}
   if(tab==='rep'){const r=UI.repDraft||{name:'',ctx:''};body=`<div class="card mlform"><p class="muted" style="margin-top:0">Meldungen gehen direkt an das Spielteam. Bitte beschreibe kurz, was passiert ist. Missbrauch der Meldefunktion kann selbst zu einer Verwarnung führen.</p>
@@ -4069,7 +4178,7 @@ SCREENS.mail=()=>{if(!socOn())return sheet('Post','<p>Die Post ist nur in der On
 Object.assign(act,{
   async chSend(){const i=document.getElementById('chin');if(!i)return;const x=i.value.trim().slice(0,200);if(!x)return;const tab=UI.chTab||'world';i.value='';document.getElementById('chcnt').textContent='0/200';
     const {error}=tab==='ally'?await NET.sb.rpc('alliance_send',{p_msg:x}):await NET.sb.rpc('chat_send',{p_channel:tab,p_msg:x});if(error){i.value=x;return toast(NET.err(error),'bad');}i.focus();},
-  async chDel(id){const {error}=await NET.sb.rpc('admin_delete_world_chat',{p_id:id});if(error)return toast(NET.err(error),'bad');['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));renderScreen();},
+  async chDel(id){const {error}=await NET.sb.rpc('admin_delete_world_chat',{p_id:id});if(error)return toast(NET.err(error),'bad');['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));chatPop();},
   mailTo(name){UI.mailDraft={to:name,sub:'',body:''};UI.mailTab='new';act.screen('mail');},
   async mailOpen(id,box){UI.mailSel=id;const m=SOC.mailIn.find(x=>x.id===id);if(box==='in'&&m&&!m.read){m.read=true;SOC.mailUnread=Math.max(0,SOC.mailUnread-1);NET.sb.rpc('mail_read',{p_id:id});socDock();}renderScreen();},
   mailReply(id){const m=SOC.mailIn.find(x=>x.id===id);if(!m)return;UI.mailDraft={to:m.sender_name,sub:(/^AW: /.test(m.subject)?'':'AW: ')+m.subject.slice(0,56),body:''};UI.mailTab='new';renderScreen();},
@@ -4082,6 +4191,81 @@ Object.assign(act,{
     if(!n)return toast('Bitte einen Spielernamen eingeben.','bad');if(!t&&!x)return toast('Bitte beschreibe kurz, was passiert ist.','bad');
     const {error}=await NET.sb.rpc('report_player',{p_target:n,p_category:c,p_text:t,p_context:x});if(error)return toast(NET.err(error),'bad');UI.repDraft=null;toast('🚩 Danke! Deine Meldung ist beim Spielteam eingegangen.','good');UI.mailTab='in';renderScreen();}
 });
+/* ================= Chat-Klappfenster, Spielerinfo, Freunde ================= */
+SOC.friends=null;SOC.pinfo={};
+const pnSafe=n=>String(n||'').replace(/['"\\<>]/g,'');
+const pName=(n,cls)=>n?`<a class="pn ${cls||''}" onclick="event.stopPropagation();act.pinfo('${pnSafe(n)}')">${esc(n)}</a>`:'';
+/* --- Chat als kleines Fenster unten links --- */
+function chatPop(){let p=document.getElementById('chatpop');
+  if(!UI.chatOpen||!socOn()){if(p)p.remove();return;}
+  socSub();const tab=UI.chTab||'world';
+  if(tab!=='ally'&&!SOC.loaded[tab])socLoadChat(tab).then(()=>chatPop());
+  if(tab!=='ally')SOC.unread[tab]=0;else if(G.ally)G.ally.unread=0;
+  let list=[];if(tab==='ally'){if(G.ally)list=G.ally.chat.slice(-20).map(c=>({username:c.w,msg:c.x,created_at:c.t,sys:c.s,me:c.w===(NET.profile&&NET.profile.username)}));}else list=SOC.chat[tab]||[];
+  const old=p&&p.querySelector('#chin'),val=old?old.value:'',foc=old&&document.activeElement===old;
+  if(!p){p=document.createElement('div');p.id='chatpop';document.body.appendChild(p);}
+  const noAlly=tab==='ally'&&!G.ally;
+  p.innerHTML=`<div class="cphead"><div class="cptabs">${['world','trade','ally'].map(k=>{const u=k==='ally'?((G.ally&&G.ally.unread)||0):SOC.unread[k];return `<button class="${tab===k?'on':''}" title="${CH_N[k]}" onclick="UI.chTab='${k}';chatPop()">${CH_N[k]}${u&&tab!==k?`<span class="cpb">${u}</span>`:''}</button>`;}).join('')}</div><button class="cpmin" title="Einklappen" onclick="act.chatToggle(false)">▾</button></div>
+   ${noAlly?`<div class="cpempty">Du bist in keiner Allianz.<br><span class="muted">${G.b.alliance?'Im Allianzhaus kannst du eine gründen oder beitreten.':'Baue dazu ein Allianzhaus (ab Burg Stufe 5).'}</span></div>`:
+   `<div class="cplist" id="chlist">${list.length?list.map(m=>chatMsgHtml(m,tab)).join(''):'<div class="cpempty muted">Noch keine Nachrichten.</div>'}</div>
+   <form class="cpsend" onsubmit="event.preventDefault();act.chSend()"><input id="chin" class="inp" maxlength="200" placeholder="${tab==='trade'?'Biete / Suche …':'Nachricht …'}" autocomplete="off" oninput="document.getElementById('chcnt').textContent=this.value.length+'/200'"><span id="chcnt">0/200</span><button class="btn green sm" title="Senden">➤</button></form>`}`;
+  const n=p.querySelector('#chin');if(n&&val){n.value=val;p.querySelector('#chcnt').textContent=val.length+'/200';}if(n&&foc)n.focus();
+  const c=p.querySelector('#chlist');if(c)c.scrollTop=c.scrollHeight;
+  setTimeout(socDock,0);}
+chatMsgHtml=function(m,ch){const me=m.user_id===NET.user.id||(ch==='ally'&&m.me),staff=NET.isStaff&&NET.isStaff();
+  if(m.sys)return `<div class="alsys">${esc(m.msg)} · ${socTime(m.created_at)}</div>`;
+  const nm=m.username||'',t=new Date(m.created_at);
+  return `<div class="cpmsg ${me?'me':''}"><div class="cpw">${me?'<b>Du</b>':pName(nm)}${m.role&&m.role!=='player'?` <span class="chrole">${m.role==='admin'?'Admin':'Mod'}</span>`:''}<span class="cpt" title="${socTime(m.created_at)}">${t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})} ${t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span>${staff&&!me&&ch!=='ally'&&m.id?`<button class="cpdel" title="Löschen" onclick="act.chDel(${m.id})">🗑️</button>`:''}</div><div class="cpx">${esc(m.msg)}</div></div>`;};
+socRefresh=function(ch){socDock();chatPop();};
+SCREENS.chat=()=>{setTimeout(()=>{UI.screen='village';act.chatToggle(true);renderScreen();renderNav();},0);return '';};
+/* Dock: Chat klappt auf, Post öffnet die Post */
+socDock=function(){let d=document.getElementById('socdock');if(!socOn()){if(d)d.remove();const p=document.getElementById('chatpop');if(p)p.remove();return;}
+  if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
+  const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
+  d.classList.toggle('chopen',!!UI.chatOpen);
+  d.innerHTML=`<button title="Chat ${UI.chatOpen?'einklappen':'öffnen'}" class="${UI.chatOpen?'on':''}" onclick="act.chatToggle()">💬${cu&&!UI.chatOpen?`<span class="badge">${cu>99?'99+':cu}</span>`:''}</button><button title="Post" onclick="act.screen('mail')">✉️${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;};
+/* --- Spielerinfo --- */
+async function pinfoLoad(name){const k=name.toLowerCase();SOC.pinfo[k]={loading:1};
+  if(!socOn()){const p=arenaPlayers().find(x=>x.name.toLowerCase()===k);SOC.pinfo[k]=p?{username:p.name,cls:p.cls,lvl:p.lvl,power:p.pow,arena_pts:p.pts,rank:arenaPlayers().slice().sort((a,b)=>b.pts-a.pts).indexOf(p)+1,alliance:p.ally,friend:p.me?'self':null,offline:1}:{err:'Spieler nicht gefunden.'};}
+  else{const {data,error}=await NET.sb.rpc('player_info',{p_name:name});SOC.pinfo[k]=error?{err:NET.err(error)}:data;}
+  if(UI.modal&&UI.modal.fn==='pinfo'&&UI.modal.arg.toLowerCase()===k)renderModal();}
+MODALS.pinfo=name=>{const k=name.toLowerCase(),d=SOC.pinfo[k];
+  const head=`<div class="sheet-head"><h2>👤 ${esc(name)}</h2><button class="x" onclick="act.closeModal()">✕</button></div>`;
+  if(!d||d.loading)return `<div class="sheet pinfo">${head}<p class="muted">Lade Spielerinfo …</p></div>`;
+  if(d.err)return `<div class="sheet pinfo">${head}<p class="no">${esc(d.err)}</p></div>`;
+  const C=CLS[d.cls]||{ic:'❔',n:'Unbekannt'},self=d.friend==='self',on=socOn();
+  const fBtn=!on||self?'':d.friend==='friend'?`<button class="btn ghost sm" onclick="act.friendRemove('${pnSafe(d.username)}')">👥 Befreundet · entfernen</button>`
+    :d.friend==='out'?`<button class="btn ghost sm" disabled>⏳ Anfrage gesendet</button>`
+    :d.friend==='in'?`<button class="btn green sm" onclick="act.friendRespond(${d.req},true,'${pnSafe(d.username)}')">✔ Anfrage annehmen</button><button class="btn red sm" onclick="act.friendRespond(${d.req},false,'${pnSafe(d.username)}')">✕ Ablehnen</button>`
+    :`<button class="btn green sm" onclick="act.friendAdd('${pnSafe(d.username)}')">➕ Freundschaftsanfrage</button>`;
+  const st=(ic,l,v)=>`<div class="pist"><span>${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
+  return `<div class="sheet pinfo">${head}
+    <div class="pitop"><div class="piav">${C.ic}</div><div style="flex:1;min-width:0"><div style="font-size:15px"><b>${esc(d.hero_name||d.username)}</b>${d.role&&d.role!=='player'?` <span class="chrole">${d.role==='admin'?'Admin':'Mod'}</span>`:''}</div><div class="muted">${C.n} · Stufe ${d.lvl||1}${d.since?` · dabei seit ${new Date(d.since).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:''}</div></div>${self?'<span class="tag">Das bist du</span>':''}</div>
+    <div class="pigrid">${st('⭐','Stufe',d.lvl||1)}${st('⚔','Kampfkraft',fmt(d.power||0))}${st('🏅','Arena-Punkte',fmt(d.arena_pts||0))}${st('🏆','Ranglistenplatz',d.rank?'#'+d.rank:'–')}${st('⚜️','Allianz',d.alliance?esc(d.alliance):'<span class="muted">keine</span>')}${d.arena_w!=null?st('📊','Arena-Bilanz',`${d.arena_w||0} S / ${d.arena_l||0} N`):''}${d.friends!=null?st('👥','Freunde',d.friends):''}</div>
+    ${!self&&on?`<div class="piact"><button class="btn sm" onclick="act.closeModal();act.mailTo('${pnSafe(d.username)}')">✉️ Post schreiben</button>${fBtn}<button class="btn ghost sm" onclick="act.closeModal();act.reportOpen('${pnSafe(d.username)}','')">🚩 Melden</button></div>`:''}
+    ${!on&&!self?'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Post, Freundschaften und Meldungen gibt es nur in der Online-Version.</p>':''}</div>`;};
+/* --- Freunde --- */
+async function friendsLoad(){if(!socOn())return;const {data,error}=await NET.sb.rpc('friend_list');if(error)return toast(NET.err(error),'bad');SOC.friends=data||[];}
+function friendsHtml(){if(SOC.friends==null){friendsLoad().then(()=>{if(UI.screen==='mail')renderScreen();});return '<p class="muted">Lade Freunde …</p>';}
+  if(!SOC.friends.length)return `<div class="card muted" style="text-align:center">Du hast noch keine Freunde. Klicke im Chat oder in der Rangliste auf einen Spielernamen, um ihm eine Freundschaftsanfrage zu schicken.</div>`;
+  return `<div class="frgrid">${SOC.friends.map(f=>{const C=CLS[f.cls]||{ic:'❔',n:''};return `<div class="frc" onclick="act.pinfo('${pnSafe(f.username)}')"><div class="piav sm">${C.ic}</div><div style="flex:1;min-width:0"><b>${esc(f.username)}</b><div class="muted" style="font-size:12px">${C.n} · Stufe ${f.lvl} · 🏅 ${f.arena_pts}${f.alliance?' · ⚜️ '+esc(f.alliance):''}</div></div><button class="btn ghost sm" title="Post schreiben" onclick="event.stopPropagation();act.mailTo('${pnSafe(f.username)}')">✉️</button></div>`;}).join('')}</div>`;}
+/* Post: Freundschaftsanfragen direkt beantworten, Namen anklickbar, Reiter Freunde */
+mailItem=function(m,box){const fr=m.kind==='friend'&&box==='in';
+  return `<div class="mlrow ${box==='in'&&!m.read?'unread':''} ${UI.mailSel===m.id?'on':''} ${fr?'mlfr':''}" onclick="act.mailOpen(${m.id},'${box}')"><b>${fr?'👥 ':m.kind==='info'?'ℹ️ ':''}${esc(box==='in'?m.sender_name:'An: '+m.recipient_name)}</b><span class="mlsub">${esc(m.subject)}</span><span class="muted">${socTime(m.created_at)}</span>${fr?`<span class="mlfrb"><button class="btn green sm" onclick="event.stopPropagation();act.friendRespond(${m.ref},true,'${pnSafe(m.sender_name)}')">✔ Annehmen</button><button class="btn red sm" onclick="event.stopPropagation();act.friendRespond(${m.ref},false,'${pnSafe(m.sender_name)}')">✕ Ablehnen</button></span>`:''}</div>`;};
+
+Object.assign(act,{
+  chatToggle(v){UI.chatOpen=v==null?!UI.chatOpen:!!v;try{localStorage.setItem('kohChat',UI.chatOpen?'1':'0');}catch(e){}chatPop();socDock();if(UI.chatOpen)setTimeout(()=>{const i=document.getElementById('chin');if(i)i.focus();},30);},
+  pinfo(name){if(!name)return;const k=name.toLowerCase();pinfoLoad(name);openModal('pinfo',name);},
+  meOpen(){if(!G)return;UI.hero=mainHero().id;act.screen('heroes');},
+  async friendAdd(name){const {data,error}=await NET.sb.rpc('friend_request',{p_name:name});if(error)return toast(NET.err(error),'bad');
+    toast(data==='accepted'?`👥 Du und ${name} seid jetzt Freunde!`:`👥 Freundschaftsanfrage an ${name} geschickt.`,'good');SOC.friends=null;pinfoLoad(name);},
+  async friendRespond(id,ok,name){const {error}=await NET.sb.rpc('friend_respond',{p_req:id,p_accept:!!ok});if(error)toast(NET.err(error),'bad');else toast(ok?`👥 Du und ${name} seid jetzt Freunde!`:`Anfrage von ${name} abgelehnt.`,ok?'good':'');
+    UI.mailSel=null;SOC.friends=null;await socLoadMail();if(name&&SOC.pinfo[name.toLowerCase()])pinfoLoad(name);if(UI.screen==='mail')renderScreen();},
+  async friendRemove(name){if(UI.confirm!=='frem'+name){UI.confirm='frem'+name;toast(`Nochmal klicken, um ${name} aus deiner Freundesliste zu entfernen.`);return;}UI.confirm=null;
+    const {error}=await NET.sb.rpc('friend_remove',{p_name:name});if(error)return toast(NET.err(error),'bad');toast(`${name} ist nicht mehr in deiner Freundesliste.`);SOC.friends=null;pinfoLoad(name);if(UI.screen==='mail')renderScreen();}
+});
+try{UI.chatOpen=localStorage.getItem('kohChat')==='1';}catch(e){}
+
 /* Adminpanel: User Reports + öffentlicher Chat */
 ADM.reports=[];ADM.repSt='open';ADM.world=[];
 const _admLoad=admLoad;admLoad=async function(what){if(what==='reports'){if(!NET.isStaff())return;ADM.busy=1;const {data,error}=await NET.sb.rpc('admin_reports',{p_status:ADM.repSt});if(error)toast(NET.err(error),'bad');ADM.reports=data||[];if(ADM.repSt==='open'){ADM.openRep=ADM.reports.length;renderNav();}ADM.busy=0;if(UI.screen==='admin')renderScreen();return;}
@@ -4120,7 +4304,7 @@ function startGame(showBack){
   if(showBack&&away>60){const r={};for(const k in G.res)r[k]=G.res[k]-before[k];openModal('back',{s:away,r,n:Math.max(0,G.reports.length-rb)});}
   save();
   if(loopId)clearInterval(loopId);let n=0;
-  loopId=setInterval(()=>{if(!G)return;advance(now());if(UI.dirty){UI.dirty=false;renderVillage();renderNav();renderMe();if(UI.screen!=='village')renderScreen();if(UI.modal)renderModal();}updateTop();updateLive();tutTick();allyTick();if(UI.dirty&&UI.screen==='alliance'&&document.activeElement&&['alin','alnin','alt','ald'].includes(document.activeElement.id))UI.dirty=false;{const us_=upSig();if(UI._us!=null&&us_!==UI._us)renderVillage();UI._us=us_;}if(UI.screen==='smithy'&&G.smith){const k2=((G.smith.end-now())<=30000)+':'+G.smith.end;if(UI._sf!=null&&UI._sf!==k2)renderScreen();UI._sf=k2;}else UI._sf=null;if(UI.modal&&UI.modal.fn==='b'){const c_=G.cons.find(x=>x.type===UI.modal.arg),k_=c_?((c_.end-now())<=30000)+':'+c_.end:'-';if(UI._fs!=null&&UI._fs!==k_&&c_)renderModal();UI._fs=k_;}else UI._fs=null;if(++n%5===0)save();},1000);
+  loopId=setInterval(()=>{if(!G)return;advance(now());if(!UI._tw){UI._tw=1;trimWork();}if(UI.dirty){UI.dirty=false;renderVillage();renderNav();renderMe();if(UI.screen!=='village')renderScreen();if(UI.modal)renderModal();}updateTop();updateLive();tutTick();allyTick();if(UI.dirty&&UI.screen==='alliance'&&document.activeElement&&['alin','alnin','alt','ald'].includes(document.activeElement.id))UI.dirty=false;{const us_=upSig();if(UI._us!=null&&us_!==UI._us)renderVillage();UI._us=us_;}if(UI.screen==='smithy'&&G.smith){const k2=((G.smith.end-now())<=30000)+':'+G.smith.end;if(UI._sf!=null&&UI._sf!==k2)renderScreen();UI._sf=k2;}else UI._sf=null;if(UI.modal&&UI.modal.fn==='b'){const c_=G.cons.find(x=>x.type===UI.modal.arg),k_=c_?((c_.end-now())<=30000)+':'+c_.end:'-';if(UI._fs!=null&&UI._fs!==k_&&c_)renderModal();UI._fs=k_;}else UI._fs=null;if(++n%5===0)save();},1000);
 }
 window.addEventListener('beforeunload',save);
 window.addEventListener('resize',()=>{if(typeof G!=='undefined'&&G)vLayout();});
