@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<meta name="app-version" content="2026.12.16-1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -299,6 +300,9 @@ textarea.inp{resize:vertical}
 .ptb{width:22px;height:22px;border-radius:6px;border:1px solid rgba(142,210,106,.6);background:rgba(142,210,106,.18);color:#bff0a6;font-weight:800;cursor:pointer;line-height:1;padding:0}.ptb:hover{background:rgba(142,210,106,.35)}
 .ptbox{margin-top:8px;padding:6px 8px;border-radius:9px;background:rgba(142,210,106,.1);border:1px solid rgba(142,210,106,.35);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .secd summary{cursor:pointer;font-size:13px;margin-top:6px;color:var(--gold2)}.secg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:4px}.secs{display:flex;justify-content:space-between;font-size:12px;padding:1px 0;border-bottom:1px dashed rgba(255,255,255,.06)}.secs.z{opacity:.45}
+#updbar{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:rgba(24,19,13,.96);border:1px solid rgba(142,210,106,.6);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;animation:updin .35s ease-out}
+#updbar .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px}
+@keyframes updin{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .heroes{display:grid;grid-template-columns:310px 1fr;gap:18px}
 @media (max-width:820px){.heroes{grid-template-columns:1fr}}
 .hlist{display:flex;flex-direction:column;gap:8px;max-height:660px;overflow:auto;padding-right:4px}
@@ -3557,6 +3561,18 @@ NET.boot=async function(){NET.patch();NET.sb.auth.onAuthStateChange((ev,ses)=>{i
   if(/type=recovery/.test(location.hash))return NET.showAuth('reset');
   const {data}=await NET.sb.auth.getSession();if(data&&data.session)await NET.afterLogin(data.session.user);else NET.showAuth('login');
   setInterval(()=>{if(G&&NET.user&&UI.screen==='alliance')NET.loadAlly();},60000);};
+
+
+/* ================= Versionsprüfung (neue index.html auf GitHub) ================= */
+const APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
+const VER={shown:false,last:0};
+async function checkVersion(){if(VER.shown||!/^https?:/.test(location.protocol)||!APP_VERSION)return;if(Date.now()-VER.last<60000)return;VER.last=Date.now();
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/<meta name="app-version" content="([^"]+)"/);
+    if(m&&m[1]&&m[1]!==APP_VERSION)showUpdateBar(m[1]);}catch(e){}}
+function showUpdateBar(v){if(VER.shown)return;VER.shown=true;const d=document.createElement('div');d.id='updbar';
+  d.innerHTML=`<span>✨ Eine neue Version von <b>Kingdoms of Honor</b> ist verfügbar.</span><button class="btn green sm" onclick="reloadForUpdate()">Jetzt neu laden</button><button class="x" title="Später" onclick="this.parentNode.remove()">✕</button>`;document.body.appendChild(d);}
+async function reloadForUpdate(){try{if(typeof G!=='undefined'&&G)save(true);if(NET.on)await NET.flush();}catch(e){}location.replace(location.pathname+'?v='+Date.now()+location.hash);}
+setInterval(checkVersion,5*60000);setTimeout(checkVersion,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
 
 /* ================= Boot ================= */
 let loopId=null;
