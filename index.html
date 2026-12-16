@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.16-6">
+<meta name="app-version" content="2026.12.16-7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -454,6 +454,22 @@ a.pn{color:var(--gold2);font-weight:700;cursor:pointer;text-decoration:none;bord
 .frgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.frc{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);cursor:pointer}.frc:hover{border-color:rgba(242,214,143,.4)}
 .mlrow.mlfr{border-color:rgba(127,211,106,.4)}.mlfrb{display:flex;gap:6px;margin-top:4px;grid-column:1/-1}
 @media (max-width:700px){#chatpop{left:8px;bottom:136px;width:calc(100vw - 16px);height:min(380px,calc(100vh - 220px))}}
+
+/* Allianz 2.0 */
+.alchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.alchips span{font-size:12px;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.allv{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;background:linear-gradient(180deg,rgba(242,214,143,.3),rgba(217,180,90,.12));border:1px solid rgba(242,214,143,.45);color:var(--gold2)}
+.alinv{margin-bottom:10px}.almt td{vertical-align:middle}.almt .btn{margin-left:4px}
+.trgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}@media (max-width:900px){.trgrid{grid-template-columns:1fr}}
+.trrow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.tric{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(0,0,0,.25)}
+.trin{max-width:110px;padding:6px 8px}
+.rwl{display:flex;flex-direction:column;gap:8px}.rwl>div{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.15)}.rwl span{font-size:20px}.rwl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.warb{border-width:2px}.warb.att{border-color:rgba(240,120,80,.55);background:linear-gradient(135deg,rgba(160,50,30,.18),rgba(0,0,0,.2))}.warb.def{border-color:rgba(90,150,240,.55);background:linear-gradient(135deg,rgba(30,70,160,.18),rgba(0,0,0,.2))}
+.warh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.waric{font-size:34px}.warcd{font-size:16px;white-space:nowrap}
+.warst{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:10px}.warst>div{padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18)}.warst small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.wlist{display:flex;flex-direction:column;gap:6px}.wrow{display:flex;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:10px}.wrow .muted{flex:1}
+.cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cdgrid label,.cdres label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.cdres{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.cdrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;padding:6px;border:1px solid var(--line);border-radius:10px}.cdrow .inp{width:auto;flex:1;min-width:130px}
 </style>
 </head>
 <body>
@@ -2174,6 +2190,7 @@ function rates(){
   r.wood+=30*cl;r.stone+=20*cl;r.gold+=12*cl;r.iron+=15*cl;
   for(const t in B)if(B[t].prod&&G.b[t]){const k=Object.keys(B[t].prod)[0];r[k]+=prodAt(t,G.b[t])*(1+workBonus(t));}
   for(const k in r)r[k]*=1+rsF(PRODRS[k]);
+  const pb=1+prodBonus();for(const k in r)r[k]*=pb;
   return r;
 }
 function canPay(c){for(const k in c)if((G.res[k]||0)<c[k])return false;return true;}
@@ -3195,6 +3212,7 @@ function bInfo(t,L,nx){
   return '';
 }
 const FP={rid:null,i:0,t:null,spd:1,play:false};
+function repById(id){return (UI.tmpRep&&UI.tmpRep.id===id)?UI.tmpRep:G.reports.find(x=>x.id===id);}
 function fpState(r,upto){const hp={h:r.fight.H.map(x=>x.mx),f:r.fight.F.map(x=>x.mx)};for(let k=0;k<upto;k++){const e=r.fight.ev[k],arr=e[0]?hp.h:hp.f;arr[e[2]]=Math.max(0,arr[e[2]]-e[3]);}return hp;}
 function fpUnit(side,i,u,hp){const ko=hp<=0,w=Math.max(0,hp/u.mx*100),h=side==='h'&&heroById(u.id);
   const pic=side==='h'?(h?C3.portrait(heroLook(h),h.cls):`<div class="fic">${CLS[u.c].ic}</div>`):`<div class="fic">${u.ic}</div>`;
@@ -3287,7 +3305,7 @@ const FX={
   ko(tEl){if(!tEl||!tEl.isConnected)return;const p=this.ctr(tEl);for(let i=0;i<6;i++){const d=this.el('','puff');d.style.cssText=`left:${p[0]+(Math.random()-.5)*40}px;top:${p[1]+10+(Math.random()-.5)*20}px`;this.gone(d,900);}this.pop([p[0],p[1]-12],'💀','kop');}
 };
 function fpSched(){if(!FP.t&&FP.play)FP.t=setTimeout(fpStep,720/FP.spd);}
-function fpStep(){FP.t=null;const r=G.reports.find(x=>x.id===FP.rid);if(!r||!document.getElementById('flog')||!FP.play)return;const F=r.fight;
+function fpStep(){FP.t=null;const r=repById(FP.rid);if(!r||!document.getElementById('flog')||!FP.play)return;const F=r.fight;
   if(FP.i>=F.ev.length){FP.play=false;renderModal();return;}
   const k=FP.i,e=F.ev[k];FP.i++;const hp=fpState(r,FP.i),ts=e[0]?'h':'f',as=e[0]?'f':'h',tu=(e[0]?F.H:F.F)[e[2]],nhp=(e[0]?hp.h:hp.f)[e[2]];
   const aEl=document.getElementById('fu_'+as+e[1]),tEl=document.getElementById('fu_'+ts+e[2]);
@@ -3312,7 +3330,8 @@ const MODALS={
     const lv=Math.max(L,1),tr=C3.tierOf(lv,d.max),im=C3.bldImg(t,lv,d.max);let nxt='';for(let l=lv+1;l<=d.max;l++){if(C3.tierOf(l,d.max)>tr){nxt=`Nächste Epoche <b>${C3.EPOCH[tr+1]}</b> ab Stufe ${l}`;break;}}
     const pv=im?`<img class="bpv" src="${im.url}" alt="">`:`<svg viewBox="${t==='castle'?'-140 -240 280 260':'-60 -100 120 120'}" width="140" height="130" style="flex:none">${t==='castle'?castleArt(L,CLS[mainHero().cls].col):lit(bArt(t))}</svg>`;
     let body=`<div style="display:flex;gap:14px;align-items:flex-start">${pv}<div><p style="margin-top:0">${d.d}</p><p class="muted">Stufe <b>${L}</b> / ${d.max}</p><p style="margin:4px 0"><span class="tag" style="border-color:rgba(242,214,143,.5);color:var(--gold2)">🏛️ Epoche: ${C3.EPOCH[tr]}</span></p>${nxt?`<p class="muted" style="margin:4px 0">${nxt}</p>`:'<p class="muted" style="margin:4px 0">Höchste Epoche erreicht.</p>'}</div></div>`;
-    body+=bInfo(t,L,false);body+=workerBlock(t);if(t==='warehouse'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">📦</span><div style="flex:1;min-width:200px"><b>Lager auffüllen</b><div class="muted" style="font-size:12.5px">${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)} Holz, Stein, Eisen oder Stahl. Auch über einen Klick auf die Rohstoffe oben.</div></div><button class="btn sm" onclick="openModal('fill','wood')">Auffüllen</button></div>`;
+    body+=bInfo(t,L,false);body+=workerBlock(t);if(t==='castle'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">⚒️</span><div><b>Produktionsbonus der Burg: +${fmtPct(.03*Math.max(0,L-1))}</b><div class="muted" style="font-size:12.5px">Jeder Ausbau der Burg steigert die Herstellung aller Rohstoffe um 3 %.${L<B.castle.max?` Mit Stufe ${L+1}: +${fmtPct(.03*L)}.`:''}${allyLv()?` Dazu kommen +${fmtPct(.005*allyLv())} durch deine Allianz.`:''}</div></div></div>`;
+    if(t==='warehouse'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">📦</span><div style="flex:1;min-width:200px"><b>Lager auffüllen</b><div class="muted" style="font-size:12.5px">${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)} Holz, Stein, Eisen oder Stahl. Auch über einen Klick auf die Rohstoffe oben.</div></div><button class="btn sm" onclick="openModal('fill','wood')">Auffüllen</button></div>`;
     if(c){const rem=Math.max(0,(c.end-now())/1000),full=aeCost(rem),have=G.aether||0;body+=`<div class="card"><b>Ausbau auf Stufe ${c.to} läuft…</b> noch <b data-end="${c.end}"></b><div class="bar" style="margin-top:6px"><i data-pstart="${c.start}" data-pend="${c.end}"></i></div><div class="aebox"><b>${aeIc(18)} Mit Aetherkristallen beschleunigen</b> <span class="muted">(du hast ${have})</span><div class="muted" style="font-size:13px;margin:3px 0 8px">Restzeit bis 30 Sekunden: kostenlos. Sonst z. B. 1 Min = 1, 5 Min = 10, 20 Min = 30 Kristalle.</div><div style="display:flex;gap:8px;flex-wrap:wrap">${full===0?`<button class="btn green sm" onclick="act.aeSpeed('${t}',1)">⚡ Kostenlos fertigstellen</button>`:`<button class="btn ae sm" ${have>=full?'':'disabled'} onclick="act.aeSpeed('${t}',1)">${aeIc(14)} ${full} · Sofort fertig</button>`}</div>${have<1?'<div class="muted" style="font-size:12.5px;margin-top:6px">Aetherkristalle findest du mit 1 % Chance bei Expeditionen, Beutezügen und im Training. Bei jedem 5. Stufenaufstieg eines Helden gibt es 5 Stück.</div>':''}</div></div>`;}
     else if(L<d.max){const blk=upgradeBlock(t),co=costOf(t,L+1);
       body+=`<div class="card"><h4>Ausbau auf Stufe ${L+1}</h4>${bInfo(t,L,true)}<div style="margin:6px 0">${costHtml(co)}</div><div class="muted">⏳ Bauzeit: ${fmtT(timeOf(t,L+1)/G.speed)}</div>${reqHtml(t,L+1)}${blk?`<p class="warn">${blk}</p>`:''}<button class="btn green" style="margin-top:8px" data-ok="${blk?0:1}" data-cost='${JSON.stringify(co)}' onclick="act.upgrade('${t}')">Ausbauen</button></div>`;}
@@ -3367,7 +3386,7 @@ const MODALS={
     return `<div class="sheet"><div class="sheet-head"><h2 style="color:${RAR[it.rar].c}">${esc(it.name)}</h2><button class="x" onclick="act.closeModal()">✕</button></div><div style="display:flex;gap:14px;align-items:center"><div style="width:84px">${slotHtml(it,'')}</div><div><div>${RAR[it.rar].n} · ${SLOTN[it.slot]}${it.cls?` · ${CLS[it.cls].ic} ${CLS[it.cls].n}`:''}</div><div>Gegenstandsstufe ${it.ilvl}</div><div><b>${statLines(it)}</b></div></div></div>${uqd}${G.heroes.length>1?cmpPicker('renderModal()'):''}${cmpHtml(h,it)}${setBlock(it,h)}<div style="margin-top:12px">${costHtml(o.price)}</div><div style="margin-top:10px">${o.sold?'<span class="tag">Bereits verkauft</span>':`<button class="btn green" data-ok="${full?0:1}" data-cost='${JSON.stringify(o.price)}' onclick="act.buy(${i})">Kaufen</button>${full?' <span class="warn">Inventar voll</span>':''}`}</div></div>`;
   },
   fight(rid){
-    const r=G.reports.find(x=>x.id===rid);if(!r||!r.fight)return null;if(FP.rid!==rid){FP.rid=rid;FP.i=0;FP.play=true;}
+    const r=repById(rid);if(!r||!r.fight)return null;if(FP.rid!==rid){FP.rid=rid;FP.i=0;FP.play=true;}
     const F=r.fight,hp=fpState(r,FP.i),done=FP.i>=F.ev.length;
     const log=[];for(let k=Math.max(0,FP.i-5);k<FP.i;k++)log.unshift(`<div>${fpText(F,k,fpState(r,k+1))}</div>`);
     return `<div class="sheet wide fightm"><div class="sheet-head"><h2>⚔ ${esc(r.title||AREAS[r.area].n)}</h2><button class="x" onclick="act.fpClose()">✕</button></div>
@@ -3459,9 +3478,9 @@ const act={
     pay(o.price);o.sold=1;G.inv[idx]=o.it;noteFound(o.it);toast(`🛒 Gekauft: ${o.it.name}`,'good');if(UI.modal)act.closeModal();renderScreen();updateTop();save();},
   mRefresh(){if(!G.b.market||!payReroll('mkt'))return;genMarket();toast('🛒 Neue Händler sind eingetroffen.');renderScreen();updateTop();save();},
   fight(rid){if(G.tut)G.tut.fight=1;FP.rid=null;FP.spd=FP.spd||1;clearTimeout(FP.t);FP.t=null;openModal('fight',rid);fpSched();},
-  fpToggle(){const r=G.reports.find(x=>x.id===FP.rid);if(!r)return;if(FP.i>=r.fight.ev.length){FP.i=0;FP.play=true;}else FP.play=!FP.play;clearTimeout(FP.t);FP.t=null;renderModal();fpSched();},
+  fpToggle(){const r=repById(FP.rid);if(!r)return;if(FP.i>=r.fight.ev.length){FP.i=0;FP.play=true;}else FP.play=!FP.play;clearTimeout(FP.t);FP.t=null;renderModal();fpSched();},
   fpSpeed(){FP.spd=FP.spd===1?2:FP.spd===2?4:1;renderModal();},
-  fpEnd(){const r=G.reports.find(x=>x.id===FP.rid);if(!r)return;FP.i=r.fight.ev.length;FP.play=false;clearTimeout(FP.t);FP.t=null;renderModal();},
+  fpEnd(){const r=repById(FP.rid);if(!r)return;FP.i=r.fight.ev.length;FP.play=false;clearTimeout(FP.t);FP.t=null;renderModal();},
   fpClose(){FP.play=false;clearTimeout(FP.t);FP.t=null;act.closeModal();setTimeout(showPend,250);},
   train(id){const h=heroById(id),L=G.b.training||0;if(!h||h.busy||!L)return;if(G.train.length>=trSlots(L))return toast('Alle Trainingsplätze sind belegt.','bad');let m=UI.trMin||5;if(!TR_DUR.some(([d,q])=>d===m&&L>=q))m=5;
     const s=now(),t={id:nid(),hero:id,min:m,start:s,end:s+m*60000/G.speed,xp:trXp(h,m,L)};h.busy=t.id;G.train.push(t);toast(`🎯 ${h.name} beginnt das Training (+${fmt(t.xp)} EP).`,'good');renderScreen();renderNav();save();},
@@ -3948,7 +3967,7 @@ NET.afterLogin=async function(user){NET.user=user;NET.msg&&NET.msg('Lade Spielst
 NET.queueSave=function(force){if(!NET.on||!NET.user||!G)return;clearTimeout(NET.saveT);const wait=force?300:Math.max(0,20000-(Date.now()-NET.lastSave));NET.saveT=setTimeout(NET.flush,wait);};
 NET.flush=async function(){if(!NET.on||!NET.user||!G)return;clearTimeout(NET.saveT);NET.lastSave=Date.now();const h=mainHero();
   const {error}=await NET.sb.from('saves').upsert({user_id:NET.user.id,data:G,updated_at:new Date().toISOString()});if(error)console.warn('Speichern fehlgeschlagen',error);
-  if(h)await NET.sb.rpc('sync_profile',{p_hero:h.name,p_cls:h.cls,p_lvl:h.lvl,p_power:Math.round(power(h))});};
+  if(h)await NET.sb.rpc('sync_profile',{p_hero:h.name,p_cls:h.cls,p_lvl:h.lvl,p_power:Math.round(power(h)),p_gender:h.g==='f'?'f':'m'});};
 /* ---------- Arena & Rangliste ---------- */
 NET.loadArena=async function(){const {data,error}=await NET.sb.from('arena_ranking').select('*').order('rank',{ascending:true}).limit(500);if(error)return toast(NET.err(error),'bad');
   NET.cache.arena=(data||[]).map(p=>({id:p.id,me:p.id===NET.user.id?1:0,name:p.username,hero:p.hero_name,cls:p.cls,lvl:p.lvl,pow:p.power,pts:p.arena_pts,rank:p.rank,ally:p.alliance_name||'',cd:p.arena_cd}));
@@ -4032,7 +4051,7 @@ NET.applyGrant=function(g){const p=g.payload||{},h=mainHero(),msg=[];
   if(p.lvl&&h){const v=Math.round(+p.lvl),old=h.lvl;h.lvl=clamp(h.lvl+v,1,250);const d=h.lvl-old;if(d>0)h.pts=(h.pts||0)+d;if(d<0){h.alloc={};h.pts=h.lvl-1;}h.xp=Math.min(h.xp,xpNeed(h.lvl)-1);msg.push(`${d>0?'+':''}${d} Stufe${Math.abs(d)===1?'':'n'}`);}
   if(p.bld){const ch=[];for(const k in p.bld){if(!B[k]||!(G.b[k]>0))continue;const v=clamp(Math.round(+p.bld[k]||0),1,B[k].max);if(v===G.b[k])continue;G.cons=G.cons.filter(c=>c.type!==k);G.b[k]=v;if(G.work&&G.work[k]){const sl=workSlots(k);G.work[k].splice(sl).forEach(id=>{const hh=heroById(id);if(hh)hh.work=null;});}ch.push(`${B[k].n} → Stufe ${v}`);}if(ch.length){msg.push(ch.join(', '));if(typeof renderVillage==='function')try{renderVillage();}catch(e){}}}
   if(p.items&&p.items.length){p.items.forEach(it=>{let i=G.inv.indexOf(null);if(i<0){G.inv.push(null);i=G.inv.length-1;}G.inv[i]=it;});msg.push(`${p.items.length} Gegenstand${p.items.length>1?'e':''}`);}
-  if(msg.length){toast(`🛡️ Vom Spielteam: ${msg.join(', ')}${g.reason?` (${g.reason})`:''}`,'good');updateTop();renderMe&&renderMe();renderScreen();save(true);}};
+  if(msg.length){toast(`${g.title||'🛡️ Vom Spielteam:'} ${msg.join(', ')}${g.reason?` (${g.reason})`:''}`,'good');updateTop();renderMe&&renderMe();renderScreen();save(true);}};
 NET.inbox=[];
 NET.showInbox=function(){if(!NET.inbox.length||$('#msgbox'))return;const m=NET.inbox[0];const t={warning:['⚠️','Verwarnung vom Spielteam','bad'],rename:['✏️','Bitte ändere deinen Spielernamen','bad'],info:['📜','Nachricht vom Spielteam',''],broadcast:['📣','Ankündigung',''],ban:['⛔','Sperre','bad'],grant:['🎁','Gutschrift','']}[m.kind]||['📜','Nachricht',''];
   const d=document.createElement('div');d.id='msgbox';d.innerHTML=`<div class="msgcard ${t[2]}"><div class="msgic">${t[0]}</div><h3>${t[1]}</h3><p style="white-space:pre-wrap">${esc(m.text)}</p><div class="muted" style="font-size:12px">${m.from_name?`von ${esc(m.from_name)} · `:''}${new Date(m.created_at).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}</div>${m.kind==='warning'?'<p class="muted" style="font-size:12.5px">Wiederholte Verstöße können zu einer Sperre führen.</p>':''}<button class="btn green" onclick="NET.ackMsg(${m.id})">Verstanden</button></div>`;document.body.appendChild(d);};
@@ -4168,7 +4187,7 @@ SCREENS.mail=()=>{if(!socOn())return sheet('Post','<p>Die Post ist nur in der On
   let body='';if(tab==='friends')body=friendsHtml();
   if(tab==='in'||tab==='out'){const l=tab==='in'?SOC.mailIn:SOC.mailOut,sel=l.find(m=>m.id===UI.mailSel);
     body=`<div class="mlgrid"><div class="mllist">${l.length?l.map(m=>mailItem(m,tab)).join(''):`<p class="muted">${tab==='in'?'Dein Posteingang ist leer.':'Du hast noch keine Post verschickt.'}</p>`}</div><div>${sel?`<div class="card"><div class="muted" style="font-size:12.5px">${tab==='in'?`Von ${pName(sel.sender_name)}`:`An ${pName(sel.recipient_name)}`} · ${socTime(sel.created_at)}</div><h3 style="margin:6px 0 8px">${esc(sel.subject)}</h3><div style="white-space:pre-wrap;word-break:break-word">${esc(sel.body)}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${tab==='in'&&sel.kind==='friend'?`<button class="btn sm green" onclick="act.friendRespond(${sel.ref},true,'${pnSafe(sel.sender_name)}')">✔ Annehmen</button><button class="btn sm red" onclick="act.friendRespond(${sel.ref},false,'${pnSafe(sel.sender_name)}')">✕ Ablehnen</button>`:tab==='in'&&sel.kind==='info'?'':tab==='in'?`<button class="btn sm green" onclick="act.mailReply(${sel.id})">↩️ Antworten</button><button class="btn sm ghost" onclick="act.reportOpen('${esc(sel.sender_name).replace(/'/g,'')}','Post „${esc(sel.subject).replace(/'/g,'’')}“: ${esc(sel.body).replace(/'/g,'’').replace(/\n/g,' ').slice(0,200)}')">🚩 Melden</button>`:''}<button class="btn sm red" onclick="act.mailDel(${sel.id})">🗑️ Löschen</button></div></div>`:'<p class="muted">Wähle links eine Nachricht aus.</p>'}</div></div>`;}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${tab==='in'&&sel.kind==='ally_invite'?`<button class="btn sm green" onclick="act.allyInviteRespond(${sel.ref},true)">✔ Einladung annehmen</button><button class="btn sm red" onclick="act.allyInviteRespond(${sel.ref},false)">✕ Ablehnen</button>`:tab==='in'&&sel.kind==='friend'?`<button class="btn sm green" onclick="act.friendRespond(${sel.ref},true,'${pnSafe(sel.sender_name)}')">✔ Annehmen</button><button class="btn sm red" onclick="act.friendRespond(${sel.ref},false,'${pnSafe(sel.sender_name)}')">✕ Ablehnen</button>`:tab==='in'&&sel.kind==='info'?'':tab==='in'?`<button class="btn sm green" onclick="act.mailReply(${sel.id})">↩️ Antworten</button><button class="btn sm ghost" onclick="act.reportOpen('${esc(sel.sender_name).replace(/'/g,'')}','Post „${esc(sel.subject).replace(/'/g,'’')}“: ${esc(sel.body).replace(/'/g,'’').replace(/\n/g,' ').slice(0,200)}')">🚩 Melden</button>`:''}<button class="btn sm red" onclick="act.mailDel(${sel.id})">🗑️ Löschen</button></div></div>`:'<p class="muted">Wähle links eine Nachricht aus.</p>'}</div></div>`;}
   if(tab==='new'){const d=UI.mailDraft||{to:'',sub:'',body:''};body=`<div class="card mlform"><label>An (Spielername)<input class="inp" id="ml_to" maxlength="20" value="${esc(d.to)}" placeholder="Spielername"></label><label>Betreff<input class="inp" id="ml_sub" maxlength="60" value="${esc(d.sub)}" placeholder="Betreff"></label>
      <label>Nachricht <span class="muted" id="ml_cnt">${d.body.length}/300</span><textarea class="inp" id="ml_body" rows="6" maxlength="300" oninput="document.getElementById('ml_cnt').textContent=this.value.length+'/300'">${esc(d.body)}</textarea></label><button class="btn green" onclick="act.mailSend()">✉️ Senden</button></div>`;}
   if(tab==='rep'){const r=UI.repDraft||{name:'',ctx:''};body=`<div class="card mlform"><p class="muted" style="margin-top:0">Meldungen gehen direkt an das Spielteam. Bitte beschreibe kurz, was passiert ist. Missbrauch der Meldefunktion kann selbst zu einer Verwarnung führen.</p>
@@ -4241,8 +4260,8 @@ MODALS.pinfo=name=>{const k=name.toLowerCase(),d=SOC.pinfo[k];
   const st=(ic,l,v)=>`<div class="pist"><span>${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`;
   return `<div class="sheet pinfo">${head}
     <div class="pitop"><div class="piav">${C.ic}</div><div style="flex:1;min-width:0"><div style="font-size:15px"><b>${esc(d.hero_name||d.username)}</b>${d.role&&d.role!=='player'?` <span class="chrole">${d.role==='admin'?'Admin':'Mod'}</span>`:''}</div><div class="muted">${C.n} · Stufe ${d.lvl||1}${d.since?` · dabei seit ${new Date(d.since).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:''}</div></div>${self?'<span class="tag">Das bist du</span>':''}</div>
-    <div class="pigrid">${st('⭐','Stufe',d.lvl||1)}${st('⚔','Kampfkraft',fmt(d.power||0))}${st('🏅','Arena-Punkte',fmt(d.arena_pts||0))}${st('🏆','Ranglistenplatz',d.rank?'#'+d.rank:'–')}${st('⚜️','Allianz',d.alliance?esc(d.alliance):'<span class="muted">keine</span>')}${d.arena_w!=null?st('📊','Arena-Bilanz',`${d.arena_w||0} S / ${d.arena_l||0} N`):''}${d.friends!=null?st('👥','Freunde',d.friends):''}</div>
-    ${!self&&on?`<div class="piact"><button class="btn sm" onclick="act.closeModal();act.mailTo('${pnSafe(d.username)}')">✉️ Post schreiben</button>${fBtn}<button class="btn ghost sm" onclick="act.closeModal();act.reportOpen('${pnSafe(d.username)}','')">🚩 Melden</button></div>`:''}
+    <div class="pigrid">${st('⭐','Stufe',d.lvl||1)}${st('⚔','Kampfkraft',fmt(d.power||0))}${st('🏅','Arena-Punkte',fmt(d.arena_pts||0))}${st('🏆','Ranglistenplatz',d.rank?'#'+d.rank:'–')}${st('⚜️','Allianz',d.alliance?esc(d.alliance):'<span class="muted">keine</span>')}${d.arena_w!=null?st('📊','Arena-Bilanz',`${d.arena_w||0} S / ${d.arena_l||0} N`):''}</div>
+    ${!self&&on?`<div class="piact"><button class="btn sm" onclick="act.closeModal();act.mailTo('${pnSafe(d.username)}')">✉️ Post schreiben</button>${fBtn}${d.id?`<button class="btn red sm" onclick="act.pAttack('${d.id}','${pnSafe(d.username)}')" title="${G.b.arena?'In der Arena angreifen':'Dafür brauchst du eine Kampfarena'}">⚔️ Angreifen</button>`:''}<button class="btn ghost sm" onclick="act.closeModal();act.reportOpen('${pnSafe(d.username)}','')">🚩 Melden</button></div>`:''}
     ${!on&&!self?'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Post, Freundschaften und Meldungen gibt es nur in der Online-Version.</p>':''}</div>`;};
 /* --- Freunde --- */
 async function friendsLoad(){if(!socOn())return;const {data,error}=await NET.sb.rpc('friend_list');if(error)return toast(NET.err(error),'bad');SOC.friends=data||[];}
@@ -4250,8 +4269,8 @@ function friendsHtml(){if(SOC.friends==null){friendsLoad().then(()=>{if(UI.scree
   if(!SOC.friends.length)return `<div class="card muted" style="text-align:center">Du hast noch keine Freunde. Klicke im Chat oder in der Rangliste auf einen Spielernamen, um ihm eine Freundschaftsanfrage zu schicken.</div>`;
   return `<div class="frgrid">${SOC.friends.map(f=>{const C=CLS[f.cls]||{ic:'❔',n:''};return `<div class="frc" onclick="act.pinfo('${pnSafe(f.username)}')"><div class="piav sm">${C.ic}</div><div style="flex:1;min-width:0"><b>${esc(f.username)}</b><div class="muted" style="font-size:12px">${C.n} · Stufe ${f.lvl} · 🏅 ${f.arena_pts}${f.alliance?' · ⚜️ '+esc(f.alliance):''}</div></div><button class="btn ghost sm" title="Post schreiben" onclick="event.stopPropagation();act.mailTo('${pnSafe(f.username)}')">✉️</button></div>`;}).join('')}</div>`;}
 /* Post: Freundschaftsanfragen direkt beantworten, Namen anklickbar, Reiter Freunde */
-mailItem=function(m,box){const fr=m.kind==='friend'&&box==='in';
-  return `<div class="mlrow ${box==='in'&&!m.read?'unread':''} ${UI.mailSel===m.id?'on':''} ${fr?'mlfr':''}" onclick="act.mailOpen(${m.id},'${box}')"><b>${fr?'👥 ':m.kind==='info'?'ℹ️ ':''}${esc(box==='in'?m.sender_name:'An: '+m.recipient_name)}</b><span class="mlsub">${esc(m.subject)}</span><span class="muted">${socTime(m.created_at)}</span>${fr?`<span class="mlfrb"><button class="btn green sm" onclick="event.stopPropagation();act.friendRespond(${m.ref},true,'${pnSafe(m.sender_name)}')">✔ Annehmen</button><button class="btn red sm" onclick="event.stopPropagation();act.friendRespond(${m.ref},false,'${pnSafe(m.sender_name)}')">✕ Ablehnen</button></span>`:''}</div>`;};
+mailItem=function(m,box){const fr=(m.kind==='friend'||m.kind==='ally_invite')&&box==='in',fa=m.kind==='ally_invite'?'allyInviteRespond':'friendRespond';
+  return `<div class="mlrow ${box==='in'&&!m.read?'unread':''} ${UI.mailSel===m.id?'on':''} ${fr?'mlfr':''}" onclick="act.mailOpen(${m.id},'${box}')"><b>${m.kind==='ally_invite'?'⚜️ ':fr?'👥 ':m.kind==='info'?'ℹ️ ':''}${esc(box==='in'?m.sender_name:'An: '+m.recipient_name)}</b><span class="mlsub">${esc(m.subject)}</span><span class="muted">${socTime(m.created_at)}</span>${fr?`<span class="mlfrb"><button class="btn green sm" onclick="event.stopPropagation();act.${fa}(${m.ref},true,'${pnSafe(m.sender_name)}')">✔ Annehmen</button><button class="btn red sm" onclick="event.stopPropagation();act.${fa}(${m.ref},false,'${pnSafe(m.sender_name)}')">✕ Ablehnen</button></span>`:''}</div>`;};
 
 Object.assign(act,{
   chatToggle(v){UI.chatOpen=v==null?!UI.chatOpen:!!v;try{localStorage.setItem('kohChat',UI.chatOpen?'1':'0');}catch(e){}chatPop();socDock();if(UI.chatOpen)setTimeout(()=>{const i=document.getElementById('chin');if(i)i.focus();},30);},
@@ -4274,6 +4293,216 @@ Object.assign(act,{
   admRepSt(s){ADM.repSt=s;admLoad('reports');},
   async admRepClose(id){const n=(document.getElementById('rpn_'+id)||{}).value||'';const {error}=await NET.sb.rpc('admin_report_close',{p_id:id,p_note:n});if(error)return toast(NET.err(error),'bad');toast('✅ Meldung als erledigt markiert.','good');admLoad('reports');},
   async admRepPlayer(name){ADM.tab='players';ADM.q=name;await admLoad('players');const p=ADM.list.find(x=>x.username.toLowerCase()===name.toLowerCase());if(p)act.admPick(p.id);else renderScreen();}
+});
+
+/* ================= Allianz 2.0: Ränge, Regeln, Einladungen, Stufen, Kriege ================= */
+const AROLE={leader:['👑','Oberster Herrscher','Oberste Herrscherin'],deputy:['🛡️','Stellvertreter','Stellvertreterin'],recruit:['🔰','Rekrut','Rekrutin']};
+const AROLE_OLD={Leiter:'leader',Offizier:'deputy',Mitglied:'recruit'};
+const roleN=(r,g,ic)=>{const R=AROLE[AROLE_OLD[r]||r]||AROLE.recruit;return (ic===false?'':R[0]+' ')+(g==='f'?R[2]:R[1]);};
+const ALLY_MAXLV=100,ALLY_RES=['wood','stone','iron','gold'];
+const allyLvlCost=L=>{const b=Math.round(1000*Math.pow(L,1.6));return {wood:b,stone:b,iron:b,gold:Math.round(10000*Math.pow(L,1.6))};};
+const allyCap=lv=>30+2*Math.floor((lv||0)/10);
+function allyLv(){return G&&G.ally?(G.ally.lvl||0):0;}
+function prodBonus(){if(!G)return 0;return .03*Math.max(0,(G.b.castle||1)-1)+.005*(G.ally?(G.ally.lvl||0):0);}
+function myARole(){const a=G.ally;if(!a)return null;return AROLE_OLD[a.role]||a.role||(a.own?'leader':'recruit');}
+const canLead=()=>myARole()==='leader',canDeputy=()=>['leader','deputy'].includes(myARole());
+function allyFix(){const a=G&&G.ally;if(!a)return;if(a.lvl==null)a.lvl=0;a.don=a.don||{wood:0,stone:0,iron:0,gold:0};if(!a.mode)a.mode='open';if(!a.minLv)a.minLv=1;
+  if(!NET.on){a.role='leader';a.own=1;(a.members||[]).forEach(m=>{m.role=AROLE_OLD[m.role]||m.role;if(m.me){m.g=mainHero().g;m.role='leader';}});}}
+/* ---------- Bildschirm ---------- */
+function allyHeadHtml(a){const g=mainHero().g,r=myARole(),cap=allyCap(a.lvl);
+  return `<div class="alhead">${allyLogo(a.logo,92)}<div style="flex:1;min-width:0"><div class="alname" style="font-family:${allyFont(a.logo)};text-align:left">${esc(a.name)}</div>
+    <div class="alchips"><span class="allv">⭐ Stufe ${a.lvl||0}</span><span>${roleN(r,g)}</span><span>👥 ${a.members.length}/${cap}</span><span title="Produktionsbonus durch die Allianzstufe">⚒️ +${fmtPct(.005*(a.lvl||0))} Produktion</span><span>${a.mode==='invite'?'✉️ Nur auf Einladung':'🚪 Offen'}${a.minLv>1?` · ab Stufe ${a.minLv}`:''}</span></div></div>
+    <button class="btn ghost sm" onclick="act.allyLeave()">Allianz verlassen</button></div>`;}
+function fmtPct(v){return (Math.round(v*1000)/10).toLocaleString('de-DE')+' %';}
+function allyMembersHtml2(){const a=G.ally,r=myARole(),ord={leader:0,deputy:1,recruit:2};
+  const ms=[...a.members].map(m=>({...m,role:AROLE_OLD[m.role]||m.role})).sort((x,y)=>ord[x.role]-ord[y.role]||y.lv-x.lv);
+  const acts=m=>{if(m.me||!NET.on)return '';let h='';
+    if(r==='leader'&&m.role!=='leader')h+=m.role==='recruit'?`<button class="btn sm" onclick="act.allyRole('${m.id}','deputy')" title="Zur Stellvertretung befördern">⬆️ Befördern</button>`:`<button class="btn sm ghost" onclick="act.allyRole('${m.id}','recruit')" title="Zum Rekruten degradieren">⬇️ Degradieren</button>`;
+    if((r==='leader'&&m.role!=='leader')||(r==='deputy'&&m.role==='recruit'))h+=`<button class="btn sm red" onclick="act.allyKick('${m.id}','${pnSafe(m.n)}')">${UI.allyKick===m.id?'Wirklich entfernen?':'Entfernen'}</button>`;
+    return h;};
+  const inv=NET.on&&canDeputy()?`<div class="card alinv"><b>✉️ Spieler einladen</b><div class="muted" style="font-size:12.5px;margin:2px 0 8px">Die Einladung kommt per Post. Der Spieler kann sie annehmen oder ablehnen.</div><form style="display:flex;gap:8px" onsubmit="event.preventDefault();act.allyInvite()"><input class="inp" id="alinvn" maxlength="20" placeholder="Spielername"><button class="btn green sm">Einladen</button></form></div>`:'';
+  return `${inv}<div class="card"><table class="st almt" style="width:100%"><tr><th style="text-align:left">Name</th><th style="text-align:left">Rang</th><th style="text-align:left">Klasse</th><th>Stufe</th><th>Gespendet</th><th></th></tr>${ms.map(m=>`<tr class="${m.me?'arme':''}"><td>${m.me?`<b>${esc(m.n)}</b> <span class="muted">(du)</span>`:(NET.on?pName(m.n):esc(m.n))}</td><td>${roleN(m.role,m.me?mainHero().g:m.g)}</td><td>${CLS[m.cls]?CLS[m.cls].ic+' '+CLS[m.cls].n:''}</td><td style="text-align:center">${m.me?mainHero().lvl:m.lv}</td><td style="text-align:center">${fmt(m.don||0)}</td><td style="text-align:right;white-space:nowrap">${acts(m)}</td></tr>`).join('')}</table>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">👑 Die oberste Herrschaft bearbeitet die Allianzinfo, legt die Beitrittsregeln fest, befördert und degradiert und kann die Allianz schließen. Sie kann nicht entfernt werden. 🛡️ Die Stellvertretung darf einladen, Kriege beginnen und Rekruten entfernen. Verlässt die oberste Herrschaft die Allianz, rückt die dienstälteste Stellvertretung nach.</p></div>`;}
+function allyTreasuryHtml(){const a=G.ally,L=a.lvl||0,max=L>=ALLY_MAXLV,c=max?null:allyLvlCost(L+1),d=a.don||{};UI.don=UI.don||{};
+  const rows=max?'':ALLY_RES.map(k=>{const need=Math.max(0,c[k]-(d[k]||0)),pct=Math.min(100,(d[k]||0)/c[k]*100);
+    return `<div class="trrow"><div class="tric">${resIcon(k).replace('<svg','<svg width="26" height="26"')}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><b>${RESN[k]}</b><span class="muted">${fmt(d[k]||0)} / ${fmt(c[k])}${need?` · fehlt ${fmt(need)}`:' · ✔'}</span></div><div class="bar" style="margin-top:4px"><i style="width:${pct}%"></i></div></div>
+      <input class="inp trin" type="number" min="0" id="don_${k}" value="${UI.don[k]||''}" placeholder="0" oninput="UI.don['${k}']=this.value"><button class="btn ghost sm" title="So viel wie nötig (höchstens dein Vorrat)" onclick="act.donMax('${k}')">Max</button></div>`;}).join('');
+  const next=[10,20,30,40,50,60,70,80,90,100].find(x=>x>L);
+  return `<div class="trgrid"><div class="card"><h3 style="margin-top:0">💰 Schatzkammer · Stufe ${L} / ${ALLY_MAXLV}</h3>
+    ${max?'<p class="ok">🏆 Die Allianz hat die Höchststufe erreicht!</p>':`<p class="muted" style="margin:0 0 10px;font-size:13px">Spendet Rohstoffe, um die Allianz auf <b>Stufe ${L+1}</b> zu bringen. Sobald alle vier Rohstoffe vollständig gespendet sind, steigt die Allianz auf.</p>${rows}<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn green" onclick="act.allyDonate()">💰 Spenden</button></div>`}</div>
+    <div class="card"><h3 style="margin-top:0">🎁 Belohnungen</h3><div class="rwl"><div><span>⚒️</span><div><b>+0,5 % Produktion je Stufe</b><small>für alle Rohstoffgebäude jedes Mitglieds · aktuell <b>+${fmtPct(.005*L)}</b>${max?'':` · nächste Stufe +${fmtPct(.005*(L+1))}`}</small></div></div>
+      <div><span>👥</span><div><b>Mehr Mitgliedsplätze</b><small>+2 Plätze je 10 Stufen · aktuell <b>${allyCap(L)}</b>${next?` · ab Stufe ${next}: ${allyCap(next)}`:''}</small></div></div>
+      <div><span>⭐</span><div><b>Ansehen</b><small>Die Allianzstufe steht in der Rangliste neben dem Namen.</small></div></div></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Kosten Stufe ${max?L:L+1}: ${max?'–':`${fmt(c.wood)} Holz, ${fmt(c.stone)} Stein, ${fmt(c.iron)} Eisen, ${fmt(c.gold)} Gold`}</p></div></div>`;}
+function allyWarRep(w){const R=w.result;if(!R||!R.ev)return null;const mine=w.att===G.ally.id;
+  const H=(mine?R.ua:R.ud).map(u=>({n:u.n,c:u.c,mx:u.mx})),F=(mine?R.ud:R.ua).map(u=>({n:u.n,c:u.c,ic:(CLS[u.c]||{ic:'⚔️'}).ic,mx:u.mx}));
+  const ev=R.ev.map(e=>mine?e:[1-e[0],e[1],e[2],e[3],e[4]]),dealt=H.map(()=>0);ev.forEach(e=>{if(!e[0])dealt[e[1]]+=e[3];});
+  const win=(R.win==='att')===mine;let mvp=0;dealt.forEach((v,i)=>{if(v>dealt[mvp])mvp=i;});
+  return {id:'war'+w.id,kind:'war',title:`Allianzkrieg gegen „${mine?w.def_name:w.att_name}“`,fight:{H,F,ev,win,ret:0,mvp,dealt},d:mine?R.d_att:R.d_def,rw:{},items:[],xp:0,ae:0,lost:{},ups:[]};}
+function allyWarHtml(){const a=G.ally;if(!NET.on)return `<div class="card muted" style="text-align:center">⚔️ Allianzkriege gibt es nur in der Online-Version gegen andere Spieler-Allianzen.</div>`;
+  const w=a.war,me=NET.user.id;let top='';
+  if(w){const mine=w.att===a.id,opp=mine?w.def_name:w.att_name,my=w.signups.filter(s=>s.alliance_id===a.id),op=w.signups.filter(s=>s.alliance_id!==a.id),signed=w.signups.some(s=>s.user_id===me),due=w.start<=now();
+    top=`<div class="card warb ${mine?'att':'def'}"><div class="warh"><span class="waric">${mine?'⚔️':'🛡️'}</span><div style="flex:1;min-width:0"><b style="font-size:17px">${mine?'Angriff auf':'Angriff von'} „${esc(opp)}“</b><div class="muted" style="font-size:12.5px">erklärt von ${esc(w.by)} · Kampfbeginn ${new Date(w.start).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div></div><div class="warcd">${due?'<b>Wird ausgewertet …</b>':`⏳ <b data-end="${w.start}"></b>`}</div></div>
+      <div class="warst"><div><small>Angemeldet bei euch</small><b>${my.length} / ${a.members.length}</b></div><div><small>Angemeldet beim Gegner</small><b>${op.length}</b></div><div><small>Dein Status</small><b class="${signed?'ok':'warn'}">${signed?'✔ Angemeldet (100 % Leben)':'Nicht angemeldet (50 % Leben)'}</b></div></div>
+      ${due?'':`<button class="btn ${signed?'ghost':'green'}" onclick="act.warSign(${w.id},${signed?'false':'true'})">${signed?'Abmelden':'⚔️ Für den Kampf anmelden'}</button>`}
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Alle Mitglieder kämpfen mit. Wer angemeldet ist, kämpft mit vollem Leben, alle anderen nur mit 50 %. Der schwächste Kämpfer jeder Allianz beginnt. Wer seinen Gegner besiegt, kämpft mit dem restlichen Leben gegen den nächsten weiter, bis er fällt. Die Allianz, deren letzter Kämpfer fällt, verliert.</p></div>`;}
+  else if(canDeputy()){const l=(NET.cache.allies||[]).filter(x=>!x.own);
+    top=`<div class="card"><h3 style="margin-top:0">⚔️ Krieg erklären</h3><p class="muted" style="margin-top:0;font-size:13px">Die gegnerische Allianz wird sofort benachrichtigt. Der Kampf beginnt <b>24 Stunden</b> später. Bis dahin können sich beide Seiten anmelden.</p>${l.length?`<div class="wlist">${l.map(o=>`<div class="wrow"><span class="allyb">${allyLogo(o.logo,30)}<span style="font-family:${allyFont(o.logo)}">${esc(o.name)}</span></span><span class="muted" style="font-size:12.5px">⭐ ${o.lvl||0} · 👥 ${o.mem} · ⚔ ${fmt(o.tpow||0)} · 🏅 ${o.pts}</span><button class="btn sm ${UI.warConf===o.id?'red':''}" onclick="act.warDeclare('${o.id}')">${UI.warConf===o.id?'Wirklich angreifen?':'Krieg erklären'}</button></div>`).join('')}</div>`:'<p class="muted">Es gibt noch keine andere Allianz.</p>'}</div>`;}
+  else top=`<div class="card muted">Zurzeit herrscht Frieden. Nur die oberste Herrschaft und die Stellvertretung können einen Krieg erklären.</div>`;
+  const hist=(a.wars||[]).filter(x=>x.status!=='pending');
+  return top+`<div class="card" style="margin-top:10px"><h3 style="margin-top:0">📜 Vergangene Kriege</h3>${hist.length?hist.map(x=>{const mine=x.att===a.id,R=x.result||{},win=x.status==='done'&&((x.winner==='att')===mine),d=mine?R.d_att:R.d_def;
+    return `<div class="rrow"><span class="${x.status!=='done'?'muted':win?'ok':'no'}" style="font-weight:800;min-width:86px">${x.status!=='done'?'Abgesagt':win?'Sieg':'Niederlage'}</span><div style="flex:1;min-width:0"><b>${mine?'⚔️ gegen':'🛡️ von'} „${esc(mine?x.def_name:x.att_name)}“</b><div class="muted" style="font-size:12px">${ago(x.start)}${d!=null?` · ${d>0?'+':''}${d} Punkte`:''}${R.ua?` · ${R.ua.length} gegen ${R.ud.length} Kämpfer`:''}</div></div>${R.ev?`<button class="btn ghost sm" onclick="act.warView(${x.id})">⚔ Ansehen</button>`:''}</div>`;}).join(''):'<p class="muted">Noch keine Kriege.</p>'}</div>`;}
+function allySettingsHtml(){const a=G.ally;if(!canLead())return '<p class="muted">Nur die oberste Herrschaft kann die Einstellungen ändern.</p>';
+  return `<div class="card"><h3 style="margin-top:0">🚪 Beitrittsregeln</h3><div class="seg" style="margin-bottom:10px"><button class="${(UI.alMode||a.mode)==='open'?'on':''}" onclick="UI.alMode='open';renderScreen()">🚪 Offener Beitritt</button><button class="${(UI.alMode||a.mode)==='invite'?'on':''}" onclick="UI.alMode='invite';renderScreen()">✉️ Nur auf Einladung</button></div>
+    <label class="muted" style="font-size:12.5px">Mindest-Spielerstufe für den Beitritt</label><input class="inp" id="almin" type="number" min="1" max="250" value="${a.minLv||1}" style="max-width:140px">
+    <p class="muted" style="font-size:12px">Bei „Nur auf Einladung“ können Spieler nur beitreten, wenn die oberste Herrschaft oder die Stellvertretung sie einlädt. Die Mindeststufe gilt für den offenen Beitritt.</p><button class="btn green" onclick="act.allySettings()">Speichern</button></div>
+    <div class="card" style="margin-top:10px;border-color:rgba(208,71,58,.4)"><h3 style="margin-top:0">🏚️ Allianz schließen</h3><p class="muted" style="margin-top:0;font-size:13px">Löst die Allianz endgültig auf. Alle Mitglieder werden per Post benachrichtigt. Stufe, Spenden und Chat gehen verloren.</p><button class="btn red sm" onclick="act.allyDisband()">${UI.allyDis?'Wirklich endgültig schließen?':'Allianz schließen'}</button></div>`;}
+function allyInfoHtml2(){const a=G.ally;if(UI.allyEdit&&canLead())return allyInfoHtml();
+  const lead=a.members.find(m=>(AROLE_OLD[m.role]||m.role)==='leader');
+  return `<div class="card"><h3 style="margin-top:0">${esc(a.title||'Willkommen!')}</h3><div style="white-space:pre-wrap">${esc(a.desc||'Noch kein Infotext.')}</div>${canLead()?`<div style="margin-top:12px"><button class="btn sm" onclick="UI.allyEdit=1;renderScreen()">✏️ Info bearbeiten</button></div>`:'<p class="muted" style="font-size:12.5px;margin-bottom:0">Nur die oberste Herrschaft kann diesen Text bearbeiten.</p>'}</div>
+   <div class="card" style="margin-top:10px;display:flex;gap:18px;flex-wrap:wrap"><div>👥 <b>${a.members.length}</b>/${allyCap(a.lvl)} Mitglieder</div><div>⭐ Stufe <b>${a.lvl||0}</b></div><div>📅 gegründet am ${new Date(a.founded).toLocaleDateString('de-DE')}</div><div>${lead?`${roleN('leader',lead.me?mainHero().g:lead.g)}: <b>${esc(lead.n)}</b>`:''}</div><div>${a.mode==='invite'?'✉️ Beitritt nur auf Einladung':'🚪 Offener Beitritt'}${a.minLv>1?` ab Stufe ${a.minLv}`:''}</div></div>`;}
+SCREENS.alliance=()=>{
+  if(!G.b.alliance)return sheet('Allianz',`<p>Baue zuerst ein <b>Allianzhaus</b> (ab Burg Stufe 5) auf einem freien Bauplatz.</p>`);
+  const a=G.ally;
+  if(!a)return sheet('Allianz',`<p class="muted" style="margin-top:0">Gründe deine eigene Allianz oder schließe dich einer bestehenden an.</p><div class="algrid">${allyCreateHtml()}${allyJoinHtml()}</div>`);
+  allyFix();const tab=UI.allyTab||'chat';if(tab==='chat')a.unread=0;
+  const tabs=[['chat','💬 Chat'],['info','📜 Allianzinfo'],['mem','👥 Mitglieder'],['tr','💰 Schatzkammer'],['war',`⚔️ Krieg${a.war?' ❗':''}`],...(canLead()?[['set','⚙️ Einstellungen']]:[])];
+  const body=tab==='chat'?allyChatHtml():tab==='info'?allyInfoHtml2():tab==='tr'?allyTreasuryHtml():tab==='war'?allyWarHtml():tab==='set'?allySettingsHtml():allyMembersHtml2();
+  setTimeout(()=>{const c=document.getElementById('alchat');if(c)c.scrollTop=c.scrollHeight;},0);
+  return sheet('Allianz',`${allyHeadHtml(a)}<div class="altabs" style="margin:12px 0">${tabs.map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="UI.allyTab='${k}';UI.allyEdit=0;renderScreen()">${l}</button>`).join('')}</div>${body}`);};
+allyJoinHtml=function(){const l=allyList(),lv=mainHero().lvl;return `<div class="card"><h3 style="margin-top:0">🤝 Einer Allianz beitreten</h3>${l.length?`<div class="allist">${l.map((a,i)=>{const inv=a.mode==='invite',low=lv<(a.minLv||1),full=a.cnt>=allyCap(a.alv);
+  return `<div class="alrow">${allyLogo(a.logo,54)}<div style="flex:1;min-width:0"><b style="font-family:${allyFont(a.logo)};font-size:16px">${esc(a.name)}</b><div class="muted" style="font-size:12.5px">⭐ Stufe ${a.alv||0} · 👥 ${a.cnt}/${allyCap(a.alv)} · ${inv?'✉️ nur auf Einladung':'🚪 offen'}${(a.minLv||1)>1?` · ab Spielerstufe ${a.minLv}`:''}</div></div>${inv?'<span class="tag">Einladung nötig</span>':`<button class="btn sm green" ${low||full?'disabled':''} title="${low?'Deine Stufe ist zu niedrig':full?'Die Allianz ist voll':''}" onclick="act.allyJoin(${i})">Beitreten</button>`}</div>`;}).join('')}</div>`:`<div style="text-align:center;padding:26px 10px"><div style="font-size:34px;opacity:.6">🏳️</div><p style="margin:8px 0 4px"><b>Zurzeit gibt es keine Allianz, der du beitreten kannst.</b></p><p class="muted" style="margin:0;font-size:13px">Beitreten kann man nur Allianzen, die von Spielern gegründet wurden. Gründe einfach deine eigene!</p></div>`}
+  ${NET.on?`<p class="muted" style="font-size:12px;margin:10px 0 0">Einladungen erhältst du per Post. Im Menü kannst du Allianzeinladungen abschalten.</p>`:''}</div>`;};
+/* Rangliste: Allianzen mit Stufe und Krieg erklären */
+{const _rk=SCREENS.ranking;SCREENS.ranking=()=>{if((UI.rkTab||'players')!=='allies')return _rk();
+  const tabs=`<div class="altabs" style="margin:0 0 12px">${[['players','👤 Spieler'],['allies','⚜️ Allianzen']].map(([k,l])=>`<button class="${(UI.rkTab||'players')===k?'on':''}" onclick="UI.rkTab='${k}';renderScreen()">${l}</button>`).join('')}</div>`;
+  const q=(UI.rkQ||'').toLowerCase(),board=allyBoard(),own=G.ally;if(own)allyFix();const rows=board.filter(a=>!q||a.name.toLowerCase().includes(q));const busy=own&&own.war,may=own&&NET.on&&canDeputy()&&!busy;
+  const ownBox=own?`<div class="card arstat">${allyLogo(own.logo,58)}<div style="flex:1"><b style="font-family:${allyFont(own.logo)};font-size:18px">${esc(own.name)}</b> <span class="allv">⭐ ${own.lvl||0}</span><div class="muted">🏅 ${own.apts||ARENA_START} Punkte · ${own.aw||0} Siege · ${own.al||0} Niederlagen</div></div><div style="text-align:right">${busy?`<div class="muted" style="font-size:12px">${busy.att===own.id?'Angriff auf':'Angriff von'} ${esc(busy.att===own.id?busy.def_name:busy.att_name)}</div>⏳ <b data-end="${busy.start}"></b>`:'<span class="tag" style="background:rgba(142,210,106,.15);color:#a8e08a">Frieden</span>'}</div></div>`:`<div class="card muted">Du bist in keiner Allianz. ${G.b.alliance?'Gründe im Allianzhaus deine eigene.':'Baue dazu ein Allianzhaus (ab Burg Stufe 5).'}</div>`;
+  const body=`${ownBox}<div class="rksearch" style="margin-top:10px"><input class="inp" id="rkq" placeholder="Allianz suchen…" value="${esc(UI.rkQ||'')}" oninput="UI.rkQ=this.value;clearTimeout(UI._rkT);UI._rkT=setTimeout(()=>{renderScreen();const e=document.getElementById('rkq');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}},250)"><button class="btn ghost sm" onclick="UI.rkQ='';renderScreen()">Zurücksetzen</button></div>
+    <div class="card"><table class="st" style="width:100%"><tr><th>Platz</th><th style="text-align:left">Allianz</th><th>Stufe</th><th>Mitglieder</th><th>Kampfkraft</th><th>Siege</th><th>Punkte</th><th></th></tr>${rows.map(a=>`<tr${a.own?' class="arme"':''}><td style="text-align:center">${a.rank<=3?['🥇','🥈','🥉'][a.rank-1]:a.rank}</td><td><span class="allyb">${allyLogo(a.logo,28)}<span style="font-family:${allyFont(a.logo)}">${esc(a.name)}</span></span>${a.own?' <span class="muted">(deine)</span>':''}</td><td style="text-align:center">⭐ ${a.lvl||0}</td><td style="text-align:center">${a.mem}</td><td style="text-align:center">${fmt(a.tpow||a.pow||0)}</td><td style="text-align:center">${a.aw||0}</td><td style="text-align:center"><b>${a.pts}</b></td><td>${a.own||!own||!NET.on?'':`<button class="btn sm ${UI.warConf===a.id?'red':may?'green':''}" ${may?'':'disabled'} title="${!canDeputy()?'Nur oberste Herrschaft und Stellvertretung':busy?'Deine Allianz steckt bereits in einem Krieg':''}" onclick="act.warDeclare('${a.id}')">${UI.warConf===a.id?'Wirklich?':'Krieg erklären'}</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:14px">Keine Allianz gefunden.</td></tr>'}</table>
+    ${board.filter(a=>!a.own).length?'':'<p class="muted" style="text-align:center;font-size:13px;margin:12px 0 0">Noch gibt es keine anderen Allianzen – sobald Spieler welche gründen, erscheinen sie hier.</p>'}</div>
+    <div class="card" style="margin-top:10px"><h3 style="margin-top:0">So funktionieren Allianzkriege</h3><p style="margin:0;font-size:13.5px">Die oberste Herrschaft oder die Stellvertretung erklärt einer anderen Allianz den Krieg. Die Gegner werden sofort benachrichtigt, der Kampf beginnt <b>24 Stunden</b> später. Bis dahin melden sich die Mitglieder beider Seiten an: Angemeldete kämpfen mit <b>100 %</b>, alle anderen mit <b>50 %</b> ihres Lebens. Der <b>schwächste</b> Kämpfer jeder Allianz beginnt; wer gewinnt, kämpft mit seinem restlichen Leben weiter, bis er fällt – dann rückt der Nächste nach. Fällt der letzte Kämpfer einer Allianz, hat sie verloren. Die Punkte werden wie bei Einzelkämpfen verteilt.</p></div>`;
+  return sheet('Rangliste',tabs+body);};}
+/* ---------- Offline: Spenden ---------- */
+function allyDonateLocal(am){const a=G.ally;allyFix();let up=0;ALLY_RES.forEach(k=>a.don[k]=(a.don[k]||0)+am[k]);
+  while(a.lvl<ALLY_MAXLV){const c=allyLvlCost(a.lvl+1);if(ALLY_RES.some(k=>a.don[k]<c[k]))break;ALLY_RES.forEach(k=>a.don[k]-=c[k]);a.lvl++;up++;}
+  const me=a.members.find(m=>m.me);if(me)me.don=(me.don||0)+ALLY_RES.reduce((s,k)=>s+am[k],0);
+  if(up)allyMsg('',`🎉 Die Allianz ist auf Stufe ${a.lvl} aufgestiegen!`,1);return {lvl:a.lvl,don:a.don,up};}
+/* ---------- Aktionen ---------- */
+Object.assign(act,{
+  donMax(k){const a=G.ally,c=allyLvlCost((a.lvl||0)+1),need=Math.max(0,c[k]-((a.don||{})[k]||0));UI.don=UI.don||{};UI.don[k]=Math.max(0,Math.min(Math.floor(G.res[k]),need));const e=document.getElementById('don_'+k);if(e)e.value=UI.don[k]||'';},
+  async allyDonate(){const a=G.ally;if(!a)return;const am={};ALLY_RES.forEach(k=>{const e=document.getElementById('don_'+k);am[k]=Math.max(0,Math.min(Math.floor(G.res[k]),parseInt(e&&e.value)||0));});
+    if(!ALLY_RES.some(k=>am[k]>0))return toast('Trage ein, wie viel du spenden möchtest.','bad');
+    ALLY_RES.forEach(k=>G.res[k]-=am[k]);updateTop();let r;
+    if(NET.on){const {data,error}=await NET.sb.rpc('alliance_donate',{p_wood:am.wood,p_stone:am.stone,p_iron:am.iron,p_gold:am.gold});if(error){ALLY_RES.forEach(k=>G.res[k]+=am[k]);updateTop();return toast(NET.err(error),'bad');}r=data;a.lvl=r.lvl;a.don=r.don;}
+    else r=allyDonateLocal(am);
+    UI.don={};toast(r.up?`🎉 Danke für die Spende! Die Allianz ist auf Stufe ${r.lvl} aufgestiegen!`:'💰 Danke für deine Spende!','good');save(true);if(NET.on)await NET.loadAlly();renderScreen();},
+  async allyInvite(){const e=document.getElementById('alinvn');const n=(e&&e.value||'').trim();if(!n)return toast('Bitte einen Spielernamen eingeben.','bad');const r=await NET.call('alliance_invite',{p_name:n},`✉️ Einladung an ${n} verschickt.`);if(!r.err&&e)e.value='';},
+  async allyRole(id,role){const r=await NET.call('alliance_set_role',{p_user:id,p_role:role},role==='deputy'?'⬆️ Befördert.':'⬇️ Degradiert.');if(!r.err){await NET.loadAlly();renderScreen();}},
+  async allyKick(id,name){if(UI.allyKick!==id){UI.allyKick=id;renderScreen();setTimeout(()=>{if(UI.allyKick===id){UI.allyKick=null;renderScreen();}},4000);return;}UI.allyKick=null;
+    const r=await NET.call('alliance_kick',{p_user:id},`${name} wurde aus der Allianz entfernt.`);if(!r.err){await NET.loadAlly();renderScreen();}},
+  async allySettings(){const a=G.ally,mode=UI.alMode||a.mode,min=clamp(parseInt(document.getElementById('almin').value)||1,1,250);
+    if(NET.on){const r=await NET.call('alliance_settings',{p_mode:mode,p_min:min},'⚙️ Beitrittsregeln gespeichert.');if(r.err)return;await NET.loadAlly();}else{a.mode=mode;a.minLv=min;toast('⚙️ Beitrittsregeln gespeichert.','good');save();}UI.alMode=null;renderScreen();},
+  async allyDisband(){if(!UI.allyDis){UI.allyDis=1;renderScreen();setTimeout(()=>{UI.allyDis=0;},5000);return;}UI.allyDis=0;
+    if(NET.on){const r=await NET.call('alliance_disband',{},'🏚️ Die Allianz wurde geschlossen.');if(r.err)return;G.ally=null;await NET.loadAlly();}else{G.ally=null;toast('🏚️ Die Allianz wurde geschlossen.','good');}UI.allyTab='chat';save(true);renderScreen();renderNav();},
+  async warDeclare(id){if(UI.warConf!==id){UI.warConf=id;renderScreen();setTimeout(()=>{if(UI.warConf===id){UI.warConf=null;renderScreen();}},4000);return;}UI.warConf=null;
+    const r=await NET.call('alliance_war_declare',{p_opp:id},'⚔️ Krieg erklärt! Der Kampf beginnt in 24 Stunden.');if(r.err)return;await NET.loadAlly();await NET.loadAllyBoard();UI.allyTab='war';renderScreen();},
+  async warSign(id,on){const r=await NET.call('alliance_war_signup',{p_war:id,p_on:!!on},on?'⚔️ Du bist für den Kampf angemeldet.':'Abgemeldet – du kämpfst nur mit 50 % Leben.');if(!r.err){await NET.loadAlly();renderScreen();}},
+  warView(id){const w=(G.ally.wars||[]).find(x=>x.id===id);const r=w&&allyWarRep(w);if(!r)return;UI.tmpRep=r;FP.rid=null;act.fight(r.id);},
+  async allyInviteRespond(id,ok){const {data,error}=await NET.sb.rpc('alliance_invite_respond',{p_inv:id,p_accept:!!ok});if(error)toast(NET.err(error),'bad');else toast(ok?`🤝 Willkommen in der Allianz „${data}“!`:'Einladung abgelehnt.',ok?'good':'');
+    UI.mailSel=null;await socLoadMail();if(ok&&!error){await NET.loadAlly();renderNav();}if(UI.screen==='mail')renderScreen();},
+  async setAllyInv(on){const r=await NET.call('set_ally_invites',{p_on:!!on},on?'✉️ Du erhältst wieder Allianzeinladungen.':'🚫 Du erhältst keine Allianzeinladungen mehr.');if(!r.err&&NET.status)NET.status.no_ally_invites=!on;renderScreen();},
+  async pAttack(id,name){if(!G.b.arena)return toast('Baue zuerst eine Kampfarena, um andere Spieler anzugreifen.','bad');if(now()<arenaState().cd)return toast('Dein Held erholt sich noch von seinem letzten Arenakampf.','bad');act.closeModal();await NET.arenaAttack(id);}
+});
+/* Kampfbericht für Allianzkriege im Kampffenster */
+{const _res=fpResult;fpResult=function(r){if(r.kind!=='war')return _res(r);const F=r.fight;return `<div class="fres ${F.win?'win':'lose'}"><div class="fbig">${F.win?'⚜️ Allianzsieg!':'💀 Allianzniederlage'}</div><div>Bester Kämpfer: <b>${esc(F.H[F.mvp].n)}</b> (${fmt(F.dealt[F.mvp])} Schaden)</div>${r.d!=null?`<div style="margin-top:8px">Allianzpunkte: <b class="${r.d>0?'pos':r.d<0?'neg':''}">${r.d>0?'+':''}${r.d}</b></div>`:''}</div>`;};}
+{const _k=FX.kind.bind(FX);FX.kind=(u,hero)=>u&&u.c&&CLS[u.c]&&!hero?_k({c:u.c},true):_k(u,hero);}
+/* ---------- Online-Laden ---------- */
+NET.loadAlly=async function(){if(!NET.user)return;const {data:m}=await NET.sb.from('alliance_members').select('alliance_id,role,signed').eq('user_id',NET.user.id).maybeSingle();
+  if(!m){if(G.ally&&!G.ally.npc)G.ally=null;NET.unsubChat();const {data:l}=await NET.sb.from('alliance_overview').select('*').order('apts',{ascending:false}).limit(200);
+    NET.cache.allyJoin=(l||[]).map(a=>({id:a.id,name:a.name,logo:a.logo||{},cnt:a.members,desc:a.description||'',lv:a.avg_lvl||1,minLv:a.min_lvl||1,mode:a.join_mode||'open',alv:a.lvl||0}));UI.dirty=true;return;}
+  const aid=m.alliance_id;
+  const [{data:a},{data:mem},{data:chat},{data:w1},{data:w2}]=await Promise.all([NET.sb.from('alliances').select('*').eq('id',aid).single(),NET.sb.from('alliance_member_list').select('*').eq('alliance_id',aid),NET.sb.from('alliance_chat').select('*').eq('alliance_id',aid).order('created_at',{ascending:false}).limit(100),
+    NET.sb.from('alliance_wars').select('*').eq('att',aid).order('created_at',{ascending:false}).limit(10),NET.sb.from('alliance_wars').select('*').eq('def',aid).order('created_at',{ascending:false}).limit(10)]);
+  if(!a)return;const prev=G.ally&&G.ally.id===a.id?G.ally:null;
+  const wars=[...(w1||[]),...(w2||[])].sort((x,y)=>new Date(y.created_at)-new Date(x.created_at)).slice(0,10).map(w=>({...w,start:new Date(w.start_at).getTime()}));
+  const pend=wars.find(w=>w.status==='pending');
+  if(pend&&pend.start<=now()&&!NET._wres){NET._wres=1;try{await NET.sb.rpc('alliance_war_resolve',{p_war:pend.id});}catch(e){}NET._wres=0;return NET.loadAlly();}
+  let war=null;if(pend){const {data:su}=await NET.sb.from('alliance_war_signups').select('user_id,alliance_id').eq('war_id',pend.id);war={...pend,by:pend.declared_by,signups:su||[]};}
+  G.ally={id:a.id,name:a.name,logo:a.logo||{},role:m.role,own:m.role==='leader'||a.leader===NET.user.id?1:0,title:a.title||'',desc:a.description||'',founded:new Date(a.created_at).getTime(),apts:a.apts,aw:a.aw,al:a.al,acd:new Date(a.acd).getTime()||0,alog:prev?prev.alog:[],
+    lvl:a.lvl||0,don:a.don||{},mode:a.join_mode||'open',minLv:a.min_lvl||1,war,wars,
+    members:(mem||[]).map(x=>({id:x.user_id,n:x.username,lv:x.lvl,cls:x.cls,role:x.role,g:x.gender,me:x.user_id===NET.user.id?1:0,pow:x.power,don:x.donated||0})),chat:(chat||[]).reverse().map(c=>({w:c.username,t:new Date(c.created_at).getTime(),x:c.msg,s:c.sys?1:0})),unread:prev?prev.unread||0:0};
+  NET.subChat(a.id);UI.dirty=true;};
+NET.loadAllyBoard=async function(){const {data,error}=await NET.sb.from('alliance_overview').select('*').order('apts',{ascending:false}).limit(500);if(error)return;
+  NET.cache.allies=(data||[]).map(a=>({id:a.id,own:G.ally&&G.ally.id===a.id?1:0,name:a.name,logo:a.logo||{},pts:a.apts,mem:a.members,signed:a.signed,pow:a.signed_power,tpow:a.total_power,lvl:a.lvl||0,aw:a.aw,rank:a.rank,src:a}));UI.dirty=true;};
+{const _p=NET.patch;NET.patch=function(){_p();
+  act.allyLeave=async function(){const a=G.ally;if(!a)return;if(!UI.allyConf){UI.allyConf=1;toast(canLead()?'Nochmal klicken: Die dienstälteste Stellvertretung übernimmt die Allianz (gibt es keine, das dienstälteste Mitglied). Bist du allein, wird die Allianz aufgelöst.':'Nochmal klicken, um die Allianz wirklich zu verlassen.','bad');setTimeout(()=>UI.allyConf=0,4000);return;}
+    UI.allyConf=0;const r=await NET.call('alliance_leave',{},'Du hast die Allianz verlassen.');if(r.err)return;G.ally=null;await NET.loadAlly();renderScreen();renderNav();save(true);};
+  act.allyJoin=async function(i){const t=NET.cache.allyJoin[i];if(!t)return;const r=await NET.call('alliance_join',{p_id:t.id},`🤝 Du bist „${t.name}“ beigetreten!`);if(r.err)return;UI.allyTab='chat';await NET.loadAlly();renderScreen();renderNav();};};}
+{const _poll=NET.poll;NET.poll=async function(){await _poll();try{if(NET.on&&G&&G.ally&&G.ally.war&&G.ally.war.start<=now())await NET.loadAlly();}catch(e){}};}
+/* ---------- Aktionscodes: Einlösen ---------- */
+function genFromSpec(s){const h=mainHero(),lvl=clamp(parseInt(s.lvl)||h.lvl,1,250);
+  if(s.k==='uq'&&UQ[s.id])return genUnique(s.id,lvl);
+  if(s.k==='set'&&SETS[s.sid])return genSetItem(s.sid,clamp(parseInt(s.pi)||0,0,SETS[s.sid].p.length-1),lvl);
+  const cls=CLS[s.cls]?s.cls:h.cls;let slot=s.slot||'any';
+  if(slot==='any')slot=pick(['weapon','armor','helmet','pants','gloves','boots','ring','amulet']);
+  if(slot==='off')slot=(OFFTYPE[cls]||['shield'])[0];
+  return genItem(slot,lvl,clamp(parseInt(s.rar)||0,0,4),cls);}
+{const _ag=NET.applyGrant;NET.applyGrant=function(g){const p=Object.assign({},g.payload||{}),extra=[];
+  if(p.runes){G.runes=G.runes||{};for(const k in p.runes){if(!RUNES[k])continue;const n=Math.max(0,parseInt(p.runes[k])||0);if(n){G.runes[k]=(G.runes[k]||0)+n;extra.push(`${n}× ${RUNES[k].ic} ${RUNES[k].n}`);}}}
+  if(p.gen&&p.gen.length){p.items=(p.items||[]).concat(p.gen.map(s=>{try{return genFromSpec(s);}catch(e){return null;}}).filter(Boolean));}
+  delete p.runes;delete p.gen;
+  _ag({...g,payload:p});
+  if(extra.length){toast(`${g.title||'🛡️ Vom Spielteam:'} ${extra.join(', ')}`,'good');save(true);renderScreen();}};}
+async function redeemCode(){const e=document.getElementById('promo_in');const c=(e&&e.value||'').trim();if(!c)return toast('Bitte gib einen Aktionscode ein.','bad');
+  if(!NET.on)return toast('Aktionscodes kannst du nur in der Online-Version einlösen.','bad');
+  const {data,error}=await NET.sb.rpc('redeem_code',{p_code:c});if(error)return toast(NET.err(error),'bad');
+  if(e)e.value='';NET.applyGrant({payload:data.payload,reason:data.note||'',title:`🎁 Aktionscode ${data.code}:`});}
+/* Menü: Aktionscode + Allianzeinladungen */
+{const _menu=SCREENS.menu;SCREENS.menu=()=>{const h=_menu.call(SCREENS);
+  const code=`<div class="card"><h3>🎁 Aktionscode</h3><p class="muted" style="margin-top:0;font-size:13px">Hast du einen Aktionscode erhalten? Gib ihn hier ein und hol dir deine Belohnung.</p><form style="display:flex;gap:8px" onsubmit="event.preventDefault();redeemCode()"><input class="inp" id="promo_in" maxlength="32" placeholder="z. B. WINTER-2026" style="text-transform:uppercase" autocomplete="off"><button class="btn green">Einlösen</button></form>${NET.on?'':'<p class="muted" style="font-size:12px;margin:6px 0 0">Nur in der Online-Version verfügbar.</p>'}</div>`;
+  const inv=NET.on&&NET.user?`<div class="card"><h3>✉️ Allianzeinladungen</h3><label class="rkchk"><input type="checkbox" ${NET.status&&NET.status.no_ally_invites?'':'checked'} onchange="act.setAllyInv(this.checked)"> Allianzeinladungen per Post erhalten</label><p class="muted" style="font-size:12.5px;margin:6px 0 0">Ist der Haken entfernt, kann dich keine Allianz mehr per Post einladen.</p></div>`:'';
+  return h.replace('<div class="card"><h3>Spielstand</h3>',code+inv+'<div class="card"><h3>Spielstand</h3>');};}
+/* ---------- Adminpanel: Aktionscodes ---------- */
+ADM.codes=[];ADM.cd=null;
+const CD_TYPES=[['item:any','Zufälliger Gegenstand'],['item:weapon','Waffe'],['item:off','Zweithand'],['item:armor','Oberteil'],['item:helmet','Helm'],['item:pants','Hose'],['item:gloves','Handschuhe'],['item:boots','Stiefel'],['item:ring','Ring'],['item:amulet','Amulett'],['uq','Einzigartiger Gegenstand'],['set','Set-Teil']];
+const cdNew=()=>({code:'',note:'',days:7,max:'',res:{},ae:'',runes:{},items:[]});
+function cdRandom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<10;i++){s+=A[rnd(0,A.length-1)];if(i===4)s+='-';}return s;}
+function cdPayload(d){const p={};const res={};['wood','stone','iron','steel','gold','knowledge'].forEach(k=>{const v=parseInt(d.res[k])||0;if(v>0)res[k]=v;});if(Object.keys(res).length)p.res=res;
+  const ae=parseInt(d.ae)||0;if(ae>0)p.aether=ae;const ru={};Object.keys(RUNES).forEach(k=>{const v=parseInt(d.runes[k])||0;if(v>0)ru[k]=v;});if(Object.keys(ru).length)p.runes=ru;
+  const gen=d.items.map(it=>{const [k,slot]=it.t.split(':');if(k==='item')return {k,slot,rar:+it.rar||0,lvl:+it.lvl||0,cls:it.cls||''};if(k==='uq')return {k,id:it.uq,lvl:+it.lvl||0};return {k,sid:it.sid,pi:+it.pi||0,lvl:+it.lvl||0};});if(gen.length)p.gen=gen;return p;}
+function cdSummary(p){const o=[];for(const k in (p.res||{}))o.push(`${fmt(p.res[k])} ${RESN[k]||k}`);if(p.aether)o.push(`${p.aether} Aetherkristalle`);for(const k in (p.runes||{}))o.push(`${p.runes[k]}× ${(RUNES[k]||{n:k}).n}`);
+  (p.gen||[]).forEach(s=>o.push(s.k==='uq'?`Einzigartig: ${(UQ[s.id]||{n:s.id}).n}`:s.k==='set'?`Set-Teil: ${SETS[s.sid]?SETS[s.sid].p[s.pi].n:s.sid}`:`${(CD_TYPES.find(t=>t[0]==='item:'+s.slot)||['',s.slot])[1]} (${RAR[s.rar].n}${s.lvl?', Stufe '+s.lvl:', Spielerstufe'})`));return o.join(' · ')||'–';}
+function admCodesHtml(){const d=ADM.cd=ADM.cd||cdNew();
+  const num=(id,v,ph,on,w)=>`<input class="inp" type="number" min="0" id="${id}" value="${v||''}" placeholder="${ph||'0'}" oninput="${on}" style="${w?'max-width:'+w:''}">`;
+  const itemRow=(it,i)=>{const [k]=it.t.split(':');return `<div class="cdrow"><select class="inp" onchange="ADM.cd.items[${i}].t=this.value;renderScreen()">${CD_TYPES.map(([v,l])=>`<option value="${v}" ${it.t===v?'selected':''}>${l}</option>`).join('')}</select>
+    ${k==='item'?`<select class="inp" onchange="ADM.cd.items[${i}].rar=this.value">${RAR.slice(0,5).map((r,ri)=>`<option value="${ri}" ${+it.rar===ri?'selected':''}>${r.n}</option>`).join('')}</select><select class="inp" onchange="ADM.cd.items[${i}].cls=this.value"><option value="">Klasse des Spielers</option>${CLSK.map(c=>`<option value="${c}" ${it.cls===c?'selected':''}>${CLS[c].n}</option>`).join('')}</select>`:''}
+    ${k==='uq'?`<select class="inp" onchange="ADM.cd.items[${i}].uq=this.value">${UNIQ.map(u=>`<option value="${u.id}" ${it.uq===u.id?'selected':''}>${esc(u.n)}</option>`).join('')}</select>`:''}
+    ${k==='set'?`<select class="inp" onchange="ADM.cd.items[${i}].sid=this.value;ADM.cd.items[${i}].pi=0;renderScreen()">${Object.entries(SETS).map(([sk,S])=>`<option value="${sk}" ${it.sid===sk?'selected':''}>${esc(S.n)}</option>`).join('')}</select><select class="inp" onchange="ADM.cd.items[${i}].pi=this.value">${(SETS[it.sid]||{p:[]}).p.map((p,pi)=>`<option value="${pi}" ${+it.pi===pi?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`:''}
+    <input class="inp" type="number" min="0" max="250" value="${it.lvl||''}" placeholder="Stufe" title="Gegenstandsstufe – leer = Stufe des Spielers" oninput="ADM.cd.items[${i}].lvl=this.value" style="max-width:120px"><button class="btn ghost sm" onclick="ADM.cd.items.splice(${i},1);renderScreen()">✕</button></div>`;};
+  const form=`<div class="card"><h3 style="margin-top:0">🎁 Neuen Aktionscode anlegen</h3>
+    <div class="cdgrid"><label>Code<div style="display:flex;gap:6px"><input class="inp" id="cd_code" maxlength="32" value="${esc(d.code)}" placeholder="z. B. WINTER-2026" style="text-transform:uppercase" oninput="ADM.cd.code=this.value"><button class="btn ghost sm" onclick="ADM.cd.code=cdRandom();renderScreen()" title="Zufälligen Code erzeugen">🎲</button></div></label>
+      <label>Beschreibung (für Spieler sichtbar)<input class="inp" maxlength="120" value="${esc(d.note)}" placeholder="z. B. Winteraktion" oninput="ADM.cd.note=this.value"></label>
+      <label>Gültigkeit<select class="inp" onchange="ADM.cd.days=+this.value">${[[1,'1 Tag'],[3,'3 Tage'],[7,'1 Woche'],[14,'2 Wochen'],[30,'1 Monat'],[90,'3 Monate'],[0,'Unbegrenzt']].map(([v,l])=>`<option value="${v}" ${+d.days===v?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label>Wie oft insgesamt einlösbar?<input class="inp" type="number" min="0" value="${d.max||''}" placeholder="leer = unbegrenzt · 1 = einmaliger Code" oninput="ADM.cd.max=this.value"></label></div>
+    <p class="muted" style="font-size:12px;margin:4px 0 10px">Jeder Spieler kann einen Code nur einmal einlösen.</p>
+    <h4 style="margin:6px 0">Rohstoffe &amp; Gold</h4><div class="cdres">${['wood','stone','iron','steel','gold','knowledge'].map(k=>`<label><span>${resIcon(k).replace('<svg','<svg width="15" height="15" style="vertical-align:-3px"')} ${RESN[k]}</span>${num('cd_r_'+k,d.res[k],'0',`ADM.cd.res['${k}']=this.value`)}</label>`).join('')}<label><span>${aeIc(15)} Aetherkristalle</span>${num('cd_ae',d.ae,'0','ADM.cd.ae=this.value')}</label></div>
+    <h4 style="margin:12px 0 6px">Runen</h4><div class="cdres">${Object.entries(RUNES).map(([k,R])=>`<label>${R.ic} ${R.n}${num('cd_ru_'+k,d.runes[k],'0',`ADM.cd.runes['${k}']=this.value`)}</label>`).join('')}</div>
+    <h4 style="margin:12px 0 6px">Waffen &amp; Gegenstände</h4>${d.items.map(itemRow).join('')||'<p class="muted" style="margin:0 0 6px;font-size:13px">Noch keine Gegenstände.</p>'}<button class="btn sm" onclick="ADM.cd.items.push({t:'item:weapon',rar:2,lvl:'',cls:'',uq:UNIQ[0].id,sid:Object.keys(SETS)[0],pi:0});renderScreen()">➕ Gegenstand hinzufügen</button>
+    <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn green" onclick="act.admCodeSave()">💾 Code erstellen</button><span class="muted" style="font-size:12.5px">Inhalt: ${cdSummary(cdPayload(d))}</span></div></div>`;
+  const list=`<div class="card" style="margin-top:10px"><h3 style="margin-top:0">📋 Vorhandene Codes</h3>${ADM.codes.length?`<table class="st" style="width:100%"><tr><th style="text-align:left">Code</th><th style="text-align:left">Inhalt</th><th>Eingelöst</th><th>Gültig bis</th><th>Status</th><th></th></tr>${ADM.codes.map(c=>{const exp=c.valid_until&&new Date(c.valid_until)<new Date(),used=c.max_uses&&c.uses>=c.max_uses;
+    return `<tr><td><b style="font-family:monospace;font-size:14px">${esc(c.code)}</b>${c.note?`<div class="muted" style="font-size:11.5px">${esc(c.note)}</div>`:''}</td><td style="font-size:12px">${cdSummary(c.payload||{})}</td><td style="text-align:center">${c.uses}${c.max_uses?' / '+c.max_uses:''}</td><td style="text-align:center;font-size:12px">${c.valid_until?new Date(c.valid_until).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'unbegrenzt'}</td><td style="text-align:center">${!c.active?'<span class="muted">deaktiviert</span>':exp?'<span class="no">abgelaufen</span>':used?'<span class="muted">aufgebraucht</span>':'<span class="ok">aktiv</span>'}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" onclick="act.admCodeSet(${c.id},${c.active?'false':'true'})">${c.active?'Deaktivieren':'Aktivieren'}</button> <button class="btn red sm" onclick="act.admCodeDel(${c.id})">${ADM.cdDel===c.id?'Wirklich?':'🗑️'}</button></td></tr>`;}).join('')}</table>`:`<p class="muted">${ADM.busy?'Lade…':'Noch keine Codes.'}</p>`}</div>`;
+  return form+list;}
+{const _adm=SCREENS.admin;SCREENS.admin=()=>{let h=_adm();if(!NET.isAdmin())return h;
+  h=h.replace(/(<button class="[^"]*" onclick="act\.admTab\('log'\)">📜 Protokoll<\/button>)/,`$1<button class="${ADM.tab==='codes'?'on':''}" onclick="act.admTab('codes')">🎁 Aktionscodes</button>`);
+  if(ADM.tab==='codes')h=h.replace(/(Aktualisieren<\/button><\/div>)/,'$1'+admCodesHtml());return h;};}
+{const _al=admLoad;admLoad=async function(what){if(what!=='codes')return _al(what);if(!NET.isAdmin())return;ADM.busy=1;const {data,error}=await NET.sb.rpc('admin_code_list');ADM.busy=0;if(error)toast(NET.err(error),'bad');ADM.codes=data||[];if(UI.screen==='admin')renderScreen();};}
+Object.assign(act,{
+  async admCodeSave(){const d=ADM.cd,p=cdPayload(d),code=(d.code||'').trim().toUpperCase();if(!code)return toast('Bitte einen Code eingeben oder würfeln.','bad');if(!Object.keys(p).length)return toast('Der Code braucht mindestens eine Belohnung.','bad');
+    const r=await NET.call('admin_code_save',{p_code:code,p_note:d.note||'',p_payload:p,p_days:+d.days||0,p_max:parseInt(d.max)||0},`🎁 Aktionscode ${code} erstellt.`);if(r.err)return;ADM.cd=cdNew();admLoad('codes');},
+  async admCodeSet(id,on){const r=await NET.call('admin_code_set',{p_id:id,p_active:!!on,p_delete:false});if(!r.err)admLoad('codes');},
+  async admCodeDel(id){if(ADM.cdDel!==id){ADM.cdDel=id;renderScreen();return;}ADM.cdDel=null;const r=await NET.call('admin_code_set',{p_id:id,p_active:null,p_delete:true},'🗑️ Code gelöscht.');if(!r.err)admLoad('codes');}
 });
 
 /* ================= Versionsprüfung (neue index.html auf GitHub) ================= */
