@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.16-2">
+<meta name="app-version" content="2026.12.16-3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -310,6 +310,17 @@ textarea.inp{resize:vertical}
 .admact h4{margin:0 0 8px}.admact+.admact{margin-top:10px}.admrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.admrow .inp{flex:1;min-width:140px}
 .admg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.admg label{font-size:11.5px;color:var(--muted)}.admg .inp{margin-top:2px;padding:6px 8px}
 .admc{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--line2);border-radius:9px;background:rgba(255,255,255,.03);font-size:13px}.admc>div{flex:1;min-width:200px}
+#socdock{position:fixed;left:16px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px}
+#socdock button{position:relative;width:50px;height:50px;border-radius:50%;border:1px solid rgba(242,214,143,.45);background:rgba(24,19,13,.92);font-size:22px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)}#socdock button:hover{border-color:var(--gold2)}
+#socdock .badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#d9412b;color:#fff;font-size:11px;font-weight:800;line-height:20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.5);font-family:Inter,system-ui,sans-serif}
+.altabs .badge{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d9412b;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.chrole{font-size:10px;padding:1px 5px;border-radius:6px;background:rgba(255,122,102,.2);color:#ffb3a6;margin-left:3px}
+.chact{display:none;margin-left:6px}.almsg:hover .chact{display:inline-flex;gap:2px}.chact button{background:none;border:0;cursor:pointer;font-size:12px;padding:0 2px;opacity:.75}.chact button:hover{opacity:1}
+.mlgrid{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(0,1.3fr);gap:14px;align-items:start}@media (max-width:860px){.mlgrid{grid-template-columns:1fr}}
+.mllist{display:flex;flex-direction:column;gap:4px;max-height:56vh;overflow-y:auto}.mlrow{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:rgba(255,255,255,.03);cursor:pointer;font-size:13px}.mlrow .mlsub{grid-column:1/-1;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlrow .muted{font-size:11px;grid-row:1;grid-column:2}
+.mlrow.unread{border-color:rgba(242,214,143,.55);background:rgba(242,214,143,.08)}.mlrow.unread b::before{content:'● ';color:var(--gold2)}.mlrow.on,.mlrow:hover{border-color:var(--gold2)}
+.mlform{display:flex;flex-direction:column;gap:10px;max-width:640px}.mlform label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.rpcard.done{opacity:.7}.rpctx{margin-top:6px;padding:6px 8px;border-left:3px solid rgba(255,122,102,.6);background:rgba(0,0,0,.25);font-size:12.5px;white-space:pre-wrap}
 .heroes{display:grid;grid-template-columns:310px 1fr;gap:18px}
 @media (max-width:820px){.heroes{grid-template-columns:1fr}}
 .hlist{display:flex;flex-direction:column;gap:8px;max-height:660px;overflow:auto;padding-right:4px}
@@ -2366,7 +2377,7 @@ const tutOn=()=>G&&G.tut&&!G.tut.done;
 function tutAllow(t,L){if(!tutOn())return true;const s=G.tut.step;
   if(s===0)return t==='woodcutter'&&L===1;if(s===1)return t==='quarry'&&L===1;if(s===2)return t==='warehouse'&&L===1;
   if(s===3)return (t==='woodcutter'||t==='quarry'||t==='castle')&&L===2;if(s===4)return t==='harbor'&&L===1;if(s===7)return t==='tavern'&&L===1;return false;}
-function tutScreen(k){if(k==='admin'||k==='menu')return true;if(!tutOn())return true;const s=G.tut.step;if(k==='village'||k==='menu')return true;if(k==='harbor')return s>=5;if(k==='heroes')return s>=7;if(k==='tavern')return s>=7&&!!G.b.tavern;return false;}
+function tutScreen(k){if(['admin','menu','chat','mail'].includes(k))return true;if(!tutOn())return true;const s=G.tut.step;if(k==='village'||k==='menu')return true;if(k==='harbor')return s>=5;if(k==='heroes')return s>=7;if(k==='tavern')return s>=7&&!!G.b.tavern;return false;}
 function tutStartRes(){const need=[['woodcutter',1],['quarry',1],['warehouse',1],['woodcutter',2],['quarry',2],['castle',2],['harbor',1],['tavern',1]],r={wood:0,stone:0,iron:0,steel:0,gold:0,knowledge:0};need.forEach(([t,l])=>{const c=costOf(t,l);for(const k in c)r[k]+=c[k];});r.gold+=700;for(const k in r)r[k]=Math.min(capAt(0),Math.ceil(r[k]*1.1/10)*10);return r;}
 function rwHtml(rw){return Object.entries(rw).map(([k,v])=>k==='ae'?`<span class="ci">${aeIc(15)}<b style="color:#c9a6ff">${v}</b></span>`:`<span class="ci">${resIcon(k)}${fmt(v)}</span>`).join(' ');}
 function tutTick(){if(!G||!G.tut||G.tut.done)return;let ch=false;while(G.tut.step<TUT.length&&TUT[G.tut.step].ok()){const S=TUT[G.tut.step];for(const k in S.rw){if(k==='ae')G.aether=(G.aether||0)+S.rw[k];else gain(k,S.rw[k]);}toast(`📜 Schritt erledigt: ${S.t}!`,'good');G.tut.step++;ch=true;}
@@ -2692,9 +2703,9 @@ function pendAdd(id){G.pend=(G.pend||[]);G.pend.push(id);G.pend=G.pend.slice(-6)
 const pendScr=r=>!r?null:r.kind==='loot'?'loot':(r.area!=null&&!r.kind)?'harbor':null;
 const pendFor=k=>(G.pend||[]).filter(id=>pendScr(G.reports.find(r=>r.id===id))===k).length;
 function showPend(){if(!G||UI.modal)return;G.pend=(G.pend||[]).filter(id=>G.reports.some(r=>r.id===id));const id=G.pend.find(id=>pendScr(G.reports.find(r=>r.id===id))===UI.screen);if(id==null)return;G.pend=G.pend.filter(x=>x!==id);renderNav();act.fight(id);}
-function renderNav(){
+function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);
   const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['loot','⛏️','Beutezüge'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.auction?[['auction','⚖️','Auktion']]:[]),...(G.b.arena?[['arena','⚔️','Arena'],['ranking','🏆','Rangliste']]:[]),...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),...(typeof NET!=='undefined'&&NET.isStaff&&NET.isStaff()?[['admin','🛡️',NET.isAdmin()?'Admin':'Moderation']]:[]),['menu','⚙️','Menü']];
-  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='harbor'&&shipExp().length&&!pendFor(k)?`<span class="badge" style="background:#2f62b5">${shipExp().length}</span>`:''}${k==='loot'&&G.exp.some(isLoot)&&!pendFor(k)?`<span class="badge" style="background:#6b8f2f">${G.exp.filter(isLoot).length}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
+  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='admin'&&typeof ADM!=='undefined'&&ADM.openRep?`<span class="badge">${ADM.openRep}</span>`:''}${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='harbor'&&shipExp().length&&!pendFor(k)?`<span class="badge" style="background:#2f62b5">${shipExp().length}</span>`:''}${k==='loot'&&G.exp.some(isLoot)&&!pendFor(k)?`<span class="badge" style="background:#6b8f2f">${G.exp.filter(isLoot).length}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
 }
 function updateLive(){
   const t=now();
@@ -3498,7 +3509,7 @@ NET.register=async function(){const name=NET.val('au_name'),mail=NET.val('au_mai
   if(error)return NET.msg(NET.err(error),1);if(data.session)return NET.afterLogin(data.user);NET.showAuth('confirm');};
 NET.forgot=async function(){const mail=NET.val('au_mail');if(!mail)return NET.msg('Bitte E-Mail eingeben.',1);const {error}=await NET.sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});if(error)return NET.msg(NET.err(error),1);NET.msg('Falls ein Konto existiert, ist der Link unterwegs. Schau in dein Postfach.');};
 NET.setPw=async function(){const pw=$('#au_pw').value,pw2=$('#au_pw2').value;if(pw.length<8)return NET.msg('Mindestens 8 Zeichen.',1);if(pw!==pw2)return NET.msg('Die Passwörter stimmen nicht überein.',1);const {data,error}=await NET.sb.auth.updateUser({password:pw});if(error)return NET.msg(NET.err(error),1);toast('Passwort geändert.','good');await NET.afterLogin(data.user);};
-NET.logout=async function(){try{await NET.flush();}catch(e){}if(loopId)clearInterval(loopId);NET.unsubChat();await NET.sb.auth.signOut();G=null;NET.user=null;NET.profile=null;$('#app')&&($('#app').style.display='');location.hash='';NET.showAuth('login');};
+NET.logout=async function(){try{await NET.flush();}catch(e){}try{if(SOC.sub)NET.sb.removeChannel(SOC.sub);if(SOC.mailSub)NET.sb.removeChannel(SOC.mailSub);}catch(e){}SOC.sub=SOC.mailSub=null;SOC.loaded={};const sd=document.getElementById('socdock');if(sd)sd.remove();if(loopId)clearInterval(loopId);NET.unsubChat();await NET.sb.auth.signOut();G=null;NET.user=null;NET.profile=null;$('#app')&&($('#app').style.display='');location.hash='';NET.showAuth('login');};
 /* ---------- Spielstand ---------- */
 NET.afterLogin=async function(user){NET.user=user;NET.msg&&NET.msg('Lade Spielstand…');
   const {data:prof}=await NET.sb.from('profiles').select('*').eq('id',user.id).maybeSingle();NET.profile=prof;
@@ -3580,7 +3591,7 @@ NET.poll=async function(){if(!NET.on||!NET.user)return;try{
   if(!G)return;
   const {data:gr}=await NET.sb.rpc('claim_grants');if(gr&&gr.length)gr.forEach(g=>NET.applyGrant(g));
   const {data:ms}=await NET.sb.from('player_messages').select('*').eq('read',false).order('id',{ascending:true}).limit(20);
-  NET.inbox=(ms||[]);NET.showInbox();
+  NET.inbox=(ms||[]);NET.showInbox();socMailCount();if(NET.isStaff()){const {data:rp}=await NET.sb.rpc('admin_reports',{p_status:'open'});const n=(rp||[]).length;if(n!==ADM.openRep){ADM.openRep=n;renderNav();}}
   if(NET.status&&NET.status.must_rename)NET.showRename();
 }catch(e){console.warn('Statusabfrage',e);}};
 NET.showBan=function(st){if(loopId)clearInterval(loopId);const until=new Date(st.banned_until),perm=tsPerm(st.banned_until);
@@ -3660,18 +3671,96 @@ function admPlayerDetail(p){const adm=NET.isAdmin(),me=NET.user.id===p.id,protec
   return h;}
 SCREENS.admin=()=>{if(!NET.isStaff())return sheet('Adminpanel','<p>Kein Zugriff.</p>');const adm=NET.isAdmin(),t=ADM.tab;
   if(!ADM._init){ADM._init=1;setTimeout(()=>admLoad('players'),0);}
-  const tabs=[['players','👥 Spieler'],['chat','💬 Chat'],['ah','⚖️ Auktionen'],['allies','⚜️ Allianzen'],['log','📜 Protokoll'],...(adm?[['bc','📣 Rundnachricht']]:[])];
+  const tabs=[['players','👥 Spieler'],['reports',`🚩 User Reports${ADM.openRep?` (${ADM.openRep})`:''}`],['chat','💬 Chat'],['ah','⚖️ Auktionen'],['allies','⚜️ Allianzen'],['log','📜 Protokoll'],...(adm?[['bc','📣 Rundnachricht']]:[])];
   let body='';
   if(t==='players'){const l=ADM.list;body=`<div class="admgrid"><div><form class="rksearch" onsubmit="event.preventDefault();act.admSearch()"><input class="inp" id="adm_q" value="${esc(ADM.q)}" placeholder="Spielername${adm?' oder E-Mail':''} suchen…"><button class="btn sm green">Suchen</button></form>
      <div class="admlist">${l.length?l.map(p=>`<div class="admp ${ADM.sel&&ADM.sel.id===p.id?'on':''}" onclick="act.admPick('${p.id}')"><b>${esc(p.username)}</b>${p.role!=='player'?` <span class="tag">${ROLE_N[p.role]}</span>`:''}<span class="muted">St. ${p.lvl}</span><span>${admBanned(p)?'⛔':''}${admMuted(p)?'🔇':''}${p.must_rename?'✏️':''}${p.warnings?`⚠️${p.warnings}`:''}</span></div>`).join(''):`<p class="muted">${ADM.busy?'Lade…':'Keine Spieler gefunden.'}</p>`}</div></div>
      <div>${ADM.sel?admPlayerDetail(ADM.sel):'<p class="muted">Wähle links einen Spieler aus.</p>'}</div></div>`;}
-  if(t==='chat')body=`<div class="admlist" style="max-height:60vh">${ADM.chat.map(c=>`<div class="admc"><span class="muted">${admDate(c.created_at)} · ⚜️ ${esc(c.alliance_name)}</span><div><b>${esc(c.username||'System')}:</b> ${esc(c.msg)}</div>${c.sys?'':`<button class="btn sm ghost" onclick="act.admDelChat(${c.id})">🗑️ Löschen</button>`}</div>`).join('')||'<p class="muted">Keine Nachrichten.</p>'}</div>`;
+  if(t==='reports')body=`<div class="rksort" style="margin-bottom:8px">Anzeigen: ${[['open','Offen'],['done','Erledigt'],['all','Alle']].map(([k,l])=>`<button class="${ADM.repSt===k?'on':''}" onclick="act.admRepSt('${k}')">${l}</button>`).join('')}</div>
+    <div class="admlist" style="max-height:60vh">${(ADM.reports||[]).map(r=>`<div class="card rpcard ${r.status}"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>🚩 ${esc(r.target_name)} <span class="tag">${esc(r.category)}</span></b><span class="muted" style="font-size:12px">gemeldet von ${esc(r.reporter_name||'?')} · ${socTime(r.created_at)}</span></div>
+      ${r.text?`<div style="margin-top:6px;white-space:pre-wrap">${esc(r.text)}</div>`:''}${r.context?`<div class="rpctx">${esc(r.context)}</div>`:''}
+      ${r.status==='open'?`<div class="admrow"><input class="inp" id="rpn_${r.id}" placeholder="Notiz (z. B. „verwarnt“)"><button class="btn sm" onclick="act.admRepPlayer('${esc(r.target_name).replace(/'/g,'')}')">👤 Spieler öffnen</button><button class="btn sm green" onclick="act.admRepClose(${r.id})">✅ Erledigt</button></div>`:`<div class="muted" style="font-size:12px;margin-top:6px">✅ erledigt von ${esc(r.handled_by||'')}${r.handled_at?' · '+socTime(r.handled_at):''}${r.note?` · ${esc(r.note)}`:''}</div>`}</div>`).join('')||`<p class="muted">${ADM.busy?'Lade…':'Keine Meldungen.'}</p>`}</div>`;
+  if(t==='chat')body=`<h4 style="margin:0 0 6px">🌍 Allgemein &amp; ⚖️ Handel</h4><div class="admlist" style="max-height:28vh">${(ADM.world||[]).map(c=>`<div class="admc"><span class="muted">${socTime(c.created_at)} · ${CH_N[c.channel]}</span><div><b>${esc(c.username)}:</b> ${esc(c.msg)}</div><button class="btn sm ghost" onclick="act.chDel(${c.id}).then(()=>admLoad('chat'))">🗑️ Löschen</button></div>`).join('')||'<p class="muted">Keine Nachrichten.</p>'}</div><h4 style="margin:12px 0 6px">⚜️ Allianzchats</h4><div class="admlist" style="max-height:30vh">${ADM.chat.map(c=>`<div class="admc"><span class="muted">${admDate(c.created_at)} · ⚜️ ${esc(c.alliance_name)}</span><div><b>${esc(c.username||'System')}:</b> ${esc(c.msg)}</div>${c.sys?'':`<button class="btn sm ghost" onclick="act.admDelChat(${c.id})">🗑️ Löschen</button>`}</div>`).join('')||'<p class="muted">Keine Nachrichten.</p>'}</div>`;
   if(t==='ah')body=`<input class="inp" id="adm_ah_reason" placeholder="Grund für das Entfernen (wird dem Verkäufer angezeigt)" style="margin-bottom:8px"><div class="admlist" style="max-height:58vh">${ADM.ah.map(l=>`<div class="admc"><span class="muted">${admDate(l.created_at)} · von ${esc(l.seller_name)}</span><div><b>${esc(l.name)}</b> · St. ${l.ilvl} · ${fmt(l.price)} Gold</div><button class="btn sm ghost" onclick="act.admDelListing('${l.id}')">Entfernen</button></div>`).join('')||'<p class="muted">Keine aktiven Angebote.</p>'}</div>`;
   if(t==='allies')body=`${adm?'<input class="inp" id="adm_al_reason" placeholder="Grund für das Auflösen" style="margin-bottom:8px">':''}<div class="admlist" style="max-height:58vh">${ADM.allies.map(a=>`<div class="admc"><div><span class="allyb">${allyLogo(a.logo||{},26)}<b>${esc(a.name)}</b></span> · 👥 ${a.members} · 🏅 ${a.apts}</div>${adm?`<button class="btn sm red" onclick="act.admDissolve('${a.id}','${esc(a.name).replace(/'/g,'')}')">Auflösen</button>`:''}</div>`).join('')||'<p class="muted">Keine Allianzen.</p>'}</div>`;
   if(t==='log')body=`<div class="admlist" style="max-height:62vh"><table class="st" style="width:100%"><tr><th style="text-align:left">Zeit</th><th style="text-align:left">Wer</th><th style="text-align:left">Aktion</th><th style="text-align:left">Spieler</th><th style="text-align:left">Details</th></tr>${ADM.log.map(r=>`<tr><td>${admDate(r.created_at)}</td><td>${esc(r.actor_name||'')}</td><td>${esc(r.action)}</td><td>${esc(r.target_name||'')}</td><td style="font-size:12px">${esc(Object.entries(r.details||{}).map(([k,v])=>`${k}: ${typeof v==='object'?JSON.stringify(v):v}`).join(' · '))}</td></tr>`).join('')}</table></div>`;
   if(t==='bc')body=`<p class="muted" style="margin-top:0">Diese Nachricht erscheint bei allen Spielern als Ankündigung (z. B. Wartungsarbeiten, Events).</p><textarea class="inp" id="adm_bc" rows="5" maxlength="1000" placeholder="Text der Ankündigung…"></textarea><div style="margin-top:8px"><button class="btn green" onclick="act.admBroadcast()">📣 An alle senden</button></div>`;
   return sheet(adm?'Adminpanel':'Moderation',`<div class="altabs" style="margin:0 0 12px">${tabs.map(([k,l])=>`<button class="${t===k?'on':''}" onclick="act.admTab('${k}')">${l}</button>`).join('')}<button style="margin-left:auto" onclick="admLoad('${t==='players'?'players':t}')">${ADM.busy?'⏳':'🔄'} Aktualisieren</button></div>${body}`);
 };
+
+/* ================= Chat, Post, Meldungen ================= */
+const SOC={chat:{world:[],trade:[]},unread:{world:0,trade:0},mailIn:[],mailOut:[],mailUnread:0,sub:null,mailSub:null,loaded:{}};
+const CH_N={world:'🌍 Allgemein',trade:'⚖️ Handel',ally:'⚜️ Allianz'};
+const REP_CAT=['Beleidigung / Belästigung','Spam / Werbung','Betrug / Cheating','Unangemessener Name','Sonstiges'];
+const socTime=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const socOn=()=>typeof NET!=='undefined'&&NET.on&&NET.user&&G;
+function socDock(){let d=document.getElementById('socdock');if(!socOn()){if(d)d.remove();return;}
+  if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
+  const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
+  d.innerHTML=`<button title="Chat" onclick="act.screen('chat')">💬${cu?`<span class="badge">${cu>99?'99+':cu}</span>`:''}</button><button title="Post" onclick="act.screen('mail')">✉️${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;}
+async function socLoadChat(ch){const {data,error}=await NET.sb.from('chat_messages').select('*').eq('channel',ch).order('id',{ascending:false}).limit(20);if(error)return toast(NET.err(error),'bad');SOC.chat[ch]=(data||[]).reverse();SOC.loaded[ch]=1;}
+function socSub(){if(SOC.sub||!socOn())return;
+  SOC.sub=NET.sb.channel('world_chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>{const m=p.new;const l=SOC.chat[m.channel];if(!l)return;if(l.some(x=>x.id===m.id))return;l.push(m);while(l.length>20)l.shift();
+      const vis=UI.screen==='chat'&&(UI.chTab||'world')===m.channel;if(!vis&&m.user_id!==NET.user.id)SOC.unread[m.channel]++;socRefresh(m.channel);})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},p=>{const id=p.old&&p.old.id;if(!id)return;['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));socRefresh();}).subscribe();
+  SOC.mailSub=NET.sb.channel('mail_'+NET.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'mail',filter:'recipient=eq.'+NET.user.id},p=>{SOC.mailUnread++;toast(`✉️ Neue Post von ${p.new.sender_name}: „${p.new.subject}“`,'good');if(UI.screen==='mail')socLoadMail().then(()=>renderScreen());socDock();}).subscribe();}
+function socRefresh(ch){socDock();if(UI.screen!=='chat')return;if(ch&&(UI.chTab||'world')!==ch)return;const inp=document.getElementById('chin');const v=inp?inp.value:'',f=document.activeElement===inp;renderScreen();const n=document.getElementById('chin');if(n){n.value=v;if(f)n.focus();const c=document.getElementById('chlist');if(c)c.scrollTop=c.scrollHeight;}}
+async function socLoadMail(){const uid=NET.user.id;const [a,b]=await Promise.all([NET.sb.from('mail').select('*').eq('recipient',uid).order('created_at',{ascending:false}).limit(100),NET.sb.from('mail').select('*').eq('sender',uid).eq('deleted_by_sender',false).order('created_at',{ascending:false}).limit(100)]);
+  SOC.mailIn=a.data||[];SOC.mailOut=b.data||[];SOC.mailUnread=SOC.mailIn.filter(m=>!m.read).length;SOC.loaded.mail=1;socDock();}
+async function socMailCount(){if(!socOn())return;const {count}=await NET.sb.from('mail').select('id',{count:'exact',head:true}).eq('recipient',NET.user.id).eq('read',false);SOC.mailUnread=count||0;socDock();}
+function chatMsgHtml(m,ch){const me=m.user_id===NET.user.id||(ch==='ally'&&m.me),staff=NET.isStaff&&NET.isStaff();
+  if(m.sys)return `<div class="alsys">${esc(m.msg)} · ${socTime(m.created_at)}</div>`;
+  const nm=m.username||'';return `<div class="almsg ${me?'me':''}"><div class="alw">${esc(nm)}${m.role&&m.role!=='player'?` <span class="chrole">${m.role==='admin'?'Admin':'Mod'}</span>`:''} <span>${socTime(m.created_at)}</span>${!me&&nm?`<span class="chact"><button title="Post schreiben" onclick="act.mailTo('${esc(nm).replace(/'/g,'')}')">✉️</button><button title="Melden" onclick="act.reportOpen('${esc(nm).replace(/'/g,'')}','${CH_N[ch].replace(/'/g,'')}: ${esc(m.msg).replace(/'/g,'’').replace(/\n/g,' ').slice(0,150)}')">🚩</button>${staff&&ch!=='ally'?`<button title="Löschen" onclick="act.chDel(${m.id})">🗑️</button>`:''}</span>`:''}</div><div class="alx">${esc(m.msg)}</div></div>`;}
+SCREENS.chat=()=>{if(!socOn())return sheet('Chat','<p>Der Chat ist nur in der Online-Version verfügbar.</p>');socSub();const tab=UI.chTab||'world';
+  if(tab!=='ally'&&!SOC.loaded[tab])socLoadChat(tab).then(()=>socRefresh(tab));
+  if(tab!=='ally')SOC.unread[tab]=0;else if(G.ally)G.ally.unread=0;setTimeout(socDock,0);
+  let list=[];if(tab==='ally'){if(G.ally)list=G.ally.chat.slice(-20).map(c=>({username:c.w,msg:c.x,created_at:c.t,sys:c.s,me:c.w===(NET.profile&&NET.profile.username)}));}else list=SOC.chat[tab];
+  setTimeout(()=>{const c=document.getElementById('chlist');if(c)c.scrollTop=c.scrollHeight;},0);
+  const tabs=`<div class="altabs" style="margin:0 0 10px">${['world','trade','ally'].map(k=>{const u=k==='ally'?((G.ally&&G.ally.unread)||0):SOC.unread[k];return `<button class="${tab===k?'on':''}" onclick="UI.chTab='${k}';renderScreen()">${CH_N[k]}${u&&tab!==k?` <span class="badge" style="position:static">${u}</span>`:''}</button>`;}).join('')}</div>`;
+  const noAlly=tab==='ally'&&!G.ally;
+  const body=noAlly?`<div class="card muted" style="text-align:center">Du bist in keiner Allianz. ${G.b.alliance?'Im Allianzhaus kannst du eine gründen oder beitreten.':'Baue dazu ein Allianzhaus (ab Burg Stufe 5).'}</div>`:
+   `<div class="alchat" id="chlist">${list.length?list.map(m=>chatMsgHtml(m,tab)).join(''):'<p class="muted" style="text-align:center">Noch keine Nachrichten.</p>'}</div>
+    <form class="alsend" onsubmit="event.preventDefault();act.chSend()"><input id="chin" class="inp" maxlength="200" placeholder="${tab==='trade'?'Biete / Suche …':'Nachricht schreiben …'}" autocomplete="off" oninput="document.getElementById('chcnt').textContent=this.value.length+'/200'"><span class="muted" id="chcnt" style="font-size:12px;min-width:48px;text-align:right;align-self:center">0/200</span><button class="btn green">Senden</button></form>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Es werden die letzten 20 Nachrichten angezeigt. Bitte bleib freundlich – Verstöße kannst du mit 🚩 melden.</p>`;
+  return sheet('Chat',tabs+body);};
+function mailItem(m,box){return `<div class="mlrow ${box==='in'&&!m.read?'unread':''} ${UI.mailSel===m.id?'on':''}" onclick="act.mailOpen(${m.id},'${box}')"><b>${esc(box==='in'?m.sender_name:'An: '+m.recipient_name)}</b><span class="mlsub">${esc(m.subject)}</span><span class="muted">${socTime(m.created_at)}</span></div>`;}
+SCREENS.mail=()=>{if(!socOn())return sheet('Post','<p>Die Post ist nur in der Online-Version verfügbar.</p>');socSub();if(!SOC.loaded.mail)socLoadMail().then(()=>{if(UI.screen==='mail')renderScreen();});
+  const tab=UI.mailTab||'in';const tabs=`<div class="altabs" style="margin:0 0 10px">${[['in',`📥 Posteingang${SOC.mailUnread?` (${SOC.mailUnread})`:''}`],['out','📤 Gesendet'],['new','✍️ Neue Post'],['rep','🚩 Spieler melden']].map(([k,l])=>`<button class="${tab===k?'on':''}" onclick="UI.mailTab='${k}';UI.mailSel=null;renderScreen()">${l}</button>`).join('')}<button style="margin-left:auto" onclick="socLoadMail().then(()=>renderScreen())">🔄</button></div>`;
+  let body='';
+  if(tab==='in'||tab==='out'){const l=tab==='in'?SOC.mailIn:SOC.mailOut,sel=l.find(m=>m.id===UI.mailSel);
+    body=`<div class="mlgrid"><div class="mllist">${l.length?l.map(m=>mailItem(m,tab)).join(''):`<p class="muted">${tab==='in'?'Dein Posteingang ist leer.':'Du hast noch keine Post verschickt.'}</p>`}</div><div>${sel?`<div class="card"><div class="muted" style="font-size:12.5px">${tab==='in'?`Von <b>${esc(sel.sender_name)}</b>`:`An <b>${esc(sel.recipient_name)}</b>`} · ${socTime(sel.created_at)}</div><h3 style="margin:6px 0 8px">${esc(sel.subject)}</h3><div style="white-space:pre-wrap;word-break:break-word">${esc(sel.body)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">${tab==='in'?`<button class="btn sm green" onclick="act.mailReply(${sel.id})">↩️ Antworten</button><button class="btn sm ghost" onclick="act.reportOpen('${esc(sel.sender_name).replace(/'/g,'')}','Post „${esc(sel.subject).replace(/'/g,'’')}“: ${esc(sel.body).replace(/'/g,'’').replace(/\n/g,' ').slice(0,200)}')">🚩 Melden</button>`:''}<button class="btn sm red" onclick="act.mailDel(${sel.id})">🗑️ Löschen</button></div></div>`:'<p class="muted">Wähle links eine Nachricht aus.</p>'}</div></div>`;}
+  if(tab==='new'){const d=UI.mailDraft||{to:'',sub:'',body:''};body=`<div class="card mlform"><label>An (Spielername)<input class="inp" id="ml_to" maxlength="20" value="${esc(d.to)}" placeholder="Spielername"></label><label>Betreff<input class="inp" id="ml_sub" maxlength="60" value="${esc(d.sub)}" placeholder="Betreff"></label>
+     <label>Nachricht <span class="muted" id="ml_cnt">${d.body.length}/300</span><textarea class="inp" id="ml_body" rows="6" maxlength="300" oninput="document.getElementById('ml_cnt').textContent=this.value.length+'/300'">${esc(d.body)}</textarea></label><button class="btn green" onclick="act.mailSend()">✉️ Senden</button></div>`;}
+  if(tab==='rep'){const r=UI.repDraft||{name:'',ctx:''};body=`<div class="card mlform"><p class="muted" style="margin-top:0">Meldungen gehen direkt an das Spielteam. Bitte beschreibe kurz, was passiert ist. Missbrauch der Meldefunktion kann selbst zu einer Verwarnung führen.</p>
+     <label>Spielername<input class="inp" id="rp_name" maxlength="20" value="${esc(r.name)}" placeholder="Wen möchtest du melden?"></label><label>Grund<select class="inp" id="rp_cat">${REP_CAT.map(c=>`<option>${c}</option>`).join('')}</select></label>
+     <label>Beschreibung<textarea class="inp" id="rp_text" rows="4" maxlength="500" placeholder="Was ist passiert?"></textarea></label>${r.ctx?`<label>Betroffene Nachricht<textarea class="inp" id="rp_ctx" rows="2" readonly>${esc(r.ctx)}</textarea></label>`:''}<button class="btn red" onclick="act.reportSend()">🚩 Meldung abschicken</button></div>`;}
+  return sheet('Post',tabs+body);};
+Object.assign(act,{
+  async chSend(){const i=document.getElementById('chin');if(!i)return;const x=i.value.trim().slice(0,200);if(!x)return;const tab=UI.chTab||'world';i.value='';document.getElementById('chcnt').textContent='0/200';
+    const {error}=tab==='ally'?await NET.sb.rpc('alliance_send',{p_msg:x}):await NET.sb.rpc('chat_send',{p_channel:tab,p_msg:x});if(error){i.value=x;return toast(NET.err(error),'bad');}i.focus();},
+  async chDel(id){const {error}=await NET.sb.rpc('admin_delete_world_chat',{p_id:id});if(error)return toast(NET.err(error),'bad');['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));renderScreen();},
+  mailTo(name){UI.mailDraft={to:name,sub:'',body:''};UI.mailTab='new';act.screen('mail');},
+  async mailOpen(id,box){UI.mailSel=id;const m=SOC.mailIn.find(x=>x.id===id);if(box==='in'&&m&&!m.read){m.read=true;SOC.mailUnread=Math.max(0,SOC.mailUnread-1);NET.sb.rpc('mail_read',{p_id:id});socDock();}renderScreen();},
+  mailReply(id){const m=SOC.mailIn.find(x=>x.id===id);if(!m)return;UI.mailDraft={to:m.sender_name,sub:(/^AW: /.test(m.subject)?'':'AW: ')+m.subject.slice(0,56),body:''};UI.mailTab='new';renderScreen();},
+  async mailDel(id){const {error}=await NET.sb.rpc('mail_delete',{p_id:id});if(error)return toast(NET.err(error),'bad');UI.mailSel=null;await socLoadMail();toast('🗑️ Nachricht gelöscht.');renderScreen();},
+  async mailSend(){const to=document.getElementById('ml_to').value.trim(),sub=document.getElementById('ml_sub').value.trim(),body=document.getElementById('ml_body').value.trim();UI.mailDraft={to,sub,body};
+    if(!to||!sub||!body)return toast('Bitte Empfänger, Betreff und Nachricht ausfüllen.','bad');const {error}=await NET.sb.rpc('mail_send',{p_to:to,p_subject:sub,p_body:body.slice(0,300)});if(error)return toast(NET.err(error),'bad');
+    UI.mailDraft=null;UI.mailTab='out';toast(`✉️ Post an ${to} verschickt.`,'good');await socLoadMail();renderScreen();},
+  reportOpen(name,ctx){UI.repDraft={name,ctx:ctx||''};UI.mailTab='rep';act.screen('mail');},
+  async reportSend(){const n=document.getElementById('rp_name').value.trim(),c=document.getElementById('rp_cat').value,t=document.getElementById('rp_text').value.trim(),x=(document.getElementById('rp_ctx')||{}).value||null;
+    if(!n)return toast('Bitte einen Spielernamen eingeben.','bad');if(!t&&!x)return toast('Bitte beschreibe kurz, was passiert ist.','bad');
+    const {error}=await NET.sb.rpc('report_player',{p_target:n,p_category:c,p_text:t,p_context:x});if(error)return toast(NET.err(error),'bad');UI.repDraft=null;toast('🚩 Danke! Deine Meldung ist beim Spielteam eingegangen.','good');UI.mailTab='in';renderScreen();}
+});
+/* Adminpanel: User Reports + öffentlicher Chat */
+ADM.reports=[];ADM.repSt='open';ADM.world=[];
+const _admLoad=admLoad;admLoad=async function(what){if(what==='reports'){if(!NET.isStaff())return;ADM.busy=1;const {data,error}=await NET.sb.rpc('admin_reports',{p_status:ADM.repSt});if(error)toast(NET.err(error),'bad');ADM.reports=data||[];if(ADM.repSt==='open'){ADM.openRep=ADM.reports.length;renderNav();}ADM.busy=0;if(UI.screen==='admin')renderScreen();return;}
+  if(what==='chat'){const {data}=await NET.sb.from('chat_messages').select('*').order('id',{ascending:false}).limit(40);ADM.world=data||[];}return _admLoad(what);};
+Object.assign(act,{
+  admRepSt(s){ADM.repSt=s;admLoad('reports');},
+  async admRepClose(id){const n=(document.getElementById('rpn_'+id)||{}).value||'';const {error}=await NET.sb.rpc('admin_report_close',{p_id:id,p_note:n});if(error)return toast(NET.err(error),'bad');toast('✅ Meldung als erledigt markiert.','good');admLoad('reports');},
+  async admRepPlayer(name){ADM.tab='players';ADM.q=name;await admLoad('players');const p=ADM.list.find(x=>x.username.toLowerCase()===name.toLowerCase());if(p)act.admPick(p.id);else renderScreen();}
+});
 
 /* ================= Versionsprüfung (neue index.html auf GitHub) ================= */
 const APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
