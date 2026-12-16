@@ -8,6 +8,6 @@
 //  Den "service_role"/"secret" Schlüssel NIEMALS hier eintragen!
 // =====================================================================
 window.CB_CONFIG = {
-  supabaseUrl: "https://DEIN-PROJEKT.supabase.co",
-  supabaseAnonKey: "DEIN-ANON-KEY"
+  supabaseUrl: "https://lmqjofbwxqrxiqnroren.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxtcWpvZmJ3eHFyeGlxbnJvcmVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzIzMjQsImV4cCI6MjExMzAwODMyNH0.tePPhNgTu5OajRwmKeo3et8NpTVA6zxw7pgzOqfkrNk"
 };
