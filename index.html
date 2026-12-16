@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.16-7">
+<meta name="app-version" content="2026.12.16-10">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -300,7 +300,10 @@ textarea.inp{resize:vertical}
 .ptb{width:22px;height:22px;border-radius:6px;border:1px solid rgba(142,210,106,.6);background:rgba(142,210,106,.18);color:#bff0a6;font-weight:800;cursor:pointer;line-height:1;padding:0}.ptb:hover{background:rgba(142,210,106,.35)}
 .ptbox{margin-top:8px;padding:6px 8px;border-radius:9px;background:rgba(142,210,106,.1);border:1px solid rgba(142,210,106,.35);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .secd summary{cursor:pointer;font-size:13px;margin-top:6px;color:var(--gold2)}.secg{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:4px}.secs{display:flex;justify-content:space-between;font-size:12px;padding:1px 0;border-bottom:1px dashed rgba(255,255,255,.06)}.secs.z{opacity:.45}
-#updbar{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;background:rgba(24,19,13,.96);border:1px solid rgba(142,210,106,.6);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;animation:updin .35s ease-out}
+#updbar{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;width:min(640px,calc(100vw - 24px));background:linear-gradient(135deg,rgba(34,52,24,.98),rgba(24,19,13,.98));border:2px solid rgba(142,210,106,.75);border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 24px rgba(142,210,106,.25);font-size:14px;animation:updin .35s ease-out,updglow 2.4s ease-in-out infinite}
+#updbar .updic{font-size:28px}#updbar .updtx{flex:1;min-width:0}#updbar .updtx b{display:block;font-size:15.5px;color:#bff0a0}#updbar .updtx small{color:var(--muted);font-size:12.5px}
+@keyframes updglow{0%,100%{box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 14px rgba(142,210,106,.18)}50%{box-shadow:0 12px 36px rgba(0,0,0,.6),0 0 30px rgba(142,210,106,.45)}}
+@media (max-width:700px){#updbar{top:auto;bottom:150px;flex-wrap:wrap}#updbar .btn{flex:1}}
 #updbar .x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px}
 @keyframes updin{from{transform:translate(-50%,20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 #msgbox,#renbox{position:fixed;inset:0;z-index:9500;background:rgba(6,4,2,.7);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -470,6 +473,23 @@ a.pn{color:var(--gold2);font-weight:700;cursor:pointer;text-decoration:none;bord
 .cdgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.cdgrid label,.cdres label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 .cdres{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .cdrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px;padding:6px;border:1px solid var(--line);border-radius:10px}.cdrow .inp{width:auto;flex:1;min-width:130px}
+
+/* Fehler & Wünsche */
+.fbm{max-width:620px}.fbl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;margin-bottom:10px}.fbl .muted{font-weight:400;font-size:11.5px;align-self:flex-end;margin-top:-18px}
+.fbshots{display:flex;gap:8px;flex-wrap:wrap;padding:8px;border:1px dashed var(--line2);border-radius:12px;min-height:96px;align-items:center}.fbshots.drag{border-color:var(--gold2);background:rgba(242,214,143,.06)}
+.fbth{position:relative;width:120px;height:80px;border-radius:9px;overflow:hidden;border:1px solid var(--line2);background:#000}.fbth img{width:100%;height:100%;object-fit:cover;display:block}
+.fbth button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;font-size:11px}
+.fbadd{width:150px;height:80px;border-radius:9px;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-size:12.5px;text-align:center;background:rgba(255,255,255,.03)}.fbadd:hover{border-color:var(--gold2)}.fbadd small{font-size:10px;line-height:1.2}
+.fbok{text-align:center;padding:10px 6px}.fbno{font-family:Cinzel,serif;font-weight:800;color:var(--gold2);font-size:1.15em}
+.fbmine .fbmr{display:flex;gap:8px;font-size:12.5px;padding:3px 0;border-top:1px solid var(--line)}.fbmr span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbcard{margin-bottom:8px}.fbcard.open{border-color:rgba(240,199,90,.4)}.fbcard.done{opacity:.8}.fbch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fbcard textarea{flex:1}
+
+/* Schnell ausrüsten */
+.upw .qeq{position:absolute;left:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(242,214,143,.6);background:rgba(30,24,14,.95);color:#f2d68f;font-size:12px;line-height:1;cursor:pointer;opacity:0;transition:opacity .12s,transform .12s;z-index:2;padding:0}
+.upw .qeq.up{opacity:.95;background:linear-gradient(180deg,#5fae3c,#2f6e1f);border-color:#a8e08a;color:#fff}.upw:hover .qeq{opacity:1}.upw .qeq:hover{transform:scale(1.15)}
+.upw[draggable="true"]{cursor:grab}.eqd{border-radius:12px;transition:box-shadow .12s,background .12s}
+body.eqdrag .eqd{box-shadow:0 0 0 2px rgba(242,214,143,.25)}.eqd.over{box-shadow:0 0 0 3px #8ed26a!important;background:rgba(142,210,106,.12)}
+@media (hover:none){.upw .qeq{opacity:.9}}
 </style>
 </head>
 <body>
@@ -2638,7 +2658,8 @@ function reqHtml(t,L){const r=reqFor(t,L);const e=Object.entries(r);if(!e.length
 /* ---- Tutorial ---- */
 let PORDER_=null;const PORDER_get=()=>PORDER_||(PORDER_=PLOTS.map((p,i)=>[i,Math.hypot(p[0]-CASTLE[0],p[1]-CASTLE[1])]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
 const plotRank=i=>PORDER_get().indexOf(i);
-const openAt=c=>Math.min(PLOTS.length,5+2*Math.min(Math.max(0,c-1),6)+3*Math.max(0,c-7));const plotsOpenN=()=>openAt(G.b.castle||1);
+const PLOT_OPEN=[6,9,12,14,18,20,22,25,27,30];
+const openAt=c=>Math.min(PLOTS.length,PLOT_OPEN[clamp(Math.round(c||1),1,10)-1]);const plotsOpenN=()=>openAt(G.b.castle||1);
 const plotOpen=i=>!!G.plots[i]||plotRank(i)<plotsOpenN();
 const plotNeedCastle=i=>{const r=plotRank(i);for(let c=1;c<=10;c++)if(r<openAt(c))return c;return 10;};
 const firstFree=()=>{const i=PORDER_get().find(i=>!G.plots[i]&&plotOpen(i));return i==null?0:i;};
@@ -2740,9 +2761,9 @@ function ship(x,y,s,sail){return lit(`<g transform="translate(${x} ${y}) scale($
 /* ================= Island terrain (procedural, canvas) ================= */
 const WW=1600,WH=1040;
 const CASTLE=[800,430];
-const PLOTS=[[470,300],[1130,300],[250,480],[1350,480],[520,620],[1080,620],[300,790],[1300,790],[620,830],[980,830],[800,660],[800,905],[250,275],[450,960],[1475,670],[640,150],[1190,175],[1060,460],[580,470],[160,640],[1420,330],[1140,910],[380,160],[930,560]];
+const PLOTS=[[470,300],[1130,300],[250,480],[1350,480],[520,620],[1080,620],[300,790],[1300,790],[620,830],[980,830],[800,660],[800,905],[250,275],[450,960],[1475,670],[640,150],[1190,175],[1060,460],[580,470],[160,640],[1420,330],[1140,910],[380,160],[930,560],[1390,160],[200,110],[340,630],[1260,630],[950,700],[470,760]];
 const GATE=[800,452];
-const ROADS=[['g',0],['g',1],['g',2],['g',3],['g',4],['g',5],['g',10],[10,8],[10,9],[10,11],[2,6],[3,7],[0,12],[6,13],[3,14],[0,15],[1,16],['g',17],['g',18],[2,19],[3,20],[9,21],[12,22],[10,23]];
+const ROADS=[['g',0],['g',1],['g',2],['g',3],['g',4],['g',5],['g',10],[10,8],[10,9],[10,11],[2,6],[3,7],[0,12],[6,13],[3,14],[0,15],[1,16],['g',17],['g',18],[2,19],[3,20],[9,21],[12,22],[10,23],[20,24],[12,25],[6,26],[7,27],[9,28],[4,29]];
 const RIVER=[[975,196],[1000,262],[1030,330],[1070,378],[1150,404],[1236,382],[1298,308],[1392,258],[1470,238],[1560,236]];
 const MTN=[800,165,340,125];
 let TERRAIN=null;
@@ -2991,7 +3012,7 @@ const pendFor=k=>(G.pend||[]).filter(id=>pendScr(G.reports.find(r=>r.id===id))==
 function showPend(){if(!G||UI.modal)return;G.pend=(G.pend||[]).filter(id=>G.reports.some(r=>r.id===id));const id=G.pend.find(id=>pendScr(G.reports.find(r=>r.id===id))===UI.screen);if(id==null)return;G.pend=G.pend.filter(x=>x!==id);renderNav();act.fight(id);}
 function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);
   const items=[['village','🏰','Dorf'],['heroes','🛡️','Helden'],['tavern','🍺','Taverne'],['harbor','⚓','Hafen'],['training','🎯','Training'],['market','🛒','Markt'],['research','📚','Forschung'],['smithy','🔨','Schmiede'],['collection','📖','Sammlung'],['dungeon','🗝️','Verlies'],...(G.b.arena?[['arena','⚔️','Arena']]:[]),['ranking','🏆','Rangliste'],...(G.b.alliance?[['alliance','⚜️','Allianz']]:[]),...(typeof NET!=='undefined'&&NET.isStaff&&NET.isStaff()?[['admin','🛡️',NET.isAdmin()?'Admin':'Moderation']]:[]),['menu','⚙️','Menü']];
-  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='admin'&&typeof ADM!=='undefined'&&ADM.openRep?`<span class="badge">${ADM.openRep}</span>`:''}${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${k==='harbor'&&G.exp.length?`<span class="ncd" data-end="${Math.min(...G.exp.map(e=>e.end))}"></span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
+  $('#nav').innerHTML=items.map(([k,i,l])=>`<button class="${UI.screen===k?'on':''} ${tutScreen(k)?'':'tlock'}" onclick="act.screen('${k}')"><span class="i">${i}</span><span class="l">${l}</span>${k==='admin'&&typeof ADM!=='undefined'&&((ADM.openRep||0)+(ADM.openFb||0))?`<span class="badge">${(ADM.openRep||0)+(ADM.openFb||0)}</span>`:''}${k==='alliance'&&G.ally&&G.ally.unread?`<span class="badge">${G.ally.unread}</span>`:''}${k==='reports'&&G.unread?`<span class="badge">${G.unread}</span>`:''}${k==='harbor'&&G.exp.length?`<span class="ncd" data-end="${Math.min(...G.exp.map(e=>e.end))}"></span>`:''}${(k==='harbor'||k==='loot')&&pendFor(k)?`<span class="badge" title="Neuer Kampfbericht">⚔ ${pendFor(k)}</span>`:''}${k==='training'&&(G.train||[]).length?`<span class="badge" style="background:#c4752f">${G.train.length}</span>`:''}</button>`).join('');
 }
 function updateLive(){
   const t=now();
@@ -3024,8 +3045,10 @@ const SCREENS={
     const h=heroById(UI.hero);
     const list=G.heroes.map(x=>`<div class="hcard ${x.id===h.id?'on':''}" onclick="act.selHero(${x.id})"><div class="pf">${C3.portrait(heroLook(x),x.cls)}</div><div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.main?' 👑':''}<div class="muted">${clsName(x)} · Stufe ${x.lvl}</div><div style="font-size:13px">⚔ Kampfkraft <b>${power(x)}</b></div>${heroStatus(x)}</div></div>`).join('');
     const need=xpNeed(h.lvl);
-    const eq=EQS.map(s=>slotHtml(h.equip[s],h.equip[s]?`act.eqClick('${s}')`:'',s==='off'?OFFN[h.cls]:EQN[s])).join('');
-    const inv=G.inv.map((it,i)=>it?`<div class="upw">${slotHtml(it,`act.invClick(${i})`)}${upTag(h,it)}</div>`:slotHtml(null)).join('');
+    const eq=EQS.map(s=>`<div class="eqd" data-eq="${s}" ondragover="if(UI.dragInv!=null){event.preventDefault();this.classList.add('over')}" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');act.dropEquip('${s}')">${slotHtml(h.equip[s],h.equip[s]?`act.eqClick('${s}')`:'',s==='off'?OFFN[h.cls]:EQN[s])}</div>`).join('');
+    const nUp=G.inv.filter(it=>it&&it.slot!=='meal'&&(bestSwap(h,it)||{d:0}).d>0).length;
+    const inv=G.inv.map((it,i)=>{if(!it)return slotHtml(null);const bs=it.slot!=='meal'?bestSwap(h,it):null;
+      return `<div class="upw" ${bs?`draggable="true" ondragstart="UI.dragInv=${i};event.dataTransfer.effectAllowed='move';document.body.classList.add('eqdrag')" ondragend="document.body.classList.remove('eqdrag')" ondblclick="act.quickEquip(${i})"`:''} title="${bs?'Doppelklick oder ⚡: sofort anlegen · ziehen auf einen Ausrüstungsplatz':''}">${slotHtml(it,`act.invClick(${i})`)}${upTag(h,it)}${bs&&!h.busy?`<button class="qeq ${bs.d>0?'up':''}" title="Sofort anlegen${bs.d?` (${bs.d>0?'+':''}${bs.d} Kampfkraft)`:''}" onclick="event.stopPropagation();act.quickEquip(${i})">⚡</button>`:''}</div>`;}).join('');
     const used=G.inv.filter(Boolean).length;
     const expC={gold:Math.round(250*Math.pow(G.inv.length-7,1.6))};
     return sheet('Helden & Inventar',`<div class="hx"><div class="hxtop"><h3>Deine Gruppe <span class="muted">(${G.heroes.length-1}/${maxComp()} Gefährten)</span></h3><div class="hlist">${list}</div>${G.b.tavern?'':'<p class="muted">Baue eine Taverne, um weitere Helden anzuheuern.</p>'}</div>
@@ -3036,8 +3059,8 @@ const SCREENS={
       <div style="margin-top:6px">${heroStatus(h)} ${buffTag(h)}</div>${h.skill?`<div style="margin-top:6px;font-size:13.5px;color:#e8c98a">${skillTxt(h)}${h.work?` · <button class="btn ghost sm" onclick="act.unassign('${h.work}',${h.id})">Von der Arbeit abziehen</button>`:` · <span class="muted">einsetzen über das Gebäude im Dorf</span>`}</div>`:''}
       ${!h.main&&!h.busy?(UI.confirm==='dismiss'+h.id?`<div style="margin-top:8px">${(()=>{const its=Object.values(h.equip).filter(Boolean);return `<div class="dwarn"><b>⚠️ ${esc(h.name)} wirklich entlassen?</b><br>${its.length?`Alle angelegten Gegenstände verschwinden mit dem Helden und sind <b>für immer verloren</b> (${its.length} Stück):<div style="margin:4px 0">${its.map(it=>`<span style="color:${RAR[it.rar].c};font-weight:700">${esc(it.name)}</span>`).join(', ')}</div>Lege wertvolle Gegenstände vorher ab (Klick auf das Item → „Ablegen“).`:'Der Held trägt keine Gegenstände.'}</div>`;})()}<button class="btn red sm" onclick="act.dismiss(${h.id})">Ja, entlassen – Gegenstände gehen verloren</button> <button class="btn ghost sm" onclick="act.confirm(null)">Abbrechen</button></div>`:`<button class="btn ghost sm" style="margin-top:8px" onclick="act.confirm('dismiss${h.id}')">Entlassen</button>`):''}
       </div>
-      <div class="hxeq"><h3 style="margin-top:0">Ausrüstung</h3><div class="eq">${eq}</div>
-      <h3 style="margin-top:12px">Inventar <span class="muted">(${used}/${G.inv.length} Plätze)</span></h3><p class="muted" style="margin:0 0 6px;font-size:12px">Klick auf einen Gegenstand: vergleichen, anlegen, verkaufen. <span class="upg up sm">▲</span> stärker · <span class="upg dn sm">▼</span> schwächer · <span class="upg no sm">✕</span> passt nicht</p><div class="slots">${inv}</div>
+      <div class="hxeq"><h3 style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Ausrüstung${nUp&&!h.busy?`<button class="btn green sm" style="margin-left:auto" onclick="act.autoEquip()" title="Legt alle Gegenstände aus dem Inventar an, die ${esc(h.name)} stärker machen">✨ Beste Ausrüstung anlegen (${nUp})</button>`:''}</h3><div class="eq">${eq}</div>
+      <h3 style="margin-top:12px">Inventar <span class="muted">(${used}/${G.inv.length} Plätze)</span></h3><p class="muted" style="margin:0 0 6px;font-size:12px">Klick: vergleichen, anlegen, verkaufen · <b>Doppelklick</b> oder <b>⚡</b>: sofort anlegen · Gegenstand auf einen Ausrüstungsplatz <b>ziehen</b>. <span class="upg up sm">▲</span> stärker · <span class="upg dn sm">▼</span> schwächer · <span class="upg no sm">✕</span> passt nicht</p><div class="slots">${inv}</div>
       ${G.inv.length<24?`<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-ok="1" data-cost='${JSON.stringify(expC)}' onclick="act.expandInv()">+1 Inventarplatz</button>${costHtml(expC)}</div>`:''}
     </div></div></div>`);
   },
@@ -3330,7 +3353,7 @@ const MODALS={
     const lv=Math.max(L,1),tr=C3.tierOf(lv,d.max),im=C3.bldImg(t,lv,d.max);let nxt='';for(let l=lv+1;l<=d.max;l++){if(C3.tierOf(l,d.max)>tr){nxt=`Nächste Epoche <b>${C3.EPOCH[tr+1]}</b> ab Stufe ${l}`;break;}}
     const pv=im?`<img class="bpv" src="${im.url}" alt="">`:`<svg viewBox="${t==='castle'?'-140 -240 280 260':'-60 -100 120 120'}" width="140" height="130" style="flex:none">${t==='castle'?castleArt(L,CLS[mainHero().cls].col):lit(bArt(t))}</svg>`;
     let body=`<div style="display:flex;gap:14px;align-items:flex-start">${pv}<div><p style="margin-top:0">${d.d}</p><p class="muted">Stufe <b>${L}</b> / ${d.max}</p><p style="margin:4px 0"><span class="tag" style="border-color:rgba(242,214,143,.5);color:var(--gold2)">🏛️ Epoche: ${C3.EPOCH[tr]}</span></p>${nxt?`<p class="muted" style="margin:4px 0">${nxt}</p>`:'<p class="muted" style="margin:4px 0">Höchste Epoche erreicht.</p>'}</div></div>`;
-    body+=bInfo(t,L,false);body+=workerBlock(t);if(t==='castle'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">⚒️</span><div><b>Produktionsbonus der Burg: +${fmtPct(.03*Math.max(0,L-1))}</b><div class="muted" style="font-size:12.5px">Jeder Ausbau der Burg steigert die Herstellung aller Rohstoffe um 3 %.${L<B.castle.max?` Mit Stufe ${L+1}: +${fmtPct(.03*L)}.`:''}${allyLv()?` Dazu kommen +${fmtPct(.005*allyLv())} durch deine Allianz.`:''}</div></div></div>`;
+    body+=bInfo(t,L,false);body+=workerBlock(t);if(t==='castle'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center"><span style="font-size:22px">⚒️</span><div><b>Produktionsbonus der Burg: +${fmtPct(.03*Math.max(0,L-1))}</b><div class="muted" style="font-size:12.5px">Jeder Ausbau der Burg steigert die Herstellung aller Rohstoffe um 3 %. Bauplätze: <b>${openAt(L)}</b> von ${PLOTS.length} freigeschaltet${L<B.castle.max?` – Stufe ${L+1} bringt <b>+${openAt(L+1)-openAt(L)}</b> weitere`:''}.${L<B.castle.max?` Mit Stufe ${L+1}: +${fmtPct(.03*L)}.`:''}${allyLv()?` Dazu kommen +${fmtPct(.005*allyLv())} durch deine Allianz.`:''}</div></div></div>`;
     if(t==='warehouse'&&L)body+=`<div class="card" style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">📦</span><div style="flex:1;min-width:200px"><b>Lager auffüllen</b><div class="muted" style="font-size:12.5px">${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)} Holz, Stein, Eisen oder Stahl. Auch über einen Klick auf die Rohstoffe oben.</div></div><button class="btn sm" onclick="openModal('fill','wood')">Auffüllen</button></div>`;
     if(c){const rem=Math.max(0,(c.end-now())/1000),full=aeCost(rem),have=G.aether||0;body+=`<div class="card"><b>Ausbau auf Stufe ${c.to} läuft…</b> noch <b data-end="${c.end}"></b><div class="bar" style="margin-top:6px"><i data-pstart="${c.start}" data-pend="${c.end}"></i></div><div class="aebox"><b>${aeIc(18)} Mit Aetherkristallen beschleunigen</b> <span class="muted">(du hast ${have})</span><div class="muted" style="font-size:13px;margin:3px 0 8px">Restzeit bis 30 Sekunden: kostenlos. Sonst z. B. 1 Min = 1, 5 Min = 10, 20 Min = 30 Kristalle.</div><div style="display:flex;gap:8px;flex-wrap:wrap">${full===0?`<button class="btn green sm" onclick="act.aeSpeed('${t}',1)">⚡ Kostenlos fertigstellen</button>`:`<button class="btn ae sm" ${have>=full?'':'disabled'} onclick="act.aeSpeed('${t}',1)">${aeIc(14)} ${full} · Sofort fertig</button>`}</div>${have<1?'<div class="muted" style="font-size:12.5px;margin-top:6px">Aetherkristalle findest du mit 1 % Chance bei Expeditionen, Beutezügen und im Training. Bei jedem 5. Stufenaufstieg eines Helden gibt es 5 Stück.</div>':''}</div></div>`;}
     else if(L<d.max){const blk=upgradeBlock(t),co=costOf(t,L+1);
@@ -3419,7 +3442,16 @@ const act={
     toast(`🔨 ${B[t].n} wird auf Stufe ${L+1} ausgebaut.`);renderModal();renderVillage();save();
   },
   selHero(id){UI.hero=id;UI.confirm=null;renderScreen();},
-  invClick(i){openModal('item',i);},
+  invClick(i){clearTimeout(UI._ict);UI._ict=setTimeout(()=>openModal('item',i),240);},
+  quickEquip(i){clearTimeout(UI._ict);if(UI.modal&&UI.modal.fn==='item')act.closeModal();const it=G.inv[i],h=heroById(UI.hero)||mainHero();if(!it)return;if(it.slot==='meal')return openModal('item',i);if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');
+    const b=bestSwap(h,it);if(!b)return openModal('item',i);const p0=power(h);act.equip(i,b.k);const d=power(h)-p0;if(d)toast(`⚡ ${h.name} legt ${it.name} an (${d>0?'+':''}${d} Kampfkraft).`,d>0?'good':'');},
+  dropEquip(slot){const i=UI.dragInv;UI.dragInv=null;document.body.classList.remove('eqdrag');if(i==null)return;const it=G.inv[i],h=heroById(UI.hero)||mainHero();if(!it)return;if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');
+    if(!eqTargets(h,it).includes(slot)||eqBlock(h,it))return toast(`${it.name} passt nicht auf diesen Platz.`,'bad');act.equip(i,slot);},
+  autoEquip(){const h=heroById(UI.hero)||mainHero();if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');const p0=power(h);let n=0;
+    for(let g=0;g<40;g++){let best=null;G.inv.forEach((it,i)=>{if(!it||it.slot==='meal')return;const b=bestSwap(h,it);if(b&&b.d>0&&(!best||b.d>best.d))best={i,k:b.k,d:b.d};});if(!best)break;
+      const it=G.inv[best.i];G.inv[best.i]=h.equip[best.k]||null;h.equip[best.k]=it;n++;}
+    if(!n)return toast('Es gibt nichts Besseres im Inventar.');if(G.tut)G.tut.equip=1;
+    toast(`✨ ${h.name} legt ${n} Gegenstand${n>1?'e':''} an (+${power(h)-p0} Kampfkraft).`,'good');renderScreen();save();},
   eqClick(s){openModal('eq',s);},
   goInv(){act.screen('heroes');},
   equip(i,to){
@@ -4505,23 +4537,85 @@ Object.assign(act,{
   async admCodeDel(id){if(ADM.cdDel!==id){ADM.cdDel=id;renderScreen();return;}ADM.cdDel=null;const r=await NET.call('admin_code_set',{p_id:id,p_active:null,p_delete:true},'🗑️ Code gelöscht.');if(!r.err)admLoad('codes');}
 });
 
+/* ================= Fehler & Verbesserungswünsche ================= */
+const FB={my:null,shots:{}};
+const FB_KIND={bug:['🐞','Fehler'],idea:['💡','Verbesserungswunsch']};
+function fbDraft(){if(!UI.fb)UI.fb={kind:'bug',subject:'',text:'',shots:[],sent:null};return UI.fb;}
+function fbCompress(file){return new Promise((res,rej)=>{if(!/^image\//.test(file.type))return rej('Nur Bilder sind erlaubt.');const fr=new FileReader();fr.onerror=()=>rej('Bild konnte nicht gelesen werden.');
+  fr.onload=()=>{const im=new Image();im.onerror=()=>rej('Bild konnte nicht gelesen werden.');im.onload=()=>{const mx=1280,s=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);let q=.8,d=c.toDataURL('image/jpeg',q);while(d.length>700000&&q>.35){q-=.15;d=c.toDataURL('image/jpeg',q);}res(d);};im.src=fr.result;};fr.readAsDataURL(file);});}
+async function fbAddFiles(files){const d=fbDraft();for(const f of [...files]){if(d.shots.length>=3){toast('Höchstens 3 Screenshots.','bad');break;}try{d.shots.push(await fbCompress(f));}catch(e){toast(String(e),'bad');}}renderModal();}
+MODALS.feedback=()=>{const d=fbDraft();const head=`<div class="sheet-head"><h2>🐞 Fehler oder Verbesserungswunsch</h2><button class="x" onclick="act.closeModal()">✕</button></div>`;
+  if(d.sent)return `<div class="sheet fbm">${head}<div class="fbok"><div style="font-size:46px">✅</div><h3 style="margin:6px 0">Danke für deine Meldung!</h3><p>Deine Fallnummer lautet <b class="fbno">#${d.sent}</b>.</p><p class="muted" style="font-size:13px">Das Spielteam schaut sich deine Meldung an. Antworten bekommst du per Post – mit Betreff und Fallnummer.</p><button class="btn green" onclick="UI.fb=null;act.closeModal();if(UI.screen==='menu'){FB.my=null;renderScreen();}">Schließen</button></div></div>`;
+  return `<div class="sheet fbm">${head}${NET.on?'':'<p class="warn">Meldungen kannst du nur in der Online-Version senden.</p>'}
+   <div class="seg" style="margin-bottom:12px">${Object.entries(FB_KIND).map(([k,[i,n]])=>`<button class="${d.kind===k?'on':''}" onclick="UI.fb.kind='${k}';renderModal()">${i} ${n}</button>`).join('')}</div>
+   <label class="fbl">Betreff <span class="muted" id="fbsc">${d.subject.length}/60</span><input class="inp" id="fb_sub" maxlength="60" value="${esc(d.subject)}" placeholder="${d.kind==='bug'?'z. B. Knopf in der Schmiede reagiert nicht':'z. B. Sortierung im Inventar'}" oninput="UI.fb.subject=this.value;document.getElementById('fbsc').textContent=this.value.length+'/60'"></label>
+   <label class="fbl">Beschreibung <span class="muted" id="fbtc">${d.text.length}/500</span><textarea class="inp" id="fb_txt" rows="6" maxlength="500" placeholder="${d.kind==='bug'?'Was hast du gemacht, was ist passiert, und was hättest du erwartet?':'Was wünschst du dir, und warum?'}" oninput="UI.fb.text=this.value;document.getElementById('fbtc').textContent=this.value.length+'/500'">${esc(d.text)}</textarea></label>
+   <div class="fbl">Screenshots <span class="muted">(${d.shots.length}/3 · optional)</span></div>
+   <div class="fbshots" id="fbdrop" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');fbAddFiles(event.dataTransfer.files)">
+     ${d.shots.map((s,i)=>`<div class="fbth"><img src="${s}" alt=""><button title="Entfernen" onclick="UI.fb.shots.splice(${i},1);renderModal()">✕</button></div>`).join('')}
+     ${d.shots.length<3?`<label class="fbadd"><input type="file" accept="image/*" multiple hidden onchange="fbAddFiles(this.files)"><span style="font-size:24px">📷</span><span>Bild hinzufügen</span><small class="muted">oder hierher ziehen · Strg+V zum Einfügen</small></label>`:''}</div>
+   <div style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="btn green" ${NET.on?'':'disabled'} onclick="act.fbSend()">📨 Meldung senden</button><span class="muted" style="font-size:12px">Deine Spielversion (${esc(APP_VERSION||'–')}) wird automatisch mitgeschickt.</span></div></div>`;};
+document.addEventListener('paste',e=>{if(!UI.modal||UI.modal.fn!=='feedback'||!e.clipboardData)return;const fs=[...e.clipboardData.items].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();fbAddFiles(fs);}});
+MODALS.img=src=>`<div class="sheet" style="max-width:min(1100px,96vw)"><div class="sheet-head"><h2>📷 Screenshot</h2><button class="x" onclick="act.closeModal()">✕</button></div><img src="${src}" style="max-width:100%;border-radius:10px;display:block;margin:0 auto"></div>`;
+async function fbLoadMine(){if(!NET.on)return;const {data}=await NET.sb.rpc('my_feedback');FB.my=data||[];if(UI.screen==='menu')renderScreen();}
+{const _menu=SCREENS.menu;SCREENS.menu=()=>{const h=_menu.call(SCREENS);if(NET.on&&FB.my==null){FB.my=[];fbLoadMine();}
+  const mine=(FB.my||[]).slice(0,5);
+  const card=`<div class="card"><h3>🐞 Fehler oder Verbesserungswünsche</h3><p class="muted" style="margin-top:0;font-size:13px">Etwas funktioniert nicht oder du hast eine Idee? Schick dem Spielteam eine Meldung – gern mit Screenshots. Du bekommst eine Fallnummer.</p><button class="btn green" onclick="UI.fb=null;openModal('feedback')">✍️ Meldung schreiben</button>
+    ${mine.length?`<div class="fbmine"><div class="muted" style="font-size:12px;margin:10px 0 4px">Deine letzten Meldungen</div>${mine.map(f=>`<div class="fbmr"><b>#${f.id}</b><span>${FB_KIND[f.kind][0]} ${esc(f.subject)}</span><span class="${f.status==='done'?'ok':'muted'}">${f.status==='done'?'✔ erledigt':'offen'}</span></div>`).join('')}</div>`:''}</div>`;
+  return h.replace('<div class="card"><h3>Spielstand</h3>',card+'<div class="card"><h3>Spielstand</h3>');};}
+/* Adminpanel */
+ADM.fb=[];ADM.fbSt='open';ADM.openFb=0;
+function admFbHtml(){return `<div class="rksort" style="margin-bottom:8px">Anzeigen: ${[['open','Offen'],['done','Erledigt'],['all','Alle']].map(([k,l])=>`<button class="${ADM.fbSt===k?'on':''}" onclick="ADM.fbSt='${k}';admLoad('fb')">${l}</button>`).join('')}</div>
+  <div class="admlist" style="max-height:64vh">${ADM.fb.map(f=>{const sh=FB.shots[f.id];return `<div class="card fbcard ${f.status}"><div class="fbch"><span class="fbno">#${f.id}</span><span class="tag">${FB_KIND[f.kind][0]} ${FB_KIND[f.kind][1]}</span><b style="flex:1;min-width:0">${esc(f.subject)}</b><span class="${f.status==='done'?'ok':'warn'}" style="font-weight:800">${f.status==='done'?'✔ Erledigt':'● Offen'}</span></div>
+    <div class="muted" style="font-size:12px;margin:3px 0 6px">von ${typeof pName==='function'?pName(f.username):esc(f.username)} · ${socTime(f.created_at)}${f.app_version?` · Version ${esc(f.app_version)}`:''}${f.replies?` · ✉️ ${f.replies} Antwort${f.replies>1?'en':''} gesendet`:''}${f.status==='done'&&f.handled_by?` · erledigt von ${esc(f.handled_by)}`:''}</div>
+    <div style="white-space:pre-wrap;word-break:break-word">${esc(f.text)}</div>
+    ${f.shots?(sh?`<div class="fbshots" style="margin-top:8px">${sh.map(s=>`<div class="fbth"><img src="${s}" onclick="openModal('img',this.src)" style="cursor:zoom-in"></div>`).join('')}</div>`:`<button class="btn ghost sm" style="margin-top:8px" onclick="act.admFbShots(${f.id})">📷 ${f.shots} Screenshot${f.shots>1?'s':''} anzeigen</button>`):''}
+    <div class="admrow" style="margin-top:10px"><textarea class="inp" id="fbr_${f.id}" rows="2" maxlength="300" placeholder="Antwort an ${esc(f.username)} (Betreff: „Fall #${f.id}: ${esc(f.subject).slice(0,40)}“)"></textarea></div>
+    <div class="admrow"><button class="btn sm green" onclick="act.admFbReply(${f.id})">✉️ Brief an Spieler senden</button>${f.status==='done'?`<button class="btn sm ghost" onclick="act.admFbSet(${f.id},false)">↩️ Als nicht erledigt markieren</button>`:`<button class="btn sm" onclick="act.admFbSet(${f.id},true)">✅ Als erledigt markieren</button>`}</div></div>`;}).join('')||`<p class="muted">${ADM.busy?'Lade…':'Keine Meldungen.'}</p>`}</div>`;}
+{const _adm=SCREENS.admin;SCREENS.admin=()=>{let h=_adm();if(!NET.isStaff())return h;
+  h=h.replace(/(<button class="[^"]*" onclick="act\.admTab\('log'\)">📜 Protokoll<\/button>)/,`<button class="${ADM.tab==='fb'?'on':''}" onclick="act.admTab('fb')">🐞 Fehler &amp; Wünsche${ADM.openFb?` (${ADM.openFb})`:''}</button>$1`);
+  if(ADM.tab==='fb')h=h.replace(/(Aktualisieren<\/button><\/div>)/,'$1'+admFbHtml());return h;};}
+{const _al=admLoad;admLoad=async function(what){if(what!=='fb')return _al(what);if(!NET.isStaff())return;ADM.busy=1;const {data,error}=await NET.sb.rpc('admin_feedback_list',{p_status:ADM.fbSt});ADM.busy=0;if(error)toast(NET.err(error),'bad');ADM.fb=data||[];if(ADM.fbSt==='open'){ADM.openFb=ADM.fb.length;renderNav();}if(UI.screen==='admin')renderScreen();};}
+{const _poll=NET.poll;NET.poll=async function(){await _poll();try{if(NET.on&&NET.isStaff&&NET.isStaff()){const {data}=await NET.sb.rpc('admin_feedback_list',{p_status:'open'});const n=(data||[]).length;if(n!==ADM.openFb){ADM.openFb=n;renderNav();}}}catch(e){}};}
+Object.assign(act,{
+  async fbSend(){const d=fbDraft();d.subject=(document.getElementById('fb_sub').value||'').trim();d.text=(document.getElementById('fb_txt').value||'').trim();
+    if(!d.subject)return toast('Bitte gib einen Betreff ein.','bad');if(!d.text)return toast('Bitte beschreibe kurz, worum es geht.','bad');
+    const b=document.querySelector('.fbm .btn.green');if(b){b.disabled=true;b.textContent='Sende …';}
+    const {data,error}=await NET.sb.rpc('feedback_send',{p_kind:d.kind,p_subject:d.subject.slice(0,60),p_text:d.text.slice(0,500),p_shots:d.shots,p_version:APP_VERSION||''});
+    if(error){if(b){b.disabled=false;b.textContent='📨 Meldung senden';}return toast(NET.err(error),'bad');}
+    d.sent=data;toast(`📨 Meldung gesendet – Fallnummer #${data}`,'good');FB.my=null;renderModal();},
+  async admFbShots(id){const {data,error}=await NET.sb.rpc('admin_feedback_shots',{p_id:id});if(error)return toast(NET.err(error),'bad');FB.shots[id]=data||[];renderScreen();},
+  async admFbSet(id,done){const r=await NET.call('admin_feedback_set',{p_id:id,p_done:!!done},done?`✅ Fall #${id} als erledigt markiert.`:`↩️ Fall #${id} wieder geöffnet.`);if(!r.err)admLoad('fb');},
+  async admFbReply(id){const e=document.getElementById('fbr_'+id);const t=(e&&e.value||'').trim();if(!t)return toast('Bitte schreibe eine Antwort.','bad');
+    const r=await NET.call('admin_feedback_reply',{p_id:id,p_body:t.slice(0,300)},`✉️ Brief zu Fall #${id} verschickt.`);if(!r.err){e.value='';admLoad('fb');}}
+});
+
 /* ================= Versionsprüfung (neue index.html auf GitHub) ================= */
 const APP_VERSION=(document.querySelector('meta[name="app-version"]')||{}).content||'';
-const VER={shown:false,last:0};
-async function checkVersion(){if(VER.shown||!/^https?:/.test(location.protocol)||!APP_VERSION)return;if(Date.now()-VER.last<60000)return;VER.last=Date.now();
-  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/<meta name="app-version" content="([^"]+)"/);
-    if(m&&m[1]&&m[1]!==APP_VERSION)showUpdateBar(m[1]);}catch(e){}}
-function showUpdateBar(v){if(VER.shown)return;VER.shown=true;const d=document.createElement('div');d.id='updbar';
-  d.innerHTML=`<span>✨ Eine neue Version von <b>Kingdoms of Honor</b> ist verfügbar.</span><button class="btn green sm" onclick="reloadForUpdate()">Jetzt neu laden</button><button class="x" title="Später" onclick="this.parentNode.remove()">✕</button>`;document.body.appendChild(d);}
-async function reloadForUpdate(){try{if(typeof G!=='undefined'&&G)save(true);if(NET.on)await NET.flush();}catch(e){}location.replace(location.pathname+'?v='+Date.now()+location.hash);}
-setInterval(checkVersion,5*60000);setTimeout(checkVersion,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});
+const VER={shown:false,last:0,newV:null,snooze:0};
+/* Prüft jede Minute (und beim Zurückkehren in den Tab), ob auf dem Server eine neue index.html liegt */
+async function checkVersion(force){if(!/^https?:/.test(location.protocol)||!APP_VERSION||/claude\.ai|claudeusercontent/.test(location.host))return;
+  if(VER.newV){showUpdateBar(VER.newV);return;}
+  if(!force&&Date.now()-VER.last<45000)return;VER.last=Date.now();
+  try{let path=location.pathname;if(!/\.html?$/.test(path))path=path.replace(/\/?$/,'/')+'index.html';
+    const r=await fetch(path+'?v='+Date.now(),{cache:'no-store',headers:{'Cache-Control':'no-cache','Pragma':'no-cache'}});if(!r.ok)return;const t=await r.text();
+    const m=t.match(/<meta name="app-version" content="([^"]+)"/);if(m&&m[1]&&m[1]!==APP_VERSION){VER.newV=m[1];showUpdateBar(m[1]);}}catch(e){}}
+function showUpdateBar(v){if(document.getElementById('updbar')||Date.now()<VER.snooze)return;VER.shown=true;const d=document.createElement('div');d.id='updbar';
+  d.innerHTML=`<span class="updic">✨</span><div class="updtx"><b>Neue Spielversion verfügbar!</b><small>Lade die Seite neu, um die neueste Version von Kingdoms of Honor zu spielen. Dein Spielstand wird vorher gespeichert.</small></div><button class="btn green" onclick="reloadForUpdate()">🔄 Jetzt neu laden</button><button class="x" title="In 10 Minuten erneut erinnern" onclick="VER.snooze=Date.now()+600000;this.parentNode.remove()">✕</button>`;document.body.appendChild(d);
+  try{toast('✨ Eine neue Spielversion ist verfügbar – bitte neu laden.','good');}catch(e){}}
+async function reloadForUpdate(){const b=document.querySelector('#updbar .btn');if(b){b.disabled=true;b.textContent='Speichere …';}
+  try{if(typeof G!=='undefined'&&G)save(true);if(typeof NET!=='undefined'&&NET.on)await NET.flush();}catch(e){}
+  const u=new URL(location.href);u.searchParams.set('v',VER.newV||Date.now());location.replace(u.toString());}
+setInterval(()=>checkVersion(),60000);setTimeout(()=>checkVersion(true),8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion(true);});window.addEventListener('focus',()=>checkVersion());window.addEventListener('online',()=>checkVersion(true));
 
 /* ================= Boot ================= */
 let loopId=null;
 function startGame(showBack){
   $('#intro').classList.remove('show');$('#creator').classList.remove('show');
   // migrate / sanity
-  G.speed=1;{let mig=0;G.heroes.forEach(h=>{if(!h.v3){h.v3=1;h.alloc={};h.pts=Math.max(0,h.lvl-1);if(h.pts)mig=1;}});const all=[...G.inv,...G.heroes.flatMap(h=>Object.values(h.equip||{})),...((G.ah&&G.ah.list)||[]).map(l=>l.item),...((G.market&&G.market.offers)||[]).map(o=>o&&(o.it||o.item||o))];all.forEach(it=>{if(it&&!it.v3)addAff(it);});if(mig)setTimeout(()=>toast('✨ Neues Wertesystem: Deine Helden haben Attributpunkte erhalten. Verteile sie im Heldenfenster!','good'),2500);}if(G.ally&&G.ally.npc)G.ally=null;if(G.ally){G.ally.members=G.ally.members.filter(m=>m.me);G.ally.pending=[];G.ally.chat=G.ally.chat.filter(m=>m.s?!/beigetreten/.test(m.x):m.w===mainHero().name);G.ally.unread=0;}G.allyList=[];if(!G.tut)G.tut={step:0,done:(G.heroes.length>1||G.b.castle>=3)?1:0};if(G.newTut){delete G.newTut;G.tut={step:0,done:0,v2:1};G.ironFix=1;G.res=tutStartRes();}G.tut.hidden=0;if(!G.tut.done&&!G.tut.v2){G.tut.v2=1;if(G.tut.step>7)G.tut.step--;}G.aether=G.aether||0;G.rs=G.rs||{};if(!G.aeGift){G.aeGift=1;G.aether+=10;setTimeout(()=>toast('💎 Willkommensgeschenk: 10 Aetherkristalle!','good'),1200);}G.inv=G.inv||Array(8).fill(null);G.train=G.train||[];while(G.plots.length<PLOTS.length)G.plots.push(null);G.work=G.work||{};for(const t in G.work)G.work[t]=G.work[t].filter(id=>{const h=heroById(id);return h&&!h.main;});G.heroes.forEach(h=>{const w=Object.keys(G.work).find(t=>G.work[t].includes(h.id));if(h.busy==='work')h.busy=null;h.work=w||null;if(h.busy&&h.busy!=='work'&&!G.exp.some(e=>e.id===h.busy)&&!G.train.some(t=>t.id===h.busy))h.busy=null;giveSkill(h);});(G.tavern.offers||[]).forEach(giveSkill);BORDER.forEach(k=>{if(G.b[k]==null)G.b[k]=0;});
+  G.speed=1;{let mig=0;G.heroes.forEach(h=>{if(!h.v3){h.v3=1;h.alloc={};h.pts=Math.max(0,h.lvl-1);if(h.pts)mig=1;}});const all=[...G.inv,...G.heroes.flatMap(h=>Object.values(h.equip||{})),...((G.ah&&G.ah.list)||[]).map(l=>l.item),...((G.market&&G.market.offers)||[]).map(o=>o&&(o.it||o.item||o))];all.forEach(it=>{if(it&&!it.v3)addAff(it);});if(mig)setTimeout(()=>toast('✨ Neues Wertesystem: Deine Helden haben Attributpunkte erhalten. Verteile sie im Heldenfenster!','good'),2500);}if(G.ally&&G.ally.npc)G.ally=null;if(G.ally){G.ally.members=G.ally.members.filter(m=>m.me);G.ally.pending=[];G.ally.chat=G.ally.chat.filter(m=>m.s?!/beigetreten/.test(m.x):m.w===mainHero().name);G.ally.unread=0;}G.allyList=[];if(!G.tut)G.tut={step:0,done:(G.heroes.length>1||G.b.castle>=3)?1:0};if(G.newTut){delete G.newTut;G.tut={step:0,done:0,v2:1};G.ironFix=1;G.res=tutStartRes();}G.tut.hidden=0;if(!G.tut.done&&!G.tut.v2){G.tut.v2=1;if(G.tut.step>7)G.tut.step--;}G.aether=G.aether||0;G.rs=G.rs||{};if(!G.aeGift){G.aeGift=1;G.aether+=10;setTimeout(()=>toast('💎 Willkommensgeschenk: 10 Aetherkristalle!','good'),1200);}G.inv=G.inv||Array(8).fill(null);G.train=G.train||[];while(G.plots.length<PLOTS.length)G.plots.push(null);{const ex=G.plots.splice(PLOTS.length);ex.forEach(t=>{if(!t)return;let f=G.plots.findIndex((x,k)=>!x&&plotOpen(k));if(f<0)f=G.plots.findIndex(x=>!x);if(f>=0)G.plots[f]=t;});}G.work=G.work||{};for(const t in G.work)G.work[t]=G.work[t].filter(id=>{const h=heroById(id);return h&&!h.main;});G.heroes.forEach(h=>{const w=Object.keys(G.work).find(t=>G.work[t].includes(h.id));if(h.busy==='work')h.busy=null;h.work=w||null;if(h.busy&&h.busy!=='work'&&!G.exp.some(e=>e.id===h.busy)&&!G.train.some(t=>t.id===h.busy))h.busy=null;giveSkill(h);});(G.tavern.offers||[]).forEach(giveSkill);BORDER.forEach(k=>{if(G.b[k]==null)G.b[k]=0;});
   giveUqGift();
   if(!G.ironFix){G.ironFix=1;if(G.b.castle<2&&!G.b.ironmine&&G.res.iron<160)G.res.iron=160;}
   const mig=h=>{const f=h.face;f.gender=h.g;if(f.top==null){f.top=pick(CLS_TOPS[h.cls]);f.topColor=h.main?CLS_DEF[h.cls][1]:rnd(0,19);if(h.main)f.top=CLS_DEF[h.cls][0];}if(f.body==null)f.body=h.main?CLS_BODY[h.cls]:rnd(0,4);};
