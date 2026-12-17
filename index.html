@@ -715,7 +715,7 @@ const HAIRGEN=(()=>{const out=[],seen=new Set(HAIRS);const R=mulberry(424242);
     sp.b2=tie===1||tie===2?13:tie===6||tie===7||tie===8?14:tie===3||tie===4||tie===5?7:tx===3?(fl>2?16:6):fl===0?1:fl<=2?2:fl===3?12:3;out.push([n,sp]);}
   return out;})();
 HAIRGEN.forEach(([n])=>HAIRS.push(n));
-HAIRS.push('Kriegerzöpfe mit Perlen','Elfenschnitt mit Strähnen','Hochsteckfrisur mit Löckchen','Wellenmähne','Lang über die Schulter','Wikinger-Undercut mit Zopf','Spirallocken','Fischgrätzopf seitlich');
+// Nur Frisuren mit tatsächlich vorhandener 3D-Geometrie werden angeboten.
 const BEARD2=[['Kurzer Vollbart','full',.035,0,0],['Dichter Vollbart','full',.09,0,0],['Rauschebart','full',.1,1,.26],['Spitzbart','goat',.06,1,.14],['Gabelbart','full',.07,3,.22],['Wikingerbart','full',.08,4,.24],['Druidenbart','full',.08,1,.34],['Ankerbart','anchor',.05,0,0],['Kinnbärtchen','chin',.04,0,0],['Henriquatre','goat',.05,1,.08],['Kaiserbart','mutton',.07,0,0],['Walrossbart','walrus',.07,0,0],['Zwirbelbart','curl',.045,0,0],['Hufeisenbart','horse',.05,0,0],['Kinnriemen','strap',.022,0,0],['Breiter Backenbart','side',.045,0,0],['Gestutzter Vollbart','full',.028,0,0],['Kapitänsbart','full',.05,1,.07],['Bürstenbart','tooth',.05,0,0],['Doppelzopfbart','full',.07,4,.3]];
 BEARD2.forEach(([n])=>BEARDS.push(n));
 /* more facial features */
@@ -724,6 +724,31 @@ EYES.push('Weit offen','Tiefliegend','Nach oben geneigt','Nach unten geneigt','S
 BROWS.push(['Geschwungen',-1,-8,3,3.6],['Kantig',3,-5,-1,4],['Gezupft',0,-6,2,1.5],['Zusammengewachsen',-6,-2,0,5.5],['Flach & breit',0,-1,0,5],['Hoch & dünn',-2,-11,0,1.7],['Wild',2,-3,2,7.5],['Sanft gebogen',0,-5,3,2.6],['Spitz zulaufend',2,-6,-3,3.4],['Kurz',0,-3,0,3]);
 NOSES.push(['Klein & fein',7.5,145,4.2,-1],['Spitz',7.5,150,4,1],['Flach & breit',12.5,146,7,-2],['Höckernase',9.5,150,5.4,6],['Nubisch',11,147,6.8,-1],['Griechisch',8.5,151,4.8,0.5],['Schief',9.5,148,5.2,2.5],['Kurz & breit',11,143,6.5,-2],['Schmal & lang',6.8,154,4,1.5],['Kräftig',10.5,150,6.5,2]);
 EARS.push('Anliegend','Breit','Schmal','Leicht spitz','Kleine Ohrläppchen','Kräftig');EARP.push([6,13,1,0],[9,14,4,0],[5.5,15,3,0],[7,14,3,0],[7,12,3,-2],[9,16,5,0]);
+/* Neue, kuratierte Auswahl-Namen. Die zugrunde liegenden Einträge behalten
+   ihre geprüften Geometrieparameter und bleiben dadurch mit dem Renderer kompatibel. */
+const HAIR_LABELS=[
+ 'Glatze','Klassischer Kurzhaarschnitt','Pagenschnitt','Langes offenes Haar','Seitlicher Zopf','Tonsur','Voluminöse Locken','Hoher Dutt','Wilde Mähne','Irokese',
+ 'Seitenscheitel','Zurückgekämmt','Schulterlange Frisur','Pferdeschwanz','Doppelte Zöpfe','Zopfkranz','Lange Locken','Halboffenes Haar','Wikingerfrisur','Sanfte Wellen',
+ 'Kurzer Undercut','Kurzer Seitenscheitel','Lockiger Bob','Lässiger Shag','Langer Stufenschnitt','Wellen mit Mittelscheitel','Hoher Pferdeschwanz','Tiefer Pferdeschwanz','Seitlicher Pferdeschwanz','Doppelter Dutt',
+ 'Nackenknoten','Langer Rückenzopf','Zwei geflochtene Zöpfe','Seitlicher Flechtzopf','Geflochtener Kranz','Halb hochgesteckt','Glatter kinnlanger Schnitt','Lockiger kinnlanger Schnitt','Schulterwellen','Lange glatte Strähnen',
+ 'Lange Lockenpracht','Zerzauster Kurzschnitt','Stufiger Kurzhaarschnitt','Kurzer Wellenlook','Kurze Locken','Mittellanger Undercut','Langer Undercut','Rasierte Seiten mit Deckhaar','Seitlich geflochten','Dicker Fischgrätzopf',
+ 'Hoher geflochtener Zopf','Tiefer geflochtener Zopf','Zwei hohe Zöpfe','Zwei tiefe Zöpfe','Seitlicher Dutt','Doppelter Nackendutt','Kompakter Haarknoten','Lockerer Haarknoten','Wikingerzopf','Kriegerzopf',
+ 'Lange zerzauste Mähne','Voluminöser Wellenschnitt','Feine Wellen','Große Locken','Kleine Ringellocken','Stufige Locken','Locken mit Pony','Glatter Pony','Seitlicher Pony','Langer Seitenscheitel',
+ 'Mittelscheitel mit Wellen','Zurückgebundene Wellen','Halboffener Zopf','Halboffener Dutt','Langer Seitenzopf','Doppelter Flechtkranz','Geflochtener Undercut','Klassischer Wikingerknoten','Wilde Lockenmähne','Lange zerzauste Wellen'
+];
+HAIRGEN.forEach((entry,i)=>{if(HAIR_LABELS[i])entry[0]=HAIR_LABELS[i];});
+HAIRS.splice(0,HAIRS.length,...HAIR_LABELS.slice(0,0));
+HAIRS.push('Glatze','Klassischer Kurzhaarschnitt','Pagenschnitt','Langes offenes Haar','Seitlicher Zopf','Tonsur','Voluminöse Locken','Hoher Dutt','Wilde Mähne','Irokese','Seitenscheitel','Zurückgekämmt','Schulterlange Frisur','Pferdeschwanz','Doppelte Zöpfe','Zopfkranz','Lange Locken','Halboffenes Haar','Wikingerfrisur','Sanfte Wellen',...HAIRGEN.map(x=>x[0]));
+const FACE_SHAPE_LABELS=['Oval','Rund','Kantig','Länglich','Herzförmig','Rautenförmig','Breiter Kiefer','Schmal','Markant','Weich','Hohe Wangenknochen','Spitzes Kinn','Hager','Breite Stirn','Langes Oval','Kurz & breit','Markantes Kinn','Zart','Kräftig','Birnenform'];
+SHAPES.forEach((x,i)=>{if(FACE_SHAPE_LABELS[i])x[0]=FACE_SHAPE_LABELS[i];});
+const EYE_LABELS=['Mandelförmig','Groß & rund','Schmal','Schlupflider','Katzenaugen','Sanft hängend','Müde','Scharf','Weit offen','Tiefliegend','Nach oben geneigt','Nach unten geneigt','Schmal mandelförmig','Groß mandelförmig','Halb geschlossen','Wach','Verträumt','Eng stehend'];
+EYES.splice(0,EYES.length,...EYE_LABELS);
+const BROW_LABELS=['Gerade','Gewölbt','Dick','Dünn','Grimmig','Traurig','Buschig','Hochgezogen','Geschwungen','Kantig','Gezupft','Zusammengewachsen','Flach & breit','Hoch & dünn','Wild','Sanft gebogen','Spitz zulaufend','Kurz'];
+BROWS.forEach((x,i)=>{if(BROW_LABELS[i])x[0]=BROW_LABELS[i];});
+const NOSE_LABELS=['Gerade','Stupsnase','Adlernase','Breit','Lang & schmal','Knollennase','Gebrochen','Römisch','Klein & fein','Spitz','Flach & breit','Höckernase','Nubisch','Griechisch','Schief','Kurz & breit','Schmal & lang','Kräftig'];
+NOSES.forEach((x,i)=>{if(NOSE_LABELS[i])x[0]=NOSE_LABELS[i];});
+const MOUTH_LABELS=['Natürlich','Voll','Schmal','Breit','Klein','Lächelnd','Ernst','Schmollmund','Schiefes Lächeln','Herzförmig','Leicht geöffnet','Markant','Sanft','Grimmig','Verschmitzt','Dünn & lang','Voll & breit','Kirschmund','Herabhängend','Breites Grinsen'];
+MOUTHS.forEach((x,i)=>{if(MOUTH_LABELS[i])x[0]=MOUTH_LABELS[i];});
 const CLS_DEF={warrior:[2,13],ranger:[14,5],mage:[9,11],rogue:[15,16]};
 const CLS_OUT={warrior:{top:2,tc:13,pants:'Wollbeinlinge',boots:'Lederstiefel'},ranger:{top:14,tc:5,pants:'Lederhose',boots:'Lederstiefel'},mage:{top:9,tc:11,pants:'Leinenhose',boots:'Bundschuhe'},rogue:{top:15,tc:16,pants:'Lederhose',boots:'Bundschuhe'}};
 
@@ -1090,7 +1115,7 @@ const C3=(()=>{
  const HSH=[[.80,1,.30,0,0,0],[.86,.95,.2,-.02,.01,0],[.82,1,.14,0,0,.7],[.75,1.07,.28,.03,0,0],[.83,1,.42,.02,.01,0],[.79,1.02,.36,.02,.03,0],[.85,1,.06,0,0,.5],[.73,1.03,.32,.02,0,0],[.83,.99,.1,.01,.0,.9],[.84,.97,.26,-.01,.015,0],[.8,1.01,.3,.01,.045,.1],[.79,1.02,.44,.035,.01,0],[.72,1.05,.34,.02,-.01,.1],[.85,.99,.38,.0,.01,.2],[.75,1.09,.3,.02,0,0],[.87,.93,.18,-.02,.01,.3],[.81,1.01,.12,.04,.01,.8],[.76,.99,.34,.01,.01,0],[.86,1,.1,.02,.01,.6],[.84,1.02,.02,-.01,0,.3]];
  const EYO=[[.34,.26,0],[.42,.33,0],[.25,.18,0],[.28,.24,0],[.31,.22,.13],[.32,.25,-.11],[.23,.24,0],[.29,.2,.06],[.44,.3,0],[.26,.2,0],[.31,.24,.09],[.31,.24,-.08],[.24,.17,.05],[.38,.28,.04],[.2,.22,0],[.36,.27,.02],[.3,.27,-.03],[.33,.24,.01]];
 
- /* ---------- character builder ---------- */
+ /* ---------- character builder: refreshed stylized fantasy proportions ---------- */
  function build(f,q,only){const NEED=t=>!only||only.has(t);let TAG='body';
   q=q||1;const fem=f.gender==='f',R=mulberry((f.hair*977+f.hairColor*131+(f.beard||0)*61+f.shape*17+(f.top||0)*7+(fem?5:3)+(f.body||0)*3)|0);
   const bp=BODYP[f.body==null?1:f.body],hS=bp.h*(fem?.94:1),sk=SKIN[f.skin]||SKIN[3],hc0=HAIR[f.hairColor]||HAIR[3],tc=CLOTH[f.topColor||0];
@@ -1107,7 +1132,7 @@ const C3=(()=>{
   /* head */
   const [HW_,HL,jaw,chin,cheek,sq]=HSH[f.shape]||HSH[0];
   const MO=MOUTHS[f.mouth||0]||MOUTHS[0],NO=NOSES[f.nose]||NOSES[0],nw=.062+(NO[1]-7)*.009,tipY=-.31-(NO[2]-144)*.011,tipA=.18+(NO[3]-4)*.018,hook=NO[4],my=tipY-.2;
-  const r0=fem?.112:.118,hc=[0,1.63*hS,.016];
+  const r0=fem?.129:.136,hc=[0,1.63*hS,.016];
   const HP=(u,v)=>{const th=TAU*u,ph=Math.PI*v,x=Math.sin(ph)*Math.cos(th),y=Math.cos(ph),z=Math.sin(ph)*Math.sin(th);
    let X=x*HW_,Y=y*1.08*HL,Z=z*(z>0?.96:1.06);const lo=sm(-.05,-.95,y),lo2=sq?sm(-.5,-1,y):lo;
    X*=(1-lo2*jaw)*(1+cheek*gs(y,-.1,.25));Z*=z>0?1-lo*.1:1-lo*.32;const fr=Math.max(z,0);Y-=lo*fr*(.1+chin);Z-=sm(.35,1,y)*fr*.05;
@@ -1124,8 +1149,8 @@ const C3=(()=>{
   /* head texture */
   TAG='head';if(NEED('head')){
   const [hcv,hx]=cv(1024,512),TW=1024,TH=512;const UV=(x,y)=>{const [u,v]=uvOf(x,y);return [u*TW,v*TH];};
-  hx.fillStyle=sk;hx.fillRect(0,0,TW,TH);noise(hx,TW,TH,700,[shade(sk,.06),shade(sk,-.06),mix(sk,'#c06a5a',.14)],R,4,22);
-  for(let i=0;i<4000;i++){hx.fillStyle=R()<.5?'rgba(0,0,0,.05)':'rgba(255,255,255,.05)';hx.fillRect(R()*TW,R()*TH,1,1);}
+  hx.fillStyle=sk;hx.fillRect(0,0,TW,TH);noise(hx,TW,TH,260,[shade(sk,.045),shade(sk,-.045),mix(sk,'#c06a5a',.10)],R,4,18);
+  for(let i=0;i<900;i++){hx.fillStyle=R()<.5?'rgba(0,0,0,.025)':'rgba(255,255,255,.025)';hx.fillRect(R()*TW,R()*TH,1,1);}
   const rg=(x,y,r,col,a)=>{const [px,py]=UV(x,y),g=hx.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');hx.globalAlpha=a;hx.fillStyle=g;hx.fillRect(px-r,py-r,r*2,r*2);hx.globalAlpha=1;};
   const dkS=shade(sk,-.42),ltS=shade(sk,.22);
   [-.36,.36].forEach(x=>{rg(x,.07,40,dkS,.38);rg(x*1.05,.16,26,dkS,.22);if(fem)rg(x,.14,30,mix(sk,'#7a5a6a',.4),.38);});
@@ -1163,7 +1188,7 @@ const C3=(()=>{
   if(SC){hx.lineCap='round';for(let i=0;i<SC.length;i+=2){[[7,shade(sk,-.3),.5],[3.5,mix(sk,'#e8a8a0',.6),1]].forEach(([w,c,a])=>{hx.strokeStyle=c;hx.globalAlpha=a;hx.lineWidth=w;path([SC[i],SC[i+1]]);hx.stroke();});}hx.globalAlpha=1;}
   // scalp stubble for shaved sides
   if([9,18,5,105].includes(f.hair)){for(let i=0;i<14000;i++){const u=R(),v=R()*.75;const [px,py]=[u*TW,v*TH];const d=Math.min(((u-.25)%1+1)%1,1-((u-.25)%1+1)%1)*2;if(v>.29+.17*sm(.2,.5,d)+.2*sm(.5,1,d))continue;hx.fillStyle=hc0;hx.globalAlpha=.35*R();hx.fillRect(px,py,1.6,1.6);}hx.globalAlpha=1;}
-  const skinM={tex:hcv,spec:.28,shin:16,metal:0,skin:1,bump:.25};
+  const skinM={tex:hcv,spec:.12,shin:10,metal:0,skin:1,bump:.08};
   P(surf((s,t)=>HWd(HP(wu(s),wv(t))),Math.round(192*q),Math.round(110*q),{uvf:(s,t)=>[wu(s),wv(t)]}),skinM);
   /* eyes */
   const [ecv,ex]=cv(256,128);ex.fillStyle='#ece4da';ex.fillRect(0,0,256,128);const eg=ex.createRadialGradient(64,64,10,64,64,70);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(190,120,110,.6)');ex.fillStyle=eg;ex.fillRect(0,0,256,128);
@@ -1171,7 +1196,7 @@ const C3=(()=>{
   for(let i=0;i<70;i++){const a=R()*TAU;ex.strokeStyle=R()<.5?shade(ec,.45):shade(ec,-.4);ex.globalAlpha=.5;ex.beginPath();ex.moveTo(64+Math.cos(a)*9,64+Math.sin(a)*9);ex.lineTo(64+Math.cos(a)*23,64+Math.sin(a)*23);ex.stroke();}ex.globalAlpha=1;
   ex.fillStyle='#0a0706';ex.beginPath();ex.arc(64,64,9,0,TAU);ex.fill();{const sg=ex.createLinearGradient(0,30,0,58);sg.addColorStop(0,'rgba(40,20,10,.75)');sg.addColorStop(1,'rgba(40,20,10,0)');ex.fillStyle=sg;ex.fillRect(0,0,256,58);}
   const lidTex=(up)=>{const [c,x]=cv(8,64);x.fillStyle=shade(sk,-.05);x.fillRect(0,0,8,64);const g=x.createLinearGradient(0,up?44:0,0,up?64:14);if(up){g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.55,shade(sk,-.4));g.addColorStop(.75,'#1a110b');g.addColorStop(1,'#120b07');}else{g.addColorStop(0,mix(sk,'#7a3a34',.45));g.addColorStop(1,'rgba(0,0,0,0)');}x.fillStyle=g;x.fillRect(0,up?44:0,8,up?20:14);return c;};
-  const lu=lidTex(1),ld=lidTex(0),[oT,oB,tilt]=EYO[f.eyes]||EYO[0],re=r0*.124;
+  const lu=lidTex(1),ld=lidTex(0),[oT,oB,tilt]=EYO[f.eyes]||EYO[0],re=r0*.139;
   [-1,1].forEach(s=>{const [u,v]=uvOf(s*.36,.05),Ps=HWd(HP(u,v)),c=[Ps[0],Ps[1],Ps[2]-re*.52];
    P(ell(c,[re,re,re],24,16),{tex:ecv,spec:1.4,shin:140,metal:0});
    const lidF=(up)=>surf((a,b)=>{const th=lerp(.1,.9,a)*Math.PI,base=Math.PI/2+tilt*Math.cos(th)*-s,edge=up?base-oT*Math.sin(th):base+oB*Math.sin(th),ph=up?lerp(.3,edge,b):lerp(edge,Math.PI-.35,b),rr=re*(up?1.07:1.05);return [c[0]+Math.sin(ph)*Math.cos(th)*rr,c[1]+Math.cos(ph)*rr,c[2]+Math.sin(ph)*Math.sin(th)*rr];},16,10);
