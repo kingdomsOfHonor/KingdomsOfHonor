@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.18-11">
+<meta name="app-version" content="2026.12.18-12">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -5109,7 +5109,12 @@ Object.assign(act,{
   async ahAdvertise(id){UI.ahAdAsk=null;const l=(UI.ahMine||[]).find(x=>x.id===id);if(!l||l.status!=='active'){renderScreen();return toast('Dieses Angebot ist nicht mehr aktiv.','bad');}
     if(ahAdLeft()>0){renderScreen();return toast(`Du kannst erst wieder in ${ahLeft(ahAdLeft())} ein Angebot bewerben.`,'bad');}
     if(!NET.on){renderScreen();return toast('Der Handelschat ist nur online verfügbar.','bad');}
-    try{await NET.ahAdvertise(id);UI.ahAdAt=now();G.ahAdAt=UI.ahAdAt;save();toast(`📢 „${l.item.name}“ wurde im ⚖️ Handelschat beworben.`,'good');}catch(e){toast(e.message||e,'bad');if(NET.ahAdStatus){const t=await NET.ahAdStatus();if(t){UI.ahAdAt=t;G.ahAdAt=t;}}}
+    const pr=ahCurN(l.price,ahCurOf(l)),msg=`📢 Ich verkaufe im Auktionshaus gerade folgendes: "${l.item.name}". Kosten: "${pr}".`.slice(0,200);
+    const show=(id_,m_,u_,r_)=>{try{const L=SOC.chat.trade;if(id_!=null&&!L.some(x=>x.id===id_)){L.push({id:id_,channel:'trade',user_id:NET.user.id,username:u_||(NET.profile&&NET.profile.username)||mainHero().name,role:r_||(NET.profile&&NET.profile.role)||'player',msg:m_,created_at:new Date().toISOString()});while(L.length>20)L.shift();}if(typeof socRefresh==='function')socRefresh('trade');}catch(x){}};
+    const ok=()=>{UI.ahAdAt=now();G.ahAdAt=UI.ahAdAt;save();toast(`📢 „${l.item.name}“ wurde im ⚖️ Handelschat beworben.`,'good');};
+    try{const d=await NET.ahAdvertise(id);ok();show(d&&d.id,(d&&d.msg)||msg,d&&d.username,d&&d.role);}
+    catch(e){if(e&&e.missing){const {error}=await NET.sb.rpc('chat_send',{p_channel:'trade',p_msg:msg});if(error)toast(NET.err(error),'bad');else{ok();if(SOC.loaded&&SOC.loaded.trade)socLoadChat('trade').then(()=>typeof socRefresh==='function'&&socRefresh('trade'));}}
+      else{toast(e.message||e,'bad');if(NET.ahAdStatus){const t=await NET.ahAdStatus();if(t){UI.ahAdAt=t;G.ahAdAt=t;}}}}
     renderScreen();},
   async ahBuy(id){const l=(UI.ahRes||[]).find(x=>x.id===id);if(!l)return;const cu=ahCurOf(l);if(!ahCanPay(l))return toast(cu==='ae'?'Nicht genug Aetherkristalle.':'Nicht genug Gold.','bad');const fi=G.inv.findIndex(x=>!x);if(fi<0&&!['gem','cos'].includes(l.item.slot))return toast('Dein Inventar ist voll.','bad');
     try{const r=await AHAPI.buy(id);if(cu==='ae')G.aether-=l.price;else G.res.gold-=l.price;const it=r.item||l.item;it.id=nid();if(it.slot==='gem')gemAdd(it.gem);else if(it.slot==='cos')cosAdd(it.cos);else{G.inv[fi]=it;noteFound&&noteFound(it);}toast(`🛒 ${it.name} für ${ahCurN(l.price,cu)} gekauft!`,'good');updateTop();save(true);}catch(e){toast('Kauf fehlgeschlagen: '+(e.message||e),'bad');}
@@ -5202,7 +5207,7 @@ NET.ahCreate=async function(item,price,hours,cur){const {data,error}=await NET.s
 NET.ahBuy=async function(id){const {data,error}=await NET.sb.rpc('ah_buy',{p_id:id});if(error)throw new Error(NET.err(error));return data;};
 NET.ahReturn=async function(id){const {data,error}=await NET.sb.rpc('ah_take_back',{p_id:id,p_market:false});if(error)throw new Error(NET.err(error));return data.item;};
 NET.ahMarket=async function(id){const {data,error}=await NET.sb.rpc('ah_take_back',{p_id:id,p_market:true});if(error)throw new Error(NET.err(error));return data.item;};
-NET.ahAdvertise=async function(id){const {data,error}=await NET.sb.rpc('ah_advertise',{p_id:id});if(error)throw new Error(NET.err(error));return data;};
+NET.ahAdvertise=async function(id){const {data,error}=await NET.sb.rpc('ah_advertise',{p_id:id});if(error){const miss=error.code==='PGRST202'||error.code==='42883'||/could not find the function|does not exist|schema cache/i.test(error.message||'');const e=new Error(NET.err(error));e.missing=miss;throw e;}return data;};
 NET.ahAdStatus=async function(){const {data,error}=await NET.sb.rpc('ah_ad_status');if(error)return null;return data?new Date(data).getTime():0;};
 NET.ahCollect=async function(){const {data,error}=await NET.sb.rpc('ah_collect');if(error)throw new Error(NET.err(error));return data||[];};
 /* ---------- Online-Varianten der Spielfunktionen ---------- */
