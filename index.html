@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.18-9">
+<meta name="app-version" content="2026.12.18-11">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -384,6 +384,8 @@ body.gfx-noanim .cbcard{animation:none}
 .ahadq{display:flex;flex-direction:column;gap:4px;align-items:flex-end;margin-top:4px}.ahbuy .btn.ghost[disabled]{opacity:.5}
 .ahae{display:inline-flex;align-items:center;gap:4px;color:#d7b8ff}.ahcur button{display:inline-flex;align-items:center;gap:5px}
 .v3load{position:relative}.v3load>.v3c{opacity:.25;transition:opacity .2s}.v3load::after{content:'Held wird geladen …';position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:10px;background:rgba(14,11,8,.75);color:#f2d68f;font:600 13px Inter,system-ui,sans-serif;pointer-events:none;z-index:3}
+#panel.rr>.sheet,#modal.rr>.sheet,#modal.rr>*{animation:none!important}
+.bstrip{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border:1px solid rgba(242,214,143,.28);border-radius:12px;background:linear-gradient(90deg,rgba(242,214,143,.08),rgba(0,0,0,.18))}.bstrip .bsl{display:flex;align-items:center;gap:8px;font-size:14px}.bstrip .bsl b{font-family:Cinzel,serif;color:var(--gold2)}.bstrip .bsm{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.bstrip .bsb{display:flex;gap:6px;margin-left:auto}
 .gemcnt{position:absolute;right:4px;top:3px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}.gemact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .gmb{position:absolute;left:4px;top:4px;display:flex;gap:2px;z-index:3}.gmb i{width:7px;height:7px;transform:rotate(45deg);background:var(--gc);border:1px solid rgba(255,255,255,.7);box-shadow:0 0 5px var(--gc)}
 .gemln{display:flex;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap}.gemln small{color:var(--muted,#a99c86);font-size:11px;margin-left:2px}
@@ -3734,9 +3736,11 @@ function toast(msg,type){const d=document.createElement('div');d.className='toas
 function costHtml(c){return `<span class="cost">${Object.entries(c).map(([k,v])=>`<span class="ci" data-need="${k}:${v}" title="${RESN[k]}">${resIcon(k)}${fmt(v)}</span>`).join('')}</span>`;}
 function openModal(fn,arg){UI.modal={fn,arg};renderModal();}
 function renderModal(){vcovSync();
-  const m=$('#modal');if(!UI.modal){m.classList.remove('show');m.innerHTML='';return;}
+  const m=$('#modal');if(!UI.modal){m.classList.remove('show','rr');m.innerHTML='';m._k=null;m._h=null;return;}
   const html=MODALS[UI.modal.fn](UI.modal.arg);if(html==null){UI.modal=null;return renderModal();}
-  m.innerHTML=html;m.classList.add('show');updateLive();
+  let k;try{k=UI.modal.fn+'|'+JSON.stringify(UI.modal.arg);}catch(e){k=UI.modal.fn;}const same=m._k===k&&m.classList.contains('show');
+  if(!(same&&m._h===html)){const el=same?performance.now()-(m._t0||0):1e9;m.classList.toggle('rr',same&&el>=260);const sc=same?(m.firstElementChild&&m.firstElementChild.scrollTop)||0:0;m.innerHTML=html;m._h=html;m._k=k;if(!same)m._t0=performance.now();else if(el<260&&m.firstElementChild)m.firstElementChild.style.animationDelay=(-el)+'ms';if(sc&&m.firstElementChild)m.firstElementChild.scrollTop=sc;}
+  m.classList.add('show');updateLive();
 }
 
 /* ================= Village rendering ================= */
@@ -4090,13 +4094,23 @@ function updateLive(){
 }
 
 /* ================= Screens ================= */
+const BSCR={market:['market','mk'],auction:['market','ah'],tavern:['tavern'],harbor:['harbor'],smithy:['smithy'],training:['training'],school:['research'],dungeon:['dungeon'],arena:['arena'],alliance:['alliance']};
+function bOpenScreen(t){const m=BSCR[t];if(!m||!((G.b[t]||0)>0)||!SCREENS[m[0]])return false;if(m[1]){UI.mkTab=m[1];if(m[1]==='ah')UI.ahLoaded=0;}if(UI.modal)act.closeModal();act.screen(m[0]);return true;}
+function bOfScreen(){const s=UI.screen;if(s==='market')return UI.mkTab==='ah'?'auction':UI.mkTab==='deco'?'market':'market';if(s==='research')return 'school';return BSCR[s]&&BSCR[s][0]===s?s:null;}
+function bStrip(t){const d=B[t],L=G.b[t]||0;if(!d||!L)return '';const c=G.cons.find(x=>x.type===t);let mid='',btn='';
+  if(c){mid=`<span>🔨 Ausbau auf Stufe <b>${c.to}</b> läuft · noch <b data-end="${c.end}"></b></span>`;btn=`<button class="btn ae sm" onclick="openModal('b','${t}')">${aeIc(14)} Beschleunigen</button>`;}
+  else if(L<d.max){const blk=upgradeBlock(t),co=costOf(t,L+1);mid=`<span class="muted">Ausbau auf Stufe ${L+1}:</span> ${costHtml(co)} <span class="muted">⏳ ${fmtT(timeOf(t,L+1)/G.speed)}</span>${blk?` <span class="warn" style="display:inline;margin:0">${blk}</span>`:''}`;btn=`<button class="btn green sm" data-ok="${blk?0:1}" data-cost='${JSON.stringify(co)}' onclick="act.upgrade('${t}')">⬆️ Ausbauen</button>`;}
+  else if(d.max>1)mid='<span class="ok">Höchste Stufe erreicht</span>';
+  return `<div class="bstrip"><div class="bsl">🏛️ <b>${d.n}</b> <span class="tag">Stufe ${L}${d.max>1?' / '+d.max:''}</span></div><div class="bsm">${mid}</div><div class="bsb">${btn}<button class="btn ghost sm" onclick="openModal('b','${t}')" title="Gebäudeinfos, Arbeiter und Verschieben">ℹ️ Details</button></div></div>`;}
+function bStripInject(html){const t=bOfScreen();if(!t||!G.b[t])return html;const s=bStrip(t);if(!s)return html;const r=html.replace(/(<div class="sheet-head">[\s\S]*?<\/button><\/div>(?:<div class="mktabs">[\s\S]*?<\/div>)?)/,'$1'+s);return r;}
 function sheet(title,body){return `<div class="sheet"><div class="sheet-head"><h2>${title}</h2><button class="x" onclick="act.screen('village')" title="Schließen">✕</button></div>${body}</div>`;}
 function renderScreen(){vcovSync();if(typeof mvBar==='function')mvBar();setTimeout(()=>{if(typeof fitAlNames==='function'){fitAlNames();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAlNames);}},0);
   renderNav();
   const p=$('#panel');
-  if(UI.screen==='village'){p.classList.remove('show');p.innerHTML='';return;}
-  const st=p.scrollTop;
-  p.innerHTML=SCREENS[UI.screen]();p.classList.add('show');p.scrollTop=st;updateLive();
+  if(UI.screen==='village'){p.classList.remove('show','rr');p.innerHTML='';p._scr=null;p._h=null;return;}
+  const st=p.scrollTop,html=bStripInject(SCREENS[UI.screen]()),same=p._scr===UI.screen&&p.classList.contains('show');
+  if(!(same&&p._h===html)){const el=same?performance.now()-(p._t0||0):1e9;p.classList.toggle('rr',same&&el>=260);p.innerHTML=html;p._h=html;if(!same)p._t0=performance.now();else if(el<260){const s=p.firstElementChild;if(s)s.style.animationDelay=(-el)+'ms';}p._scr=UI.screen;}
+  p.classList.add('show');p.scrollTop=st;updateLive();
   if($('#v3hero')){const h=heroById(UI.hero)||mainHero();C3.mount($('#v3hero'),heroLook(h),'full');}
 }
 function lockedMsg(t){return `<div class="card" style="text-align:center;padding:30px"><svg viewBox="-60 -100 120 120" width="140" height="140">${lit(bArt(t))}</svg><h3>Noch nicht errichtet</h3><p>Du musst zuerst ein Gebäude „${B[t].n}“ auf einem freien Bauplatz errichten${B[t].req>1?` (benötigt Burg Stufe ${B[t].req})`:''}.</p><button class="btn" onclick="act.screen('village')">Zum Dorf</button></div>`;}
@@ -4441,7 +4455,7 @@ const MODALS={
       body+=`<div class="card"><h4>Ausbau auf Stufe ${L+1}</h4>${bInfo(t,L,true)}<div style="margin:6px 0">${costHtml(co)}</div><div class="muted">⏳ Bauzeit: ${fmtT(timeOf(t,L+1)/G.speed)}</div>${reqHtml(t,L+1)}${blk?`<p class="warn">${blk}</p>`:''}<button class="btn green" style="margin-top:8px" data-ok="${blk?0:1}" data-cost='${JSON.stringify(co)}' onclick="act.upgrade('${t}')">Ausbauen</button></div>`;}
     else body+=`<p class="ok">Höchste Stufe erreicht.</p>`;
     const go={auction:'Auktionshaus betreten',arena:'Arena betreten',alliance:'Zur Allianz',tavern:'Taverne betreten',harbor:'Zum Hafen',smithy:'Schmiede öffnen',training:'Zum Trainingsplatz',market:'Zum Marktplatz',school:'Zur Forschung',dungeon:'Ins Verlies'}[t];
-    if((go&&L>0)||t!=='castle')body+=`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${go&&L>0?`<button class="btn" onclick="act.closeModal();act.screen('${t==='school'?'research':t}')">${go}</button>`:''}${moveBtn(t)}</div>`;
+    if((go&&L>0)||t!=='castle')body+=`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${go&&L>0&&bOfScreen()!==t?`<button class="btn" onclick="act.closeModal();if(!bOpenScreen('${t}'))act.screen('${t==='school'?'research':t}')">${go}</button>`:''}${moveBtn(t)}</div>`;
     return `<div class="sheet"><div class="sheet-head"><h2>${d.n}</h2><button class="x" onclick="act.closeModal()">✕</button></div>${body}</div>`;
   },
   plot(i){
@@ -4543,8 +4557,8 @@ const act={
   decoBuy(id){const d=DECOM[id];if(!d||decoOwned(id))return;if((G.b.market||0)<DECO_MARKET_LV)return toast(`Dekostücke gibt es ab Marktplatz Stufe ${DECO_MARKET_LV}.`,'bad');if((G.aether||0)<d.ae)return toast('Nicht genug Aetherkristalle.','bad');G.aether-=d.ae;(G.decoInv=G.decoInv||[]).push(id);renderScreen();updateTop();save();toast(`${d.ic} ${d.n} gekauft – du findest es im Deko-Lager.`,'good');},
   plot(i){if(UI.moving){const m=UI.moving;if(plotFree(i)&&plotOpen(i)){if(m.k==='b')act.moveTo(m.t,i);else act.decoMove(m.i,i);return;}if(!(m.k==='d'&&m.i===i)){UI.moving=null;renderVillage();}else{act.mvCancel();return;}}
     if(G.dplots&&G.dplots[i])return openModal('deco',i);
-    const t=G.plots[i];if(t)openModal('b',t);else if(!plotOpen(i))toast(`Dichter Nebel liegt über diesem Gebiet. Er lichtet sich bei Burg Stufe ${plotNeedCastle(i)}.`,'bad');else openModal('plot',i);},
-  openB(t){openModal('b',t);},
+    const t=G.plots[i];if(t){if(!bOpenScreen(t))openModal('b',t);}else if(!plotOpen(i))toast(`Dichter Nebel liegt über diesem Gebiet. Er lichtet sich bei Burg Stufe ${plotNeedCastle(i)}.`,'bad');else openModal('plot',i);},
+  openB(t){if(!bOpenScreen(t))openModal('b',t);},
   build(i,t){
     if(G.plots[i]||(G.dplots&&G.dplots[i])||G.plots.includes(t))return;const blk=upgradeBlock(t),c=costOf(t,1);if(blk||!canPay(c))return toast(blk||'Nicht genug Rohstoffe.','bad');
     pay(c);G.plots[i]=t;const s=now();G.cons.push({type:t,to:1,start:s,end:s+timeOf(t,1)*1000/G.speed});
@@ -4553,7 +4567,7 @@ const act={
   upgrade(t){
     const blk=upgradeBlock(t),L=G.b[t],c=costOf(t,L+1);if(blk||!canPay(c))return toast(blk||'Nicht genug Rohstoffe.','bad');
     pay(c);const s=now();G.cons.push({type:t,to:L+1,start:s,end:s+timeOf(t,L+1)*1000/G.speed});
-    toast(`🔨 ${B[t].n} wird auf Stufe ${L+1} ausgebaut.`);renderModal();renderVillage();save();
+    toast(`🔨 ${B[t].n} wird auf Stufe ${L+1} ausgebaut.`);renderModal();renderVillage();if(UI.screen!=='village')renderScreen();save();
   },
   selHero(id){UI.hero=id;UI.confirm=null;renderScreen();},
   invClick(i){clearTimeout(UI._ict);UI._ict=setTimeout(()=>openModal('item',i),240);},
@@ -5015,7 +5029,7 @@ SCREENS.loot=SCREENS.harbor;
 /* ================= Auktionshaus ================= */
 {const _mk=SCREENS.market;SCREENS.market=()=>{const ah=UI.mkTab==='ah',dk=UI.mkTab==='deco';const html=ah?SCREENS.auction():dk?decoShop():_mk();
   const bar=`<div class="mktabs"><button class="${ah||dk?'':'on'}" onclick="UI.mkTab='mk';renderScreen()">🛒 Händler</button><button class="${ah?'on':''}" onclick="UI.mkTab='ah';UI.ahLoaded=0;renderScreen()">⚖️ Auktionshaus${G.b.auction?'':' 🔒'}</button><button class="${dk?'on':''}" onclick="UI.mkTab='deco';renderScreen()">🗿 Dekorationen${(G.b.market||0)>=DECO_MARKET_LV?'':' 🔒'}</button></div>`;
-  return html.replace(/<h2>[^<]*<\/h2>/,'<h2>Marktplatz</h2>').replace(/(<div class="sheet-head">[\s\S]*?<\/button><\/div>)/,'$1'+bar);};}
+  return html.replace(/<h2>[^<]*<\/h2>/,ah?'<h2>Auktionshaus</h2>':'<h2>Marktplatz</h2>').replace(/(<div class="sheet-head">[\s\S]*?<\/button><\/div>)/,'$1'+bar);};}
 const AH_DUR={6:98,12:96,24:93};
 const AH_RARS=[...RAR.map((r,i)=>[String(i),r.n,r.c]),['set','Set','#3fd0a0'],['uq','Einzigartig','#ff6fa8']];
 const ahRarKey=it=>it.uq?'uq':it.set?'set':String(it.rar);
