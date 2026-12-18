@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.18-2">
+<meta name="app-version" content="2026.12.18-3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -356,7 +356,10 @@ textarea.inp{resize:vertical}
 @keyframes shine{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
 .slot img.i3{position:relative;z-index:1}
 .slot .gemrare{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:14px}.gemrare .gemrow{border-top:1px solid rgba(255,255,255,.06)}
-.hxdollw{width:fit-content}.cosrow{width:0;min-width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border-radius:14px;border:1px solid rgba(185,138,255,.28);background:linear-gradient(180deg,rgba(120,70,200,.12),rgba(0,0,0,.2))}
+.hxdollw{width:fit-content}.cosrow.c1{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 10px!important;margin:0!important}.cosrow.c1:hover{border-color:rgba(185,138,255,.6)}.cosrow.c1 .slot{width:46px!important;height:46px!important;padding:2px}.cosrow.c1 .cos1t{flex:1;min-width:0;line-height:1.25}.cosrow.c1 .btn{font-family:Inter,system-ui,sans-serif}
+.chinv{margin-top:14px;padding:10px 12px;border-radius:14px;border:1px solid rgba(232,194,106,.3);background:linear-gradient(180deg,rgba(232,194,106,.08),rgba(0,0,0,.18))}.chinv h4{margin:0 0 8px;font-size:14px}.chgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chcard{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border-radius:12px;border:1px solid color-mix(in srgb,var(--cc) 55%,transparent);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--cc) 22%,transparent),rgba(0,0,0,.25) 70%);text-align:center}.chcard:hover{transform:translateY(-1px)}.chcard.empty{opacity:.6}.chs{display:flex;align-items:center;gap:5px;font-size:15px}.chic{font-size:20px}.chcard small{font-size:11px;color:var(--muted)}.chcard .btn{font-family:Inter,system-ui,sans-serif;margin-top:2px}
+.cosrow{width:0;min-width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border-radius:14px;border:1px solid rgba(185,138,255,.28);background:linear-gradient(180deg,rgba(120,70,200,.12),rgba(0,0,0,.2))}
 .cosh{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13.5px}.cosh .btn{margin-left:auto;font-family:Inter,system-ui,sans-serif}
 .cos1{display:flex;align-items:center;gap:10px}.cos1>div:first-child .slot{width:64px;height:64px;padding:3px}.cos1t{flex:1;min-width:0;line-height:1.3}.cos1b{display:flex;flex-direction:column;gap:5px}.cos1b .btn{font-family:Inter,system-ui,sans-serif}
 .cosslots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cosslots .slot{width:100%;height:auto;aspect-ratio:1;padding:2px}.cosslots .lab{font-size:9.5px;text-align:center;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4093,7 +4096,7 @@ const SCREENS={
     const used=G.inv.filter(Boolean).length;
     const expC={gold:Math.round(250*Math.pow(G.inv.length-7,1.6))};
     return sheet('Helden & Inventar',`<div class="hx"><div class="hxtop"><h3>Deine Gruppe <span class="muted">(${G.heroes.length-1}/${maxComp()} Gefährten)</span></h3><div class="hlist">${list}</div>${G.b.tavern?'':'<p class="muted">Baue eine Taverne, um weitere Helden anzuheuern.</p>'}</div>
-    <div class="hxmain doll"><div class="hxdollw"><h3 class="dollh">Ausrüstung${nUp&&!h.busy?`<button class="btn green sm" onclick="act.autoEquip()" title="Legt alle Gegenstände aus dem Inventar an, die ${esc(h.name)} stärker machen">✨ Beste anlegen (${nUp})</button>`:''}</h3><div class="hxdoll"><div class="dcol">${eqL}</div><div class="hxv">${C3.ok?`<div class="v3 hv" id="v3hero"></div>`:`<div class="pf" style="width:190px;height:228px">${faceSVG(h.face,h.cls)}</div>`}</div><div class="dcol">${eqR}</div></div>${typeof cosRowHtml==='function'?cosRowHtml(h):''}</div>
+    <div class="hxmain doll"><div class="hxdollw"><h3 class="dollh">Ausrüstung${nUp&&!h.busy?`<button class="btn green sm" onclick="act.autoEquip()" title="Legt alle Gegenstände aus dem Inventar an, die ${esc(h.name)} stärker machen">✨ Beste anlegen (${nUp})</button>`:''}</h3>${typeof cosRowHtml==='function'?cosRowHtml(h):''}<div class="hxdoll"><div class="dcol">${eqL}</div><div class="hxv">${C3.ok?`<div class="v3 hv" id="v3hero"></div>`:`<div class="pf" style="width:190px;height:228px">${faceSVG(h.face,h.cls)}</div>`}</div><div class="dcol">${eqR}</div></div></div>
       <div class="hxinfo card"><h3 style="font-size:21px;margin:0">${esc(h.name)} ${h.main?'👑':''}</h3><div class="muted">${CLS[h.cls].ic} ${clsName(h)} · Stufe ${h.lvl} ${h.main?'· Hauptcharakter':`· <span class="tag">${TAL[h.ti].n}</span>`}<br>${bodyName(h.face.gender||'m',h.face.body??1)} · ${h.equip.armor?TOPS[h.equip.armor.look]||h.equip.armor.base:'Standard-Outfit: '+TOPS[CLS_OUT[h.cls].top]}</div>${h.equip.helmet?`<button class="btn ghost sm" style="margin-top:6px" onclick="act.toggleHelm(${h.id})">${h.hideHelm?'👁️ Helm anzeigen':'🙈 Helm ausblenden'}</button>`:''}${h.main?`<button class="btn ghost sm" style="margin-top:6px" onclick="act.custOpen()">✂️ Aussehen anpassen ${G.custUsed?`(${aeIc(12)} 10)`:'(1× kostenlos)'}</button>`:''}
       <div style="margin:8px 0 2px;font-size:13px">Erfahrung ${fmt(h.xp)} / ${fmt(need)}</div><div class="bar xp"><i style="width:${h.xp/need*100}%"></i></div>
       ${attrHtml(h)}${setActive(h).map(({s:sid,n})=>`<div style="margin-top:6px;font-size:13px"><span class="tag" style="border-color:#3fd07f;color:#8ee6a9">🧩 ${SETS[sid].n} ${n}/${SETS[sid].p.length}</span> ${n>=2?`<b style="color:#8ee6a9">+${Math.round(SET_BON[n]*100)}%</b> auf die Set-Teile`:'<span class="muted">ab 2 Teilen aktiv</span>'}</div>`).join('')}
@@ -4102,6 +4105,7 @@ const SCREENS={
       </div>
       <div class="hxeq"><h3 style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Inventar <span class="muted">(${used}/${G.inv.length} Plätze)</span>${invSortHtml()}<button class="btn sm ghost" style="margin-left:auto" onclick="openModal('decoinv')">🗿 Deko-Lager (${(G.decoInv||[]).length})</button></h3><p class="muted" style="margin:0 0 6px;font-size:12px">Klick: vergleichen, anlegen, verkaufen · <b>Doppelklick</b> oder <b>⚡</b>: sofort anlegen · Gegenstand auf einen Ausrüstungsplatz <b>ziehen</b>. <span class="upg up sm">▲</span> stärker · <span class="upg dn sm">▼</span> schwächer · <span class="upg no sm">✕</span> passt nicht</p><div class="slots">${inv}</div>
       ${G.inv.length<24?`<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn sm" data-ok="1" data-cost='${JSON.stringify(expC)}' onclick="act.expandInv()">+1 Inventarplatz</button>${costHtml(expC)}</div>`:''}
+      ${typeof chestInvHtml==='function'?chestInvHtml():''}
     </div></div></div>`);
   },
   tavern(){
@@ -6044,10 +6048,14 @@ function cosItem(id){const D=COSM[id];return {id:nid(),slot:'cos',cos:id,name:D.
 function cosIconHtml(id,oc,lab,extra){const D=COSM[id];return `<div><div class="slot r${D.r} cosslot ${extra||''}" ${oc?`onclick="${oc}"`:''} title="${esc(D.n)} – ${RAR[D.r].n} · ${COS_CAT[D.cat].n}">${C3.cosIcon(id)}</div>${lab?`<div class="lab">${lab}</div>`:''}</div>`;}
 const cosCount=()=>COS.filter(c=>cosOwned(c.id)>0).length;
 function cosRowHtml(h){cosClean();const cur=cosCur(),D=cur&&COSM[cur];
-  if(!h.main)return `<div class="cosrow"><div class="cosh"><b>✨ Kosmetik</b><span class="muted" style="font-size:12px">Nur dein Hauptcharakter kann Kosmetik tragen.</span></div></div>`;
-  return `<div class="cosrow"><div class="cos1">${D?cosIconHtml(cur,`openModal('cosm','${D.cat}')`,''):`<div><div class="slot cosslot cosempty" onclick="openModal('cosm','wings')" title="Kosmetik anlegen"><span>✨</span></div></div>`}
-   <div class="cos1t"><b>✨ Kosmetik</b><div style="font-size:12.5px">${D?`<span style="color:${RAR[D.r].c};font-weight:700">${esc(D.n)}</span> <span class="muted">· ${COS_CAT[D.cat].n}</span>`:'<span class="muted">Nichts angelegt – 1 Stück gleichzeitig</span>'}</div><div class="muted" style="font-size:11.5px">${cosCount()}/${COS.length} gesammelt</div></div>
-   <div class="cos1b"><button class="btn sm ghost" onclick="openModal('cosm','${D?D.cat:'wings'}')">Sammlung</button><button class="btn sm ae" onclick="UI.cboxRes=null;openModal('cbox')">🎁 Truhen${Object.values(chInv()).reduce((a,b)=>a+b,0)?` <span class="tcnt">${Object.values(chInv()).reduce((a,b)=>a+b,0)}</span>`:''}</button></div></div></div>`;}
+  if(!h.main)return `<div class="cosrow c1"><span class="muted" style="font-size:12px">✨ Kosmetik kann nur dein Hauptcharakter tragen.</span></div>`;
+  return `<div class="cosrow c1" onclick="openModal('cosm','${D?D.cat:'wings'}')" title="Kosmetik anlegen oder wechseln">${D?cosIconHtml(cur,'',''):`<div><div class="slot cosslot cosempty"><span>✨</span></div></div>`}
+   <div class="cos1t"><b>✨ Kosmetik</b> <span class="muted" style="font-size:11.5px">· ${cosCount()}/${COS.length} gesammelt</span><div style="font-size:12.5px">${D?`<span style="color:${RAR[D.r].c};font-weight:700">${esc(D.n)}</span> <span class="muted">· ${COS_CAT[D.cat].n}</span>`:'<span class="muted">Nichts angelegt – 1 Stück gleichzeitig</span>'}</div></div>
+   <button class="btn sm ghost" onclick="event.stopPropagation();openModal('cosm','${D?D.cat:'wings'}')">Sammlung</button></div>`;}
+/* Eigenes Inventar: Truhen & Schlüssel */
+function chestInvHtml(){chInv();const tot=COS_CHEST.reduce((a,c)=>a+chN(c.id)+keyN(c.id),0);
+  return `<div class="chinv"><h4>🎁 Truhen &amp; Schlüssel <span class="muted" style="font-weight:400;font-size:12px">(${tot})</span></h4><div class="chgrid">${COS_CHEST.map(c=>{const n=chN(c.id),k=keyN(c.id),ok=n>0&&k>0;return `<div class="chcard${n||k?'':' empty'}" style="--cc:${c.c}" onclick="UI.cboxRes=null;openModal('cbox','${c.id}')" title="${c.n}: ${n} Kiste${n===1?'':'n'}, ${k} Schlüssel">
+     <div class="chs"><span class="chic">${c.ic}</span><b>${n}</b></div><div class="chs"><span class="chic">🗝️</span><b>${k}</b></div><small>${c.n}</small><button class="btn sm ${ok?'green':'ghost'}" onclick="event.stopPropagation();UI.cboxRes=null;openModal('cbox','${c.id}')">${ok?'Öffnen':n?'Schlüssel kaufen':'Ansehen'}</button></div>`;}).join('')}</div></div>`;}
 MODALS.cosm=function(cat){cosClean();const h=mainHero();if(!COS_CAT[cat])cat='wings';const cur=cosCur()&&COSM[cosCur()].cat===cat?cosCur():null,anyCur=cosCur();
   const list=COS.filter(c=>c.cat===cat).sort((a,b)=>(cosOwned(b.id)>0)-(cosOwned(a.id)>0)||b.r-a.r||a.n.localeCompare(b.n,'de'));const own=list.filter(c=>cosOwned(c.id)>0).length;
   const tabs=`<div class="mktabs" style="flex-wrap:wrap;margin-bottom:10px">${COS_CATK.map(k=>`<button class="${k===cat?'on':''}" onclick="openModal('cosm','${k}')">${COS_CAT[k].ic} ${COS_CAT[k].n}</button>`).join('')}</div>`;
