@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.19-8">
+<meta name="app-version" content="2026.12.19-9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -6624,6 +6624,8 @@ CAT_F.push(['dice','🎲 Würfel']);
 {const _ct=catTip;catTip=function(e){if(e.k==='dice')return {html:diceIcon({})};return _ct(e);};}
 {const _cp=catPayload;catPayload=function(sel){const p=_cp(sel);const n=sel.filter(x=>x.e.k==='dice').reduce((a,x)=>a+(+x.n||1),0);if(n){p.gen=(p.gen||[]).concat([{k:'dice',n}]);}return p;};}
 {const _g=genFromSpec;genFromSpec=function(s){if(s&&s.k==='dice')return genDice();return _g(s);};}
+{const _cs=cdSummary;cdSummary=function(p){p=p||{};const dz=(p.gen||[]).filter(s=>s&&s.k==='dice').reduce((a,s)=>a+(+s.n||1),0),q=Object.assign({},p,{gen:(p.gen||[]).filter(s=>s&&s.k!=='dice')});if(!q.gen.length)delete q.gen;let r='–';try{r=_cs(q);}catch(e){r='–';}const add=dz?`${dz>1?dz+'× ':''}🎲 ${DICE_N}`:'';return add?(r==='–'?add:r+' · '+add):r;};}
+{const _ad=SCREENS.admin;SCREENS.admin=function(){try{return _ad.apply(this,arguments);}catch(e){console.error(e);return sheet('Adminpanel',`<p class="warn">Beim Anzeigen ist ein Fehler aufgetreten: ${esc(String(e&&e.message||e))}</p><button class="btn" onclick="ADM.catSel=[];ADM.tab='players';renderScreen()">Zurück zur Spielerliste</button>`);}};}
 /* ================= Juwelier: Entsockeln ================= */
 const UNS={1:[[0,40],[100,50],[500,75],[750,85],[1000,100],['ae',1]],2:[[0,30],[250,50],[750,75],[1000,85],[1500,100],['ae',3]],3:[[0,10],[500,50],[1000,75],[1500,85],[2500,100],['ae',5]],amy:[[1000,50],[3000,100],['ae',3]],rare:[[5000,100],['ae',5]]};
 const unsOpts=k=>isRareG(k)?UNS.rare:isAmy(k)?UNS.amy:UNS[gemT(k)];
