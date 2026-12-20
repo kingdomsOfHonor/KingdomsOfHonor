@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.19-15">
+<meta name="app-version" content="2026.12.20-1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -3239,6 +3239,9 @@ function migrateItem(it){if(!it)return;if(it.slot==='trinket')it.slot=/ring/i.te
 /* ================= State ================= */
 let G=null;
 const UI={fq:[],live:false,screen:'village',hero:null,area:null,sel:[],modal:null,forgeCls:null,lastForge:null,confirm:null,dirty:false};
+/* Ansichts-Einstellungen pro Gerät merken */
+(()=>{let P={};try{P=JSON.parse(localStorage.getItem('koh_uiprefs')||'{}')||{};}catch(e){}
+ ['hbView','rkSort'].forEach(k=>{let v=P[k];Object.defineProperty(UI,k,{enumerable:true,configurable:true,get:()=>v,set:n=>{if(v===n)return;v=n;P[k]=n;try{localStorage.setItem('koh_uiprefs',JSON.stringify(P));}catch(e){}}});});})();
 const SAVEKEY='crowns_blades_save_v1';
 const nid=()=>G?G.nid++:Math.floor(Math.random()*1e9);
 let storageOK=true;
@@ -4680,7 +4683,7 @@ const MODALS={
 
 /* ================= Actions ================= */
 const act={
-  screen(s){if(s==='school')s='research';if((s==='harbor'||s==='loot')&&UI.screen!=='harbor')UI.hbView='map';setTimeout(()=>document.body.classList.toggle('vpause',UI.screen!=='village'),0);if(s==='auction'){s='market';UI.mkTab='ah';UI.ahLoaded=0;}if(s==='loot'){s='harbor';UI.hbTab='loot';}if(G&&!tutScreen(s)){toast('🔒 Erst das Tutorial abschließen (oben links).','bad');return;}if(s!=='village'&&!SCREENS[s])s='village';UI.screen=s;UI.confirm=null;renderScreen();renderTut();renderNav();setTimeout(showPend,150);},
+  screen(s){if(s==='school')s='research';setTimeout(()=>document.body.classList.toggle('vpause',UI.screen!=='village'),0);if(s==='auction'){s='market';UI.mkTab='ah';UI.ahLoaded=0;}if(s==='loot'){s='harbor';UI.hbTab='loot';}if(G&&!tutScreen(s)){toast('🔒 Erst das Tutorial abschließen (oben links).','bad');return;}if(s!=='village'&&!SCREENS[s])s='village';UI.screen=s;UI.confirm=null;renderScreen();renderTut();renderNav();setTimeout(showPend,150);},
   closeModal(){UI.modal=null;renderModal();if(G&&(G.pend||[]).length&&UI.screen==='harbor')setTimeout(showPend,300);},
   confirm(v){UI.confirm=v;renderScreen();},
   swapB(i,j){const a=G.plots[i],b=G.plots[j];if(!a||!b)return;G.plots[i]=b;G.plots[j]=a;act.closeModal();renderVillage();save();toast(`↔️ ${B[a].n} und ${B[b].n} haben die Plätze getauscht.`,'good');},
@@ -5632,8 +5635,19 @@ function socSub(){if(SOC.sub||!socOn())return;
     .on('postgres_changes',{event:'DELETE',schema:'public',table:'chat_messages'},p=>{const id=p.old&&p.old.id;if(!id)return;['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));socRefresh();}).subscribe();
   SOC.mailSub=NET.sb.channel('mail_'+NET.user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'mail',filter:'recipient=eq.'+NET.user.id},p=>{const m=p.new;if(m&&!SOC.mailIn.some(x=>x.id===m.id)){SOC.mailIn.unshift(m);SOC.mailUnread=SOC.mailIn.filter(x=>!x.read).length;}else SOC.mailUnread++;toast(`✉️ Neue Post von ${m.sender_name}: „${m.subject}“`,'good');if(UI.screen==='mail')renderScreen();socLoadMail().then(()=>{if(UI.screen==='mail')renderScreen();socDock();});socDock();}).subscribe();}
 function socRefresh(ch){socDock();if(UI.screen!=='chat')return;if(ch&&(UI.chTab||'world')!==ch)return;const inp=document.getElementById('chin');const v=inp?inp.value:'',f=document.activeElement===inp;renderScreen();const n=document.getElementById('chin');if(n){n.value=v;if(f)n.focus();const c=document.getElementById('chlist');if(c)c.scrollTop=c.scrollHeight;}}
+/* Post: Gelesen-Status – lokal gemerkt, bis der Server ihn bestätigt */
+let MR=null,MRuid=null,MRbusy=false,MRwarn=false;
+function mrSet(){const uid=NET.user&&NET.user.id;if(!MR||MRuid!==uid){MRuid=uid;MR=new Set();try{(JSON.parse(localStorage.getItem('koh_mread_'+uid)||'[]')||[]).forEach(i=>MR.add(+i));}catch(e){}}SOC.readLoc=MR;return MR;}
+function mrStore(){try{localStorage.setItem('koh_mread_'+MRuid,JSON.stringify([...mrSet()].slice(-300)));}catch(e){}}
+function mrAdd(ids){const L=mrSet();ids.forEach(i=>L.add(+i));mrStore();mrSend();}
+async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)return;MRbusy=true;const ids=[...L];
+  try{let r=await NET.sb.rpc('mail_read_many',{p_ids:ids});
+    if(r&&r.error){const res=await Promise.all(ids.map(i=>NET.sb.rpc('mail_read',{p_id:i}).then(x=>x,e=>({error:e}))));const bad=res.find(x=>x&&x.error);
+      ids.forEach((i,k)=>{if(!(res[k]&&res[k].error))L.delete(i);});if(bad){console.warn('mail_read',bad.error);if(!MRwarn){MRwarn=true;toast('Gelesen-Status konnte nicht gespeichert werden: '+((bad.error&&bad.error.message)||'Serverfehler'),'bad');}}}
+    else ids.forEach(i=>L.delete(i));}catch(e){console.warn('mail_read',e);}
+  mrStore();MRbusy=false;}
 async function socLoadMail(){const uid=NET.user.id;const [a,b]=await Promise.all([NET.sb.from('mail').select('*').eq('recipient',uid).order('created_at',{ascending:false}).limit(100),NET.sb.from('mail').select('*').eq('sender',uid).eq('deleted_by_sender',false).order('created_at',{ascending:false}).limit(100)]);
-  SOC.mailIn=a.data||[];SOC.mailOut=b.data||[];if(SOC.readLoc&&SOC.readLoc.size)SOC.mailIn.forEach(m=>{if(SOC.readLoc.has(m.id)){if(m.read)SOC.readLoc.delete(m.id);else{m.read=true;NET.sb.rpc('mail_read',{p_id:m.id}).then(r=>{if(!(r&&r.error))SOC.readLoc.delete(m.id);},()=>{});}}});SOC.mailUnread=SOC.mailIn.filter(m=>!m.read).length;SOC.loaded.mail=1;
+  SOC.mailIn=a.data||[];SOC.mailOut=b.data||[];{const L=mrSet();if(L.size){const ids=new Set(SOC.mailIn.map(m=>m.id));SOC.mailIn.forEach(m=>{if(L.has(m.id)){if(m.read)L.delete(m.id);else m.read=true;}});[...L].forEach(i=>{if(!ids.has(i))L.delete(i);});mrStore();if(L.size)mrSend();}}SOC.mailUnread=SOC.mailIn.filter(m=>!m.read).length;SOC.loaded.mail=1;
   const refs=SOC.mailIn.filter(m=>m.kind==='gift'&&m.ref).map(m=>m.ref);SOC.gifts=SOC.gifts||{};if(refs.length){try{let r=await NET.sb.from('admin_grants').select('id,payload,applied,reason,declined').in('id',refs);if(r.error)r=await NET.sb.from('admin_grants').select('id,payload,applied,reason').in('id',refs);(r.data||[]).forEach(g=>SOC.gifts[g.id]=g);}catch(e){}}socDock();}
 function giftLines(p){const L=[];p=p||{};for(const k in (p.res||{}))L.push(`${resIcon(k).replace('<svg','<svg width="16" height="16" style="vertical-align:-3px"')} ${fmt(p.res[k])} ${RESN[k]||k}`);if(p.aether)L.push(`${aeIc(14)} ${fmt(p.aether)} Aetherkristalle`);
   (p.items||[]).forEach(it=>L.push(`🎒 <b style="color:${(RAR[it.rar]||RAR[0]).c}">${esc(it.name||'Gegenstand')}</b>`));
@@ -5649,7 +5663,7 @@ Object.assign(act,{async giftClaim(id){const m=(SOC.mailIn||[]).find(x=>x.id===i
   const need=giftSlots(g.payload),free=G.inv.filter(x=>!x).length;if(need>free)return toast(need===1?'Der Gegenstand kann nicht abgeholt werden, da dein Inventar voll ist.':`Die Gegenstände können nicht abgeholt werden, da dein Inventar voll ist (${need} Plätze benötigt, ${free} frei).`,'bad');
   if(UI.giftBusy)return;UI.giftBusy=1;try{const {data,error}=await NET.sb.rpc('claim_gift',{p_mail:id});if(error){toast(NET.err(error),'bad');return;}g.applied=true;if(!m.read){m.read=true;SOC.mailUnread=Math.max(0,SOC.mailUnread-1);}
    NET.applyGrant({payload:data.payload||g.payload,reason:'',title:'🎁 Geschenk abgeholt:'});save(true);socDock();renderScreen();}finally{UI.giftBusy=0;}}});
-async function socMailCount(){if(!socOn())return;const {count}=await NET.sb.from('mail').select('id',{count:'exact',head:true}).eq('recipient',NET.user.id).eq('read',false);const c=count||0;if(SOC.loaded.mail&&c!==SOC.mailIn.filter(m=>!m.read).length){await socLoadMail();if(UI.screen==='mail')renderScreen();}SOC.mailUnread=Math.max(0,c-(SOC.readLoc?SOC.readLoc.size:0));socDock();}
+async function socMailCount(){if(!socOn())return;const {count}=await NET.sb.from('mail').select('id',{count:'exact',head:true}).eq('recipient',NET.user.id).eq('read',false);const c=count||0;if(SOC.loaded.mail&&c!==SOC.mailIn.filter(m=>!m.read).length){await socLoadMail();if(UI.screen==='mail')renderScreen();}SOC.mailUnread=Math.max(0,c-mrSet().size);socDock();}
 function chatMsgHtml(m,ch){const me=m.user_id===NET.user.id||(ch==='ally'&&m.me),staff=NET.isStaff&&NET.isStaff();
   if(m.sys)return `<div class="alsys">${esc(m.msg)} · ${socTime(m.created_at)}</div>`;
   const nm=m.username||'';return `<div class="almsg ${me?'me':''}"><div class="alw">${esc(nm)}${m.role&&m.role!=='player'?` <span class="chrole">${m.role==='admin'?'Admin':'Mod'}</span>`:''} <span>${socTime(m.created_at)}</span>${!me&&nm?`<span class="chact"><button title="Post schreiben" onclick="act.mailTo('${esc(nm).replace(/'/g,'')}')">✉️</button><button title="Melden" onclick="act.reportOpen('${esc(nm).replace(/'/g,'')}','${CH_N[ch].replace(/'/g,'')}: ${esc(m.msg).replace(/'/g,'’').replace(/\n/g,' ').slice(0,150)}')">🚩</button>${staff&&ch!=='ally'?`<button title="Löschen" onclick="act.chDel(${m.id})">🗑️</button>`:''}</span>`:''}</div><div class="alx">${esc(m.msg)}</div></div>`;}
@@ -5683,7 +5697,7 @@ Object.assign(act,{
     const {error}=tab==='ally'?await NET.sb.rpc('alliance_send',{p_msg:x}):await NET.sb.rpc('chat_send',{p_channel:tab,p_msg:x});if(error){i.value=x;return toast(NET.err(error),'bad');}i.focus();},
   async chDel(id){const {error}=await NET.sb.rpc('admin_delete_world_chat',{p_id:id});if(error)return toast(NET.err(error),'bad');['world','trade'].forEach(c=>SOC.chat[c]=SOC.chat[c].filter(x=>x.id!==id));chatPop();},
   mailTo(name){UI.mailDraft={to:name,sub:'',body:''};UI.mailTab='new';act.screen('mail');},
-  async mailOpen(id,box){UI.mailSel=id;const m=SOC.mailIn.find(x=>x.id===id);if(box==='in'&&m&&!m.read){m.read=true;SOC.readLoc=SOC.readLoc||new Set();SOC.readLoc.add(id);SOC.mailUnread=Math.max(0,SOC.mailUnread-1);NET.sb.rpc('mail_read',{p_id:id}).then(r=>{if(r&&r.error)console.warn('mail_read',r.error);else SOC.readLoc.delete(id);},()=>{});socDock();}renderScreen();},
+  async mailOpen(id,box){UI.mailSel=id;const m=SOC.mailIn.find(x=>x.id===id);if(box==='in'&&m&&!m.read){m.read=true;mrAdd([id]);SOC.mailUnread=Math.max(0,SOC.mailUnread-1);socDock();}renderScreen();},
   mailReply(id){const m=SOC.mailIn.find(x=>x.id===id);if(!m)return;UI.mailDraft={to:m.sender_name,sub:(/^AW: /.test(m.subject)?'':'AW: ')+m.subject.slice(0,56),body:''};UI.mailTab='new';renderScreen();},
   async mailDel(id){const {error}=await NET.sb.rpc('mail_delete',{p_id:id});if(error)return toast(NET.err(error),'bad');UI.mailSel=null;await socLoadMail();toast('🗑️ Nachricht gelöscht.');renderScreen();},
   async mailSend(){const to=document.getElementById('ml_to').value.trim(),sub=document.getElementById('ml_sub').value.trim(),body=document.getElementById('ml_body').value.trim();UI.mailDraft={to,sub,body};
