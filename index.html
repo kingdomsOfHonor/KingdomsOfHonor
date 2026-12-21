@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.20-5">
+<meta name="app-version" content="2026.12.21-1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -6087,9 +6087,11 @@ const cdNew=()=>({code:'',note:'',days:7,max:'',res:{},ae:'',runes:{},items:[],c
 function cdRandom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<10;i++){s+=A[rnd(0,A.length-1)];if(i===4)s+='-';}return s;}
 function cdPayload(d){const p={};const res={};['wood','stone','iron','steel','gold','knowledge'].forEach(k=>{const v=parseInt(d.res[k])||0;if(v>0)res[k]=v;});if(Object.keys(res).length)p.res=res;
   const ae=parseInt(d.ae)||0;if(ae>0)p.aether=ae;const ru={};Object.keys(RUNES).forEach(k=>{const v=parseInt(d.runes[k])||0;if(v>0)ru[k]=v;});if(Object.keys(ru).length)p.runes=ru;
-  const gen=d.items.map(it=>{const [k,slot]=it.t.split(':');if(k==='item')return {k,slot,rar:+it.rar||0,lvl:+it.lvl||0,cls:it.cls||''};if(k==='uq')return {k,id:it.uq,lvl:+it.lvl||0};return {k,sid:it.sid,pi:+it.pi||0,lvl:+it.lvl||0};});const cp=catPayload(d.cat||[]);if(cp.gen)gen.push(...cp.gen);if(cp.runes){p.runes=p.runes||{};for(const k in cp.runes)p.runes[k]=(p.runes[k]||0)+cp.runes[k];}if(cp.deco)p.deco=cp.deco;if(gen.length)p.gen=gen;return p;}
+  const gen=d.items.map(it=>{const [k,slot]=it.t.split(':');if(k==='item')return {k,slot,rar:+it.rar||0,lvl:+it.lvl||0,cls:it.cls||''};if(k==='uq')return {k,id:it.uq,lvl:+it.lvl||0};return {k,sid:it.sid,pi:+it.pi||0,lvl:+it.lvl||0};});const cp=catPayload(d.cat||[]);if(cp.gen)gen.push(...cp.gen);if(cp.runes){p.runes=p.runes||{};for(const k in cp.runes)p.runes[k]=(p.runes[k]||0)+cp.runes[k];}if(cp.deco)p.deco=cp.deco;['gems','cosm','chests','keys'].forEach(g=>{if(!cp[g])return;p[g]=p[g]||{};for(const k in cp[g])p[g][k]=(p[g][k]||0)+cp[g][k];});if(gen.length)p.gen=gen;return p;}
 function cdSummary(p){const o=[];for(const k in (p.res||{}))o.push(`${fmt(p.res[k])} ${RESN[k]||k}`);if(p.aether)o.push(`${p.aether} Aetherkristalle`);for(const k in (p.runes||{}))o.push(`${p.runes[k]}× ${(RUNES[k]||{n:k}).n}`);
   (p.deco||[]).forEach(id=>o.push(`Deko: ${(DECOM[id]||{n:id}).n}`));
+  for(const k in (p.chests||{})){const C=COS_CHEST.find(x=>x.id===k);o.push(`${p.chests[k]}× ${C?C.ic+' '+C.n:k}`);}for(const k in (p.keys||{})){const C=COS_CHEST.find(x=>x.id===k);o.push(`${p.keys[k]}× 🗝️ ${C?C.n.replace('truhe','truhen'):k}-Schlüssel`);}
+  for(const k in (p.gems||{}))o.push(`${p.gems[k]}× 💎 ${typeof gemName==='function'?gemName(k):k}`);for(const k in (p.cosm||{}))o.push(`${p.cosm[k]}× ✨ ${(COSM[k]||{n:k}).n}`);
   (p.gen||[]).forEach(s=>o.push((s.n>1?s.n+'× ':'')+(s.k==='base'?`${s.base} (${RAR[+s.rar||0].n}${s.lvl?', Stufe '+s.lvl:', Spielerstufe'})`:s.k==='meal'?`${(MEAL[s.id]||{n:s.id}).n}`:s.k==='uq'?`Einzigartig: ${(UQ[s.id]||{n:s.id}).n}`:s.k==='set'?`Set-Teil: ${SETS[s.sid]?SETS[s.sid].p[s.pi].n:s.sid}`:`${(CD_TYPES.find(t=>t[0]==='item:'+s.slot)||['',s.slot])[1]} (${RAR[s.rar].n}${s.lvl?', Stufe '+s.lvl:', Spielerstufe'})`)));return o.join(' · ')||'–';}
 function admCodesHtml(){const d=ADM.cd=ADM.cd||cdNew();
   const num=(id,v,ph,on,w)=>`<input class="inp" type="number" min="0" id="${id}" value="${v||''}" placeholder="${ph||'0'}" oninput="${on}" style="${w?'max-width:'+w:''}">`;
