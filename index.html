@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.23-6">
+<meta name="app-version" content="2026.12.23-7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kingdoms of Honor</title>
@@ -7224,8 +7224,9 @@ function twParty(){const st=twState(),m=mainHero();const ids=[m.id].concat((st.s
 function twRewardsTxt(n){const o=['Rohstoffe & Gold','Erfahrung','1 Gegenstand'];if(n%10===0)o.push(`${aeIc(13)} 5 Aetherkristalle`);if(n%50===0&&n<TW_MAX)o.push('🎁 Truhe + Schlüssel');if(n===TW_MAX)o.push(`🎁 Truhe + Schlüssel nach Wahl · ${aeIc(13)} 50 Aetherkristalle`);return o.join(' · ');}
 function twGiveChest(id,lines){chInv();G.chestInv[id]=(G.chestInv[id]||0)+1;G.chestKeys[id]=(G.chestKeys[id]||0)+1;const C=COS_CHEST.find(x=>x.id===id)||{n:id,ic:'🎁'};lines.push(`🎁 ${C.ic} ${C.n} samt passendem Schlüssel erhalten!`);}
 Object.assign(act,{
-  twSel(id){const st=twState(),m=mainHero();if(id===m.id)return;const s=st.sel||[];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.filter(x=>x!==m.id).length>=2)return toast('Neben deinem Haupthelden dürfen nur 2 Gefährten mit in den Turm.','bad');s.push(id);}st.sel=s;renderScreen();},
-  twFight(){const st=twState();if(!G.b.tower)return;if(st.fl>=TW_MAX)return;if(st.cd>now())return toast('Deine Helden müssen sich noch erholen.','bad');
+  twSel(id){const st=twState(),m=mainHero();if(id===m.id)return;const s=st.sel||[];const i=s.indexOf(id);if(i>=0)s.splice(i,1);else{if(s.filter(x=>x!==m.id).length>=2)return toast('Neben deinem Haupthelden dürfen nur 2 Gefährten mit in den Turm.','bad');s.push(id);}st.sel=s;if(UI.modal&&UI.modal.fn==='twparty')renderModal();renderScreen();},
+  twFight(){const st=twState();if(!G.b.tower)return;if(st.fl>=TW_MAX)return;if(st.cd>now())return toast('Deine Helden müssen sich noch erholen.','bad');st.sel=(st.sel||[]).filter(id=>{const h=heroById(id);return h&&!h.busy;});openModal('twparty');},
+  twGo(){act.closeModal();const st=twState();if(!G.b.tower)return;if(st.fl>=TW_MAX)return;if(st.cd>now())return toast('Deine Helden müssen sich noch erholen.','bad');
     const hs=twParty().map(heroById).filter(Boolean);if(hs.some(h=>h.busy))return toast(`${hs.find(h=>h.busy).name} ist gerade beschäftigt.`,'bad');
     advance(now());const n=st.fl+1,P=twPow(n),pp=partyPower(hs.map(h=>h.id)),win=Math.random()<chanceOf(pp,P),fo=twFoe(n),boss=twBoss(n);
     const fight=hs.length===1?simDuel(hs[0],fo[0],fo[1],boss?1:0,win):simFight(hs,[fo[0],boss?fo[0]:fo[0]+' (Anführer)',fo[1],fo[1]],win);
@@ -7249,6 +7250,14 @@ Object.assign(act,{
     act.closeModal();renderScreen();updateTop();renderMe();save();act.fight(r.id);if(st.choice)toast('🏆 Wähle deine Truhe im Turm der Schande!','good');},
   twChoose(id){const st=twState();if(!st.choice||!COS_CHEST.some(c=>c.id===id))return;st.choice=0;const L=[];twGiveChest(id,L);toast(L[0],'good');act.closeModal();renderScreen();save();}
 });
+MODALS.twparty=()=>{const st=twState(),n=Math.min(TW_MAX,st.fl+1),m=mainHero(),ids=twParty(),pp=partyPower(ids),P=twPow(n),ch=chanceOf(pp,P),fo=twFoe(n),col=ch>=.6?'#8ed26a':ch>=.3?'#f0c75a':'#ff8f78',comp=ids.length-1;
+  const card=(h,mn)=>{const on=ids.includes(h.id),dis=!mn&&(!!h.busy||(!on&&comp>=2));return `<div class="pick ${on?'on':''} ${dis&&!on?'dis':''}" onclick="${mn||dis&&!on?'':`act.twSel(${h.id})`}"><div class="pf">${C3.portrait(heroLook(h),h.cls)}</div><div style="flex:1"><b>${esc(h.name)}</b>${mn?' <span class="tag">👑 Hauptheld</span>':''}<div class="muted" style="font-size:13px">${clsName(h)} · Stufe ${h.lvl} · ⚔ ${fmt(power(h))}</div>${h.busy?`<span class="tag">${busyLabel(h)}</span>`:''}</div><div style="font-size:22px">${on?'✅':'⬜'}</div></div>`;};
+  const others=G.heroes.filter(h=>h.id!==m.id).sort((a,b)=>(!!a.busy-!!b.busy)||power(b)-power(a));
+  return `<div class="sheet wide"><div class="sheet-head"><h2>🗼 Etage ${n} betreten</h2><button class="x" onclick="act.closeModal()">✕</button></div>
+   <div class="dnext" style="margin-bottom:10px"><div class="dic">${fo[1]}</div><div><b>${twBoss(n)?'👹 ':''}${esc(fo[0])}</b><div class="muted" style="font-size:13px">Gegnerstärke <b>${fmt(P)}</b> · danach 15 Minuten Erholung</div></div></div>
+   <h4 style="margin-bottom:6px">Dein Hauptheld geht immer mit – wähle bis zu 2 Gefährten <span class="muted">(${comp}/2)</span></h4>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px">${card(m,true)}${others.map(h=>card(h,false)).join('')||'<div class="muted">Du hast noch keine weiteren Helden.</div>'}</div>
+   <div class="card" style="margin-top:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div>Gruppenkraft: <b>${fmt(pp)}</b> / ${fmt(P)}</div><div>Siegchance: <b style="color:${col};font-size:20px">${Math.round(ch*100)} %</b></div><button class="btn red" style="margin-left:auto" ${m.busy?'disabled':''} onclick="act.twGo()">⚔️ In die Etage gehen</button></div>${m.busy?`<div class="muted" style="margin-top:6px">Dein Hauptheld ist gerade beschäftigt.</div>`:''}</div>`;};
 MODALS.twchoice=()=>{const st=twState();if(!st.choice)return null;return `<div class="sheet"><div class="sheet-head"><h2>🏆 Belohnung des Turms</h2></div><p>Du hast alle 250 Etagen bezwungen! Wähle eine Truhe – den passenden Schlüssel bekommst du dazu.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${COS_CHEST.map(C=>`<div class="card" style="text-align:center;border-color:${C.c}"><div style="font-size:40px">${C.ic}</div><b style="color:${C.c}">${C.n}</b><div class="muted" style="font-size:12px;margin:4px 0 8px">${C.d}</div><button class="btn green sm" onclick="act.twChoose('${C.id}')">Diese wählen</button></div>`).join('')}</div></div>`;};
 SCREENS.tower=()=>{if(!G.b.tower)return sheet('Turm der Schande',lockedMsg('tower'));const st=twState(),n=Math.min(TW_MAX,st.fl+1),done=st.fl>=TW_MAX,m=mainHero(),ids=twParty(),pp=partyPower(ids),P=twPow(n),ch=chanceOf(pp,P),fo=twFoe(n),cd=st.cd>now();
   const pct=Math.round(st.fl/TW_MAX*100),mil=[50,100,150,200,250].map(x=>`<span class="twm ${st.fl>=x?'on':''}" style="left:${x/TW_MAX*100}%" title="Etage ${x}: ${x===TW_MAX?'Truhe nach Wahl + 50 Aether':'Truhe + Schlüssel'}">🎁</span>`).join('');
