@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.23-8">
+<meta name="app-version" content="2026.12.25-2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -685,6 +685,26 @@ body.visiting #village .plot{pointer-events:none}body.visiting #res,body.visitin
 .hchips{display:flex;flex-wrap:wrap;gap:6px}.hchip{padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font-size:13px}.hchip small{color:var(--muted)}.hchip.on{border-color:#e8b845;background:rgba(232,184,69,.16)}.hchip.fix{cursor:default;opacity:1}
 .junk{margin-top:12px;border-color:rgba(111,211,106,.35)}.jslots .upw{position:relative}.jpr{position:absolute;left:3px;bottom:3px;font-size:10px;font-weight:700;color:#ffe08a;background:rgba(0,0,0,.6);border-radius:4px;padding:0 3px;pointer-events:none}
 
+
+.lbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lbt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px 12px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.035);min-height:170px}
+.lbt .lbd{font-family:Cinzel,serif;font-weight:700;color:var(--gold2);font-size:13px}
+.lbt .lbi{font-size:30px;line-height:1.1}
+.lbt b{font-size:13.5px}
+.lbt .lbl{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.lbt .lbl .ri svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
+.lbt.big{grid-column:span 3;min-height:0;flex-direction:row;flex-wrap:wrap;justify-content:center;text-align:left;gap:6px 14px;background:linear-gradient(135deg,rgba(217,180,90,.2),rgba(150,60,180,.14));border-color:rgba(242,214,143,.55)}
+.lbt.big .lbi{font-size:44px}.lbt.big .lbl{flex-direction:row;flex-wrap:wrap;gap:3px 12px;flex-basis:100%;justify-content:center}
+.lbt.done{opacity:.55;filter:saturate(.6)}
+.lbt.today{border-color:#8ed26a;box-shadow:0 0 0 2px rgba(142,210,106,.35),0 0 22px rgba(142,210,106,.25);animation:lbg 1.6s ease-in-out infinite}
+@keyframes lbg{50%{box-shadow:0 0 0 2px rgba(142,210,106,.55),0 0 30px rgba(142,210,106,.4)}}
+.lbt .lbs2{font-size:10.5px;font-style:italic;opacity:.75;margin-top:3px}.lbt.big .lbs2{flex-basis:100%;text-align:center}
+.lbt .lbok{margin-top:auto;font-size:11.5px;color:#8ed26a;font-weight:700}.lbt.big .lbok{flex-basis:100%;text-align:center}
+.lbt .lbnow{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#3fae55;color:#fff;font-size:11px;font-weight:800;padding:1px 9px;border-radius:9px}
+.lbt.pop{animation:lbp .7s ease-out}@keyframes lbp{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+#socdock .lbbtn.hot{animation:lbh 1.8s ease-in-out infinite}@keyframes lbh{50%{box-shadow:0 0 0 3px rgba(242,214,143,.55),0 0 18px rgba(242,214,143,.6)}}
+@media (max-width:700px){.lbg{grid-template-columns:repeat(2,1fr)}.lbt.big{grid-column:span 2}.lbt{min-height:150px}}
+html.mob #res{margin-right:174px}
 /* ================= Smartphone-Ansicht (html.mob) ================= */
 html.mob,html.mob body{height:100%;overscroll-behavior:none}
 html.mob body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:14px}
@@ -4735,6 +4755,8 @@ function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);if(typ
 }
 function updateLive(){
   const t=now();
+  if(typeof G!=='undefined'&&G&&G.tut&&G.tut.done&&!UI.modal&&UI.screen==='village'&&!(typeof VISIT!=='undefined'&&VISIT)&&UI.lbAuto!==lbKey(t)&&(UI.lbT0=UI.lbT0||t)&&t-UI.lbT0>2500){UI.lbAuto=lbKey(t);if(lbAvail())openModal('login');else renderNav();}
+  if(UI.lbDay!==lbKey(t)){UI.lbDay=lbKey(t);if(typeof socDock==='function')try{socDock();}catch(e){}}
   let rr_=false;document.querySelectorAll('[data-end]').forEach(el=>{const e=+el.dataset.end;const s=(e-t)/1000;el.textContent=s>0?fmtT(s):'fertig';if(s<=0&&el.dataset.rr&&el.isConnected)rr_=true;});
   /* Abklingzeit vorbei (Verlies, Turm, Arena): Ansicht sofort auffrischen, damit der Kampf ohne erneutes Öffnen bereitsteht */
   if(rr_&&typeof renderScreen==='function'&&(!UI.rrAt||t-UI.rrAt>1500)){UI.rrAt=t;setTimeout(()=>renderScreen(),250);}
@@ -6164,10 +6186,11 @@ const CH_N={world:'🌍 Allgemein',trade:'⚖️ Handel',ally:'⚜️ Allianz'};
 const REP_CAT=['Beleidigung / Belästigung','Spam / Werbung','Betrug / Cheating','Unangemessener Name','Sonstiges'];
 const socTime=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const socOn=()=>typeof NET!=='undefined'&&NET.on&&NET.user&&G;
-function socDock(){let d=document.getElementById('socdock');if(!socOn()){if(d)d.remove();return;}
+function socDock(){let d=document.getElementById('socdock');const on_=socOn();if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
+  const gift=`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">!</span>':''}</button>`;if(!on_){d.innerHTML=gift;return;}
   const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
-  d.innerHTML=`<button title="Chat" onclick="act.screen('chat')">${kic('chat')}${cu?`<span class="badge">${cu>99?'99+':cu}</span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;}
+  d.innerHTML=gift+`<button title="Chat" onclick="act.screen('chat')">${kic('chat')}${cu?`<span class="badge">${cu>99?'99+':cu}</span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;}
 async function socLoadChat(ch){const {data,error}=await NET.sb.from('chat_messages').select('*').eq('channel',ch).order('id',{ascending:false}).limit(20);if(error)return toast(NET.err(error),'bad');SOC.chat[ch]=(data||[]).reverse();SOC.loaded[ch]=1;}
 function socSub(){if(SOC.sub||!socOn())return;
   SOC.sub=NET.sb.channel('world_chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},p=>{const m=p.new;const l=SOC.chat[m.channel];if(!l)return;if(l.some(x=>x.id===m.id))return;l.push(m);while(l.length>20)l.shift();
@@ -6276,11 +6299,14 @@ chatMsgHtml=function(m,ch){const me=m.user_id===NET.user.id||(ch==='ally'&&m.me)
 socRefresh=function(ch){socDock();chatPop();};
 SCREENS.chat=()=>{setTimeout(()=>{UI.screen='village';act.chatToggle(true);renderScreen();renderNav();},0);return '';};
 /* Dock: Chat klappt auf, Post öffnet die Post */
-socDock=function(){let d=document.getElementById('socdock');if(!socOn()){if(d)d.remove();const p=document.getElementById('chatpop');if(p)p.remove();return;}
+socDock=function(){let d=document.getElementById('socdock');const on_=socOn();if(!on_){const p=document.getElementById('chatpop');if(p)p.remove();}
+  if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
+  const gift=`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">!</span>':''}</button>`;
+  if(!on_){d.classList.remove('chopen');d.innerHTML=gift;return;}
   const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
   d.classList.toggle('chopen',!!UI.chatOpen);
-  d.innerHTML=`<button title="Chat ${UI.chatOpen?'einklappen':'öffnen'}" class="${UI.chatOpen?'on':''}" onclick="act.chatToggle()">${kic('chat')}${cu&&!UI.chatOpen?`<span class="cdot" title="${cu} neue Nachricht${cu>1?'en':''}"></span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;};
+  d.innerHTML=`<button title="Chat ${UI.chatOpen?'einklappen':'öffnen'}" class="${UI.chatOpen?'on':''}" onclick="act.chatToggle()">${kic('chat')}${cu&&!UI.chatOpen?`<span class="cdot" title="${cu} neue Nachricht${cu>1?'en':''}"></span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`+gift;};
 /* --- Spielerinfo --- */
 async function pinfoLoad(name){const k=name.toLowerCase();SOC.pinfo[k]={loading:1};
   if(!socOn()){const p=arenaPlayers().find(x=>x.name.toLowerCase()===k);SOC.pinfo[k]=p?{username:p.name,cls:p.cls,lvl:p.lvl,power:p.pow,arena_pts:p.pts,rank:arenaPlayers().slice().sort((a,b)=>b.pts-a.pts).indexOf(p)+1,alliance:p.ally,friend:p.me?'self':null,offline:1}:{err:'Spieler nicht gefunden.'};}
@@ -7344,6 +7370,39 @@ Object.assign(act,{
     act.closeModal();renderScreen();updateTop();renderMe();save();act.fight(r.id);if(st.choice)toast('🏆 Wähle deine Truhe im Turm der Schande!','good');},
   twChoose(id){const st=twState();if(!st.choice||!COS_CHEST.some(c=>c.id===id))return;st.choice=0;const L=[];twGiveChest(id,L);toast(L[0],'good');act.closeModal();renderScreen();save();}
 });
+
+/* ================= Login-Bonus (7 Tage, Reset 00:00 Uhr Ortszeit) ================= */
+const LB_GIFT='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 10h18v4H3z" fill="#e0b54f"/><path d="M4.5 14h15v7h-15z" fill="#c9483b"/><path d="M11 10h2v11h-2z" fill="#f6dd8a"/><path d="M12 10c-1.6-3.6-5.6-4.6-6.2-2.4-.5 1.8 3 2.4 6.2 2.4zm0 0c1.6-3.6 5.6-4.6 6.2-2.4.5 1.8-3 2.4-6.2 2.4z" fill="none" stroke="#f6dd8a" stroke-width="1.6"/></svg>';
+function lbKey(t){const d=new Date(t==null?now():t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function lbMidnight(){const d=new Date(now());d.setHours(24,0,0,0);return d.getTime();}
+function lbState(){const L=G.login||{day:0,last:''},today=lbKey(),yest=lbKey(now()-864e5+3600e3*0),y2=(()=>{const d=new Date(now());d.setDate(d.getDate()-1);return lbKey(d.getTime());})();
+ if(L.last===today)return {claimed:true,day:L.day,next:L.day};
+ const cont=L.last===y2&&L.day>=1&&L.day<7;return {claimed:false,day:cont?L.day:0,next:cont?L.day+1:1,reset:!!L.last&&!cont&&L.day<7&&L.last!==y2};}
+const lbAvail=()=>typeof G!=='undefined'&&G&&G.heroes&&G.heroes.length&&!lbState().claimed;
+function lbMealId(L){const tier=L>=20?2:L>=10?1:0;const ms=MEALS_NOW.filter(m=>m.t===tier);return (ms.length?pick(ms):MEALS_NOW[0]).id;}
+function lbGem(L){const t=L>=35?3:L>=15?2:1;return pick(Object.keys(GEMS).filter(k=>!GEMS[k].rare))+t;}
+/* Belohnungen je Tag – skaliert mit der Stufe des Hauptcharakters */
+function lbPlan(L){L=Math.max(1,L|0);const r=(a,b)=>Math.round((a+b*L)/10)*10;
+ return [
+  {ic:'🪵',t:'Baumaterial',lines:[[`${fmt(r(250,90))} Holz`,'wood','Holz'],[`${fmt(r(250,90))} Stein`,'stone','Stein'],[`${fmt(r(150,60))} Gold`,'gold','Gold']],pay:()=>({res:{wood:r(250,90),stone:r(250,90),gold:r(150,60)}})},
+  {ic:'🍖',t:'Proviant',lines:[[`2× ${L>=20?'Festmenü':L>=10?'Mahlzeit':'Snack'} aus der Taverne`,0,'2× Stärkung aus der Taverne'],[`${fmt(r(120,40))} Eisen`,'iron','Eisen']],pay:()=>({res:{iron:r(120,40)},items:[genMeal(lbMealId(L)),genMeal(lbMealId(L))]})},
+  {ic:'📚',t:'Gelehrsamkeit',lines:[[`${fmt(r(40,18))} Wissen`,'knowledge','Wissen'],[`${fmt(r(300,90))} Gold`,'gold','Gold']],pay:()=>({res:{knowledge:r(40,18),gold:r(300,90)}})},
+  {ic:'⚔️',t:'Ausrüstung',lines:[[`Ungewöhnlicher Gegenstand (Stufe ${L})`,0,'Ungewöhnlicher Gegenstand für deine Stufe'],[`${fmt(r(20,8))} Stahl`,'steel','Stahl']],pay:()=>{const h=mainHero();return {res:{steel:r(20,8)},items:[genItem(pick(['weapon','armor','helmet','pants','gloves','boots','ring','amulet']),L,1,h.cls)]};}},
+  {ic:'💎',t:'Schatzkästchen',lines:[['5 Aetherkristalle',0,'5 Aetherkristalle'],[`1× ${L>=35?'Großer':L>=15?'Mittlerer':'Kleiner'} Edelstein`,0,'1× Edelstein'],[`${fmt(r(200,80))} Gold`,'gold','Gold']],pay:()=>({aether:5,gems:{[lbGem(L)]:1},res:{gold:r(200,80)}})},
+  {ic:'🔥',t:'Runenbeutel',lines:[['1× zufällige Rune',0,'1× zufällige Rune'],[`je ${fmt(r(400,120))} Holz, Stein & Eisen`,0,'Holz, Stein & Eisen']],pay:()=>({runes:{[pick(Object.keys(RUNES))]:1},res:{wood:r(400,120),stone:r(400,120),iron:r(400,120)}})},
+  {ic:'👑',t:'Große Wochenbelohnung',big:1,lines:[[`${L>=15?'Epischer':'Seltener'} Gegenstand für deine Klasse (Stufe ${Math.min(L+1,250)})`,0,'Seltener Gegenstand für deine Klasse (ab Stufe 15 episch)'],['25 Aetherkristalle',0,'25 Aetherkristalle'],['1× Kosmetiktruhe + passender Schlüssel',0,'1× Kosmetiktruhe + passender Schlüssel'],['2× Edelstein',0,'2× Edelstein'],[`${fmt(r(1000,250))} Gold`,'gold','Viel Gold'],[`${fmt(r(100,30))} Wissen`,'knowledge','Wissen']],
+   pay:()=>{const h=mainHero(),c=pick(COS_CHEST).id,g1=lbGem(L),g2=lbGem(L);return {aether:25,chests:{[c]:1},keys:{[c]:1},gems:g1===g2?{[g1]:2}:{[g1]:1,[g2]:1},res:{gold:r(1000,250),knowledge:r(100,30)},items:[genItem(pick(['weapon','armor','helmet','pants','gloves','boots']),Math.min(L+1,250),L>=15?3:2,h.cls)]};}}];}
+function lbClaim(){if(!lbAvail())return;const st=lbState(),n=st.next,P=lbPlan(mainHero().lvl)[n-1];let pay;try{pay=P.pay();}catch(e){pay={res:{gold:500}};}
+ G.login={day:n,last:lbKey(),best:Math.max((G.login&&G.login.best)||0,n),total:((G.login&&G.login.total)||0)+1};
+ NET.applyGrant({payload:pay,reason:'',title:`🎁 Login-Bonus Tag ${n}:`});UI.lbFx=n;save(true);renderNav();if(UI.modal&&UI.modal.fn==='login')renderModal();}
+MODALS.login=()=>{const st=lbState(),L=mainHero().lvl,P=lbPlan(L),cur=st.claimed?st.day:st.next;
+ const tile=(p,i)=>{const d=i+1,done=st.claimed?d<=st.day:d<st.next,today=!st.claimed&&d===st.next,just=st.claimed&&d===st.day;
+  return `<div class="lbt ${p.big?'big':''} ${done?'done':''} ${today?'today':''} ${just&&UI.lbFx===d?'pop':''}"><div class="lbd">Tag ${d}${p.big?' · Großer Bonus':''}</div><div class="lbi">${p.ic}</div><b>${esc(p.t)}</b><div class="lbl">${p.lines.map(([x,k,g])=>`<div>${k?`<span class="ri">${resIcon(k)}</span>`:'• '}${esc(today?x:(g||x))}</div>`).join('')}${today?'':`<div class="lbs2">${done?'':'Menge richtet sich nach deiner Stufe am Tag des Abholens'}</div>`}</div>${done?'<div class="lbok">✓ Abgeholt</div>':today?'<div class="lbnow">Heute</div>':''}</div>`;};
+ return `<div class="sheet wide lbs"><div class="sheet-head"><h2>🎁 Täglicher Login-Bonus</h2><button class="x" onclick="act.closeModal()">✕</button></div>
+  <div class="muted" style="margin:-4px 0 10px">Melde dich jeden Tag an und hole deine Belohnung ab – am <b>7. Tag</b> wartet eine große Belohnung. Menge und Gegenstandsstufe richten sich immer nach der Stufe, die dein Hauptcharakter <b>am Tag des Abholens</b> hat – genaue Werte siehst du deshalb nur für heute. Neuer Tag ab <b>00:00 Uhr</b>. ${st.reset?'<span style="color:#ff8f78">Du hast einen Tag verpasst – der Bonus beginnt wieder bei Tag 1.</span>':'Verpasst du einen Tag, beginnt der Bonus wieder bei Tag 1.'}</div>
+  <div class="lbg">${P.map(tile).join('')}</div>
+  <div class="card" style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div>${st.claimed?`✅ Heutige Belohnung abgeholt (Tag ${st.day}/7). Nächste Belohnung in <b data-end="${lbMidnight()}"></b>${st.day>=7?' – dann beginnt eine neue Woche.':` – morgen Tag ${st.day+1}.`}`:`Heute: <b>Tag ${st.next} von 7</b>`}</div>
+  ${st.claimed?'':`<button class="btn gold" style="margin-left:auto" onclick="lbClaim()">🎁 Belohnung abholen</button>`}</div></div>`;};
 MODALS.twparty=()=>{const st=twState(),n=Math.min(TW_MAX,st.fl+1),m=mainHero(),ids=twParty(),pp=partyPower(ids),P=twPow(n),ch=chanceOf(pp,P),fo=twFoe(n),col=ch>=.6?'#8ed26a':ch>=.3?'#f0c75a':'#ff8f78',comp=ids.length-1;
   const card=(h,mn)=>{const on=ids.includes(h.id),dis=!mn&&(!!h.busy||(!on&&comp>=2));return `<div class="pick ${on?'on':''} ${dis&&!on?'dis':''}" onclick="${mn||dis&&!on?'':`act.twSel(${h.id})`}"><div class="pf">${C3.portrait(heroLook(h),h.cls)}</div><div style="flex:1"><b>${esc(h.name)}</b>${mn?' <span class="tag">👑 Hauptheld</span>':''}<div class="muted" style="font-size:13px">${clsName(h)} · Stufe ${h.lvl} · ⚔ ${fmt(power(h))}</div>${h.busy?`<span class="tag">${busyLabel(h)}</span>`:''}</div><div style="font-size:22px">${on?'✅':'⬜'}</div></div>`;};
   const others=G.heroes.filter(h=>h.id!==m.id).sort((a,b)=>(!!a.busy-!!b.busy)||power(b)-power(a));
