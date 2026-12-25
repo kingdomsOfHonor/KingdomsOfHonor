@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.25-4">
+<meta name="app-version" content="2026.12.25-5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -6185,7 +6185,7 @@ const CH_N={world:'🌍 Allgemein',trade:'⚖️ Handel',ally:'⚜️ Allianz'};
 const REP_CAT=['Beleidigung / Belästigung','Spam / Werbung','Betrug / Cheating','Unangemessener Name','Sonstiges'];
 const socTime=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const socOn=()=>typeof NET!=='undefined'&&NET.on&&NET.user&&G;
-function socDock(){let d=document.getElementById('socdock');const on_=socOn();if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
+function socDock(){let d=document.getElementById('socdock');const on_=socOn();if(!UI.inGame){if(d)d.remove();return;}if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
   const gift=UI.inGame?`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">1</span>':''}</button>`:'';if(!on_){if(gift)d.innerHTML=gift;else d.remove();return;}
   const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
@@ -6276,7 +6276,7 @@ const pnSafe=n=>String(n||'').replace(/['"\\<>]/g,'');
 const pName=(n,cls)=>n?`<a class="pn ${cls||''}" onclick="event.stopPropagation();act.pinfo('${pnSafe(n)}')">${esc(n)}</a>`:'';
 /* --- Chat als kleines Fenster unten links --- */
 function chatPop(){let p=document.getElementById('chatpop');
-  if(!UI.chatOpen||!socOn()){if(p)p.remove();return;}
+  if(!UI.chatOpen||!socOn()||!UI.inGame){if(p)p.remove();return;}
   socSub();const tab=UI.chTab||'world';
   if(tab!=='ally'&&!SOC.loaded[tab])socLoadChat(tab).then(()=>chatPop());
   if(tab!=='ally')SOC.unread[tab]=0;else if(G.ally)G.ally.unread=0;
@@ -6298,7 +6298,8 @@ chatMsgHtml=function(m,ch){const me=m.user_id===NET.user.id||(ch==='ally'&&m.me)
 socRefresh=function(ch){socDock();chatPop();};
 SCREENS.chat=()=>{setTimeout(()=>{UI.screen='village';act.chatToggle(true);renderScreen();renderNav();},0);return '';};
 /* Dock: Chat klappt auf, Post öffnet die Post */
-socDock=function(){let d=document.getElementById('socdock');const on_=socOn();if(!on_){const p=document.getElementById('chatpop');if(p)p.remove();}
+socDock=function(){let d=document.getElementById('socdock');const on_=socOn();if(!on_||!UI.inGame){const p=document.getElementById('chatpop');if(p)p.remove();}
+  if(!UI.inGame){if(d)d.remove();return;}
   if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
   const gift=UI.inGame?`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">1</span>':''}</button>`:'';
