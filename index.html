@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.25-2">
+<meta name="app-version" content="2026.12.25-4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -4755,7 +4755,6 @@ function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);if(typ
 }
 function updateLive(){
   const t=now();
-  if(typeof G!=='undefined'&&G&&G.tut&&G.tut.done&&!UI.modal&&UI.screen==='village'&&!(typeof VISIT!=='undefined'&&VISIT)&&UI.lbAuto!==lbKey(t)&&(UI.lbT0=UI.lbT0||t)&&t-UI.lbT0>2500){UI.lbAuto=lbKey(t);if(lbAvail())openModal('login');else renderNav();}
   if(UI.lbDay!==lbKey(t)){UI.lbDay=lbKey(t);if(typeof socDock==='function')try{socDock();}catch(e){}}
   let rr_=false;document.querySelectorAll('[data-end]').forEach(el=>{const e=+el.dataset.end;const s=(e-t)/1000;el.textContent=s>0?fmtT(s):'fertig';if(s<=0&&el.dataset.rr&&el.isConnected)rr_=true;});
   /* Abklingzeit vorbei (Verlies, Turm, Arena): Ansicht sofort auffrischen, damit der Kampf ohne erneutes Öffnen bereitsteht */
@@ -5373,7 +5372,7 @@ const act={
 };
 
 /* ================= Intro & creator ================= */
-function showIntro(){
+function showIntro(){try{UI.inGame=0;}catch(e){}setTimeout(()=>{try{socDock();}catch(e){}},0);
   if(!STATIC_VILLAGE&&!TERRAIN&&!showIntro._w){showIntro._w=1;let done=0;const go=()=>{if(!done){done=1;showIntro();}};TERRAIN_P.then(go,go);setTimeout(go,600);return;}
   if(!STATIC_VILLAGE)buildStatic();
   const has=!!(G||loadSave());
@@ -6188,7 +6187,7 @@ const socTime=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digi
 const socOn=()=>typeof NET!=='undefined'&&NET.on&&NET.user&&G;
 function socDock(){let d=document.getElementById('socdock');const on_=socOn();if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
-  const gift=`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">!</span>':''}</button>`;if(!on_){d.innerHTML=gift;return;}
+  const gift=UI.inGame?`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">1</span>':''}</button>`:'';if(!on_){if(gift)d.innerHTML=gift;else d.remove();return;}
   const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
   d.innerHTML=gift+`<button title="Chat" onclick="act.screen('chat')">${kic('chat')}${cu?`<span class="badge">${cu>99?'99+':cu}</span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`;}
 async function socLoadChat(ch){const {data,error}=await NET.sb.from('chat_messages').select('*').eq('channel',ch).order('id',{ascending:false}).limit(20);if(error)return toast(NET.err(error),'bad');SOC.chat[ch]=(data||[]).reverse();SOC.loaded[ch]=1;}
@@ -6302,8 +6301,8 @@ SCREENS.chat=()=>{setTimeout(()=>{UI.screen='village';act.chatToggle(true);rende
 socDock=function(){let d=document.getElementById('socdock');const on_=socOn();if(!on_){const p=document.getElementById('chatpop');if(p)p.remove();}
   if(typeof G==='undefined'||!G||!G.heroes||!G.heroes.length||typeof VISIT!=='undefined'&&VISIT){if(d)d.remove();return;}
   if(!d){d=document.createElement('div');d.id='socdock';document.body.appendChild(d);}
-  const gift=`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">!</span>':''}</button>`;
-  if(!on_){d.classList.remove('chopen');d.innerHTML=gift;return;}
+  const gift=UI.inGame?`<button title="Täglicher Login-Bonus" class="lbbtn ${lbAvail()?'hot':''}" onclick="openModal('login')">${LB_GIFT}${lbAvail()?'<span class="badge">1</span>':''}</button>`:'';
+  if(!on_){if(!gift){if(d)d.remove();return;}d.classList.remove('chopen');d.innerHTML=gift;return;}
   const cu=SOC.unread.world+SOC.unread.trade+((G.ally&&G.ally.unread)||0);
   d.classList.toggle('chopen',!!UI.chatOpen);
   d.innerHTML=`<button title="Chat ${UI.chatOpen?'einklappen':'öffnen'}" class="${UI.chatOpen?'on':''}" onclick="act.chatToggle()">${kic('chat')}${cu&&!UI.chatOpen?`<span class="cdot" title="${cu} neue Nachricht${cu>1?'en':''}"></span>`:''}</button><button title="Post" onclick="act.screen('mail')">${kic('mail')}${SOC.mailUnread?`<span class="badge">${SOC.mailUnread}</span>`:''}</button>`+gift;};
@@ -6753,7 +6752,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersi
 
 /* ================= Boot ================= */
 let loopId=null;
-function startGame(showBack){
+function startGame(showBack){UI.inGame=1;
   $('#intro').classList.remove('show');$('#creator').classList.remove('show');
   // migrate / sanity
   G.speed=1;{G.decoInv=(G.decoInv||[]).filter(id=>DECOM[id]);{const seen=new Set(Object.values(G.dplots||{}));let ref=0;G.decoInv=G.decoInv.filter(id=>{if(seen.has(id)){ref++;return false;}seen.add(id);return true;});if(ref){G.aether=(G.aether||0)+25*ref;setTimeout(()=>toast(`🗿 Doppelte Dekostücke entfernt – jedes Stück gibt es nur einmal. Du erhältst ${25*ref} Aetherkristalle als Ausgleich.`,'good'),1500);}}G.dplots=G.dplots||{};for(const k in G.dplots){if(!DECOM[G.dplots[k]]||+k>=PLOTS.length||G.plots[k]){if(DECOM[G.dplots[k]])G.decoInv.push(G.dplots[k]);delete G.dplots[k];}}}{let mig=0;G.heroes.forEach(h=>{if(!h.v3){h.v3=1;h.alloc={};h.pts=Math.max(0,h.lvl-1);if(h.pts)mig=1;}});const all=[...G.inv,...G.heroes.flatMap(h=>Object.values(h.equip||{})),...((G.ah&&G.ah.list)||[]).map(l=>l.item),...((G.market&&G.market.offers)||[]).map(o=>o&&(o.it||o.item||o))];all.forEach(it=>{if(it&&!it.v3)addAff(it);});if(mig)setTimeout(()=>toast('✨ Neues Wertesystem: Deine Helden haben Attributpunkte erhalten. Verteile sie im Heldenfenster!','good'),2500);}if(G.ally&&G.ally.npc)G.ally=null;if(G.ally){G.ally.members=G.ally.members.filter(m=>m.me);G.ally.pending=[];G.ally.chat=G.ally.chat.filter(m=>m.s?!/beigetreten/.test(m.x):m.w===mainHero().name);G.ally.unread=0;}G.allyList=[];if(!G.tut)G.tut={step:0,done:(G.heroes.length>1||G.b.castle>=3)?1:0};if(G.newTut){delete G.newTut;G.tut={step:0,done:0,v2:1};G.ironFix=1;G.res=tutStartRes();}G.tut.hidden=0;if(!G.tut.done&&!G.tut.v2){G.tut.v2=1;if(G.tut.step>7)G.tut.step--;}G.aether=G.aether||0;G.rs=G.rs||{};if(!G.aeGift){G.aeGift=1;G.aether+=10;setTimeout(()=>toast('💎 Willkommensgeschenk: 10 Aetherkristalle!','good'),1200);}G.inv=G.inv||Array(8).fill(null);G.train=G.train||[];while(G.plots.length<PLOTS.length)G.plots.push(null);{const ex=G.plots.splice(PLOTS.length);ex.forEach(t=>{if(!t)return;let f=G.plots.findIndex((x,k)=>!x&&!(G.dplots&&G.dplots[k])&&plotOpen(k));if(f<0)f=G.plots.findIndex((x,k)=>!x&&!(G.dplots&&G.dplots[k]));if(f>=0)G.plots[f]=t;});}G.work=G.work||{};for(const t in G.work)G.work[t]=G.work[t].filter(id=>{const h=heroById(id);return h&&!h.main;});G.heroes.forEach(h=>{const w=Object.keys(G.work).find(t=>G.work[t].includes(h.id));if(h.busy==='work')h.busy=null;h.work=w||null;if(h.busy&&h.busy!=='work'&&!G.exp.some(e=>e.id===h.busy)&&!G.train.some(t=>t.id===h.busy))h.busy=null;giveSkill(h);});(G.tavern.offers||[]).forEach(giveSkill);BORDER.forEach(k=>{if(G.b[k]==null)G.b[k]=0;});
