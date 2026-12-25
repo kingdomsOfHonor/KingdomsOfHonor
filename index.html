@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.25-5">
+<meta name="app-version" content="2026.12.25-6">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -2887,10 +2887,12 @@ function gloveType(b,st){const F=(o)=>Object.assign({cover:[1,1,1,1,1]},o),n=b;
    case 'well':{at(0,0);cyl(0,0,0,1.05,1.45,1.45,M('stone'),24,4);cyl(0,0,1,1.18,1.6,1.6,M('stone'),24,4);P(surf((u,v)=>{const a=TAU*u,r=1.3*v;return [Math.cos(a)*r,.95,Math.sin(a)*r];},24,2),{col:hex3('#2f6f96'),spec:1.6,shin:100,metal:0,bump:0});
      [[-1.3],[1.3]].forEach(([x])=>box(x-.13,1,-.13,x+.13,3.2,.13,M('log')));gable(-1.9,1.9,-1.2,1.2,3.2,1.1,.2,M(T.roof),M('plank'));P(surf((u,v)=>{const a=TAU*u;return [lerp(-1.2,1.2,v),2.55+Math.sin(a)*.14,Math.cos(a)*.14];},10,2),M('log'));box(-.04,1.5,-.04,.04,2.45,.04,C('#bfae8a',{bump:0}));cyl(0,0,1.15,1.55,.26,.3,M('plank'),12,1);
      if(tier>=3){at(2.2,1.3);barrel(0,0);}if(tier>=4){at(-2.3,1.2);box(-.6,0,-.25,.6,.45,.25,M('stone'));}break;}
-   case 'tower':{at(0,-.6);const tm=C('#4b4652',{bump:2,spec:.25});cyl(0,0,0,13,2.3,1.9,tm,24,8);cyl(0,0,12.6,13.4,2.25,2.25,C('#38343e',{bump:1}),24,6);for(let k=0;k<12;k+=2){const a=TAU*k/12;box(Math.cos(a)*2.1-.3,13.4,Math.sin(a)*2.1-.3,Math.cos(a)*2.1+.3,14.1,Math.sin(a)*2.1+.3,tm);}
-     cone(0,0,14.1,4.2,2.2,C('#2a1f30',{spec:.4}));box(-.05,18.2,-.05,.05,19.6,.05,M('metal'));P(quad([.05,19.5,0],[1.3,19.2,0],[1.3,18.7,0],[.05,18.9,0],null,[0,0,1]),C('#7a1d14'));
-     for(let y=2.5;y<12;y+=2.3)for(let k=0;k<3;k++){const a=-Math.PI/2+(k-1)*.9+((y*7)%3)*.2,r=2.3-y*.031;const x=Math.cos(a)*r,z=-Math.sin(a)*r;P(quad([x-.22,y+.75,z+.03],[x+.22,y+.75,z+.03],[x+.22,y,z+.03],[x-.22,y,z+.03],null,[0,0,1]),C('#ffb347',{emit:1.5,spec:0}));}
-     P(quad([-.7,1.9,2.32],[.7,1.9,2.32],[.7,0,2.32],[-.7,0,2.32],null,[0,0,1]),C('#120e16',{spec:0,bump:0}));at(-2.6,1.8);rocks(0,0,3,.5);break;}
+   case 'tower':{/* passt vollständig ins Gebäudebild (Spitze ≤ ~11,7) */at(0,-.9);const tm=C('#4b4652',{bump:2,spec:.25}),H=7.4;
+     cyl(0,0,0,.7,2.25,2.15,C('#3c3842',{bump:1.6}),24,2);cyl(0,0,.6,H,2.0,1.72,tm,24,8);cyl(0,0,H-.35,H+.4,1.95,1.95,C('#38343e',{bump:1}),24,6);
+     for(let k=0;k<12;k+=2){const a=TAU*k/12;box(Math.cos(a)*1.85-.27,H+.4,Math.sin(a)*1.85-.27,Math.cos(a)*1.85+.27,H+.95,Math.sin(a)*1.85+.27,tm);}
+     cone(0,0,H+.95,2.55,1.95,C('#2a1f30',{spec:.4}));box(-.05,H+3.4,-.05,.05,H+4.25,.05,M('metal'));P(quad([.05,H+4.2,0],[1.05,H+3.98,0],[1.05,H+3.62,0],[.05,H+3.78,0],null,[0,0,1]),C('#7a1d14'));
+     for(let y=1.9;y<H-.6;y+=1.35)for(let k=0;k<3;k++){const a=-Math.PI/2+(k-1)*.9+((Math.round(y*10)*7)%3)*.2,r=2.0-y*.038;const x=Math.cos(a)*r,z=-Math.sin(a)*r;P(quad([x-.19,y+.6,z+.03],[x+.19,y+.6,z+.03],[x+.19,y,z+.03],[x-.19,y,z+.03],null,[0,0,1]),C('#ffb347',{emit:1.5,spec:0}));}
+     P(quad([-.62,1.6,2.17],[.62,1.6,2.17],[.62,.02,2.17],[-.62,.02,2.17],null,[0,0,1]),C('#120e16',{spec:0,bump:0}));at(-2.5,1.6);rocks(0,0,3,.5);break;}
    case 'jeweler':{at(-1.2,-1);house({w:5.2,d:4});at(2.6,1.9);box(-1.3,0,-.55,1.3,.85,.55,M('plank'));box(-1.38,.85,-.62,1.38,.97,.62,M(tier>=3?'stone':'plank'));
      [['#e0304a',-.95],['#2fbf62',-.32],['#3a78e8',.32],['#f0a530',.95]].forEach(([c,x])=>{P(ellipB([x,1.2,0],[.2,0,0],[0,.3,0],[0,0,.2],6,5,q=>[q[0]*(1-Math.abs(q[1])*1.4),q[1],q[2]*(1-Math.abs(q[1])*1.4)]),C(c,{emit:1.6,spec:1.8,shin:110}));});
      [[-1.45,-.7],[1.45,-.7]].forEach(([a,b])=>box(a-.07,0,b-.07,a+.07,2.5,b+.07,M('log')));P(quad([-1.7,2.05,1.05],[1.7,2.05,1.05],[1.7,2.6,-.85],[-1.7,2.6,-.85],null,[0,.96,.28]),C('#7a4aa8',{spec:.15}));
