@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.26-10">
+<meta name="app-version" content="2026.12.26-11">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -7044,6 +7044,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.26-11',t:'2026-12-26T23:00:00+01:00',sub:'Update: Turm-Meldung entfernt',body:[
+  ['Turm der Schande',['Die Kurzmeldung über Aetherkristalle nach einer gewonnenen Etage wird nicht mehr angezeigt. Sie enthielt fälschlich einen langen Programmcode. Die Kristalle bekommst du weiterhin, sie stehen im Kampfergebnis.']]]},
  {v:'2026.12.26-10',t:'2026-12-26T19:30:00+01:00',sub:'Update: Frisuren passen zur Rüstung, neue Augen',body:[
   ['Frisuren und Rüstung',['Alle 80 Frisuren passen sich jetzt an Helme, Hüte, Kapuzen, Kronen und Stirnbänder an: Das Haar liegt darunter an und kommt erst am Rand wieder hervor.','Unter Kettenhauben und geschlossenen Topfhelmen ist das Haar vollständig eingesteckt. Ohren schauen nicht mehr durch die Kettenhaube.','Langes Haar, Zöpfe und Pferdeschwänze fallen über Kragen, Fell, Umhänge und Schulterplatten, statt darin zu verschwinden, und weichen dem Köcher aus.','Mit Helm behält dein Held seine eigene Frisur statt eines Einheitsschnitts.']],
   ['Augen',['Alle Augen sind neu gezeichnet: Iris und Pupille in natürlicher Größe, weiche Farbverläufe, ruhigeres Augenweiß und sanfter Schatten des Oberlids.','Wimpern, Lidrand und Lidschatten sind feiner, der Blick wirkt nicht mehr starr. Alle 26 Augenformen und 20 Augenfarben bleiben erhalten.']]]},
@@ -8558,7 +8560,7 @@ Object.assign(act,{
       lines.push(n===TW_MAX?'Der Schandkönig ist gefallen – der Turm gehört dir.':`Etage ${n} ist bezwungen! Weiter geht es mit Etage ${n+1}.`);evNote&&evNote('dungeon');}
     else lines.push('Die Gruppe muss sich geschlagen zurückziehen. Keine Beute, keine Erfahrung. In 15 Minuten kannst du es erneut versuchen.');
     const r={id:nid(),t:now(),kind:'tower',title:`Turm der Schande · Etage ${n}`,win,lines,rw,xp,ups,items,heroes:hs.map(h=>h.name),fight,ae};G.reports.unshift(r);G.reports=G.reports.slice(0,40);
-    if(win&&ae)toast(`${aeIc(14)} +${ae} Aetherkristalle für Etage ${n}!`,'good');ups.forEach(u=>toast('⭐ '+u,'good'));
+    ups.forEach(u=>toast('⭐ '+u,'good'));
     act.closeModal();renderScreen();updateTop();renderMe();save();act.fight(r.id);if(st.choice)toast('🏆 Wähle deine Truhe im Turm der Schande!','good');},
   twChoose(id){const st=twState();if(!st.choice||!COS_CHEST.some(c=>c.id===id))return;st.choice=0;const L=[];twGiveChest(id,L);toast(L[0],'good');act.closeModal();renderScreen();save();}
 });
