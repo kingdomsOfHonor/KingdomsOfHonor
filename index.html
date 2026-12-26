@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.26-2">
+<meta name="app-version" content="2026.12.26-3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -4623,7 +4623,7 @@ function reqMissing(t,L){const r=reqFor(t,L);return Object.entries(r).filter(([k
 function reqHtml(t,L){const r=reqFor(t,L);const e=Object.entries(r);if(!e.length)return '';return `<div class="reqs">📋 Voraussetzungen: ${e.map(([k,v])=>{const ok=(G.b[k]||0)>=v;return `<span class="${ok?'ok':'no'}">${ok?'✔':'✘'} ${B[k].n} Stufe ${v}${ok?'':` <span class="muted">(${G.b[k]||0})</span>`}</span>`;}).join(' · ')}</div>`;}
 
 /* ---- Tutorial ---- */
-let PORDER_=null;const PORDER_get=()=>PORDER_||(PORDER_=PLOTS.map((p,i)=>[i,Math.hypot(p[0]-CASTLE[0],p[1]-CASTLE[1])]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
+let PORDER_=null;const PORDER_get=()=>PORDER_||(PORDER_=PLOTS.map((p,i)=>{const q=PLOT_RANKPOS[i]||p;return [i,Math.hypot(q[0]-CASTLE[0],q[1]-CASTLE[1])];}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]));
 const plotRank=i=>PORDER_get().indexOf(i);
 const PLOT_OPEN=[7,10,13,15,19,21,23,26,28,31];/* +1: Bauplatz hinter der Burg ab Burg 1 */
 const openAt=c=>Math.min(PLOTS.length,PLOT_OPEN[clamp(Math.round(c||1),1,10)-1]);const plotsOpenN=()=>openAt(G.b.castle||1);
@@ -4832,7 +4832,12 @@ function ship(x,y,s,t,c1,c2,e,fl){const u=SHIP_ART.url(t,c1,c2||'',e||''),k=t===
 /* ================= Island terrain (procedural, canvas) ================= */
 const WW=2400,WH=1040;
 const CASTLE=[1200,430];
-const PLOTS=[[705,300],[1695,300],[375,480],[2025,480],[780,620],[1620,620],[450,790],[1950,790],[930,830],[1470,830],[1200,660],[1200,905],[375,275],[675,960],[2212,670],[960,150],[1785,175],[1590,460],[870,470],[240,640],[2130,330],[1710,910],[570,160],[1395,560],[2085,160],[300,110],[510,630],[1890,630],[1425,700],[705,760],[1200,212]];
+const PLOTS=[[705,300],[1695,300],[375,480],[2025,480],[780,620],[1620,620],[450,790],[1890,630],[930,830],[1470,830],[1200,660],[1200,905],[375,275],[675,960],[2212,670],[960,150],[1785,175],[1590,460],[870,470],[240,640],[2130,330],[1710,910],[570,160],[1395,560],[2085,160],[300,110],[510,630],[1935,805],[1425,700],[705,760],[1200,212]];
+/* verlegte Bauplätze behalten ihre bisherige Freischaltstufe */
+const PLOT_RANKPOS={7:[1950,790],27:[1890,630]};
+/* Wegkreuzungen ohne Bauplatz: m = Abzweig zum Steg, j = Abzweig zum Bauplatz darunter, s = Weg zum Steg */
+const RNODE={m:[1950,574],j:[2020,706],s:[2062,836]},PIER2_X=2062;
+const rPos=n=>RNODE[n]||[PLOTS[n][0],PLOTS[n][1]+14];
 const GATE=[1200,452];
 /* Die Burg steht auf einem Hügel: Höhe am Punkt (0…1) und Grundriss der Mauer in Bodenkoordinaten */
 const HILL_H=.2,HILL_PX=HILL_H*138,CASTLE_G=[1200,446];
@@ -4840,7 +4845,7 @@ const hillT=(x,y)=>{const a=Math.atan2(y-428,x-1192),q=Math.hypot((x-1192)/186,(
 const castleHill=(x,y)=>{if(Math.abs(x-1192)>300||Math.abs(y-428)>150)return 0;const t=hillT(x,y);return HILL_H*t*t*(3-2*t);};
 const WALL=[[1066,446],[1160,469],[1262,498],[1330,414],[1118,362]],GATE_P=[1154,466];
 const inWall=(x,y)=>{let c=false;for(let i=0,j=WALL.length-1;i<WALL.length;j=i++){const a=WALL[i],b=WALL[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
-const ROADS=[['g',0],['g',1],[18,2],[17,3],['g',30],['g',4],['g',5],['g',10],[10,8],[10,9],[10,11],[2,6],[3,7],[0,12],[6,13],[3,14],[0,15],[1,16],['g',17],['g',18],[2,19],[3,20],[9,21],[12,22],[10,23],[20,24],[12,25],[6,26],[7,27],[9,28],[4,29]];
+const ROADS=[['g',0],['g',1],[18,2],[17,3],['g',30],['g',4],['g',5],['g',10],[10,8],[10,9],[10,11],[2,6],[3,'m'],['m',7],['m','j'],['j','s'],[0,12],[6,13],[3,14],[0,15],[1,16],['g',17],['g',18],[2,19],[3,20],[9,21],[12,22],[10,23],[20,24],[12,25],[6,26],['j',27],[9,28],[4,29]];
 const RIVER=[[1462,196],[1500,262],[1545,330],[1605,378],[1725,404],[1854,382],[1947,308],[2088,258],[2205,238],[2400,236],[2470,236]];
 const MTN=[1200,120,330,82];const LAKE=[1462,178];
 let TERRAIN=null;
@@ -4848,7 +4853,7 @@ function mkNoise(seed){const r=mulberry(seed),p=[...Array(256).keys()];for(let i
   return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),X=xi&255,Y=yi&255;const a=V[P[X+P[Y]]],b=V[P[X+1+P[Y]]],c=V[P[X+P[Y+1]]],d=V[P[X+1+P[Y+1]]];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};}
 const RPC={};
 /* Wege von der Burg beginnen erst an der Mauer (nach Süden am Tor) */
-function roadPts(a,b){const k=a+'-'+b;if(RPC[k])return RPC[k];const Bp=[PLOTS[b][0],PLOTS[b][1]+14],gate=a==='g'&&(b===10||b===4),A=gate?GATE_P:a==='g'?GATE:[PLOTS[a][0],PLOTS[a][1]+14],dx=Bp[0]-A[0],dy=Bp[1]-A[1];let P=A,C=[(A[0]+Bp[0])/2-dy*.12,(A[1]+Bp[1])/2+dx*.06+12];
+function roadPts(a,b){const k=a+'-'+b;if(RPC[k])return RPC[k];const Bp=rPos(b),gate=a==='g'&&(b===10||b===4),A=gate?GATE_P:a==='g'?GATE:rPos(a),dx=Bp[0]-A[0],dy=Bp[1]-A[1];let P=A,C=[(A[0]+Bp[0])/2-dy*.12,(A[1]+Bp[1])/2+dx*.06+12];
   if(a==='g'&&!gate){let t=0;for(let q=0;q<=200;q++){const v=q/200,u=1-v,x=u*u*A[0]+2*u*v*C[0]+v*v*Bp[0],y=u*u*A[1]+2*u*v*C[1]+v*v*Bp[1];if(inWall(x,y))t=v;}
     const u=1-t;P=[u*u*A[0]+2*u*t*C[0]+t*t*Bp[0],u*u*A[1]+2*u*t*C[1]+t*t*Bp[1]];C=[C[0]*u+Bp[0]*t,C[1]*u+Bp[1]*t];}
   return RPC[k]=[P,C,Bp];}
@@ -4999,6 +5004,10 @@ function genTerrain(){
   const coastBelow=(x,y0)=>{for(let y=y0;y<WH;y++)if(bil(hm,x,y)<-.004)return y;return WH;};
   const p9=PLOTS[9],pierG=[1725,coastBelow(1725,900)],pier=[1725,pierG[1]+BASE*E];
   ctx.strokeStyle='#76603e';ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(PLOTS[21][0],PLOTS[21][1]+14);ctx.quadraticCurveTo(1722,950,pierG[0],pierG[1]-6);ctx.stroke();ctx.strokeStyle='#b0956a';ctx.lineWidth=12;ctx.stroke();
+  const pier2G=[PIER2_X,coastBelow(PIER2_X,780)],pier2=[PIER2_X,pier2G[1]+BASE*E];
+  /* Oberkante der Klippe: dort beginnt die Holztreppe zum Steg */
+  let p2t=pier2G[1]-3;{const ht=bil(hm,PIER2_X,pier2G[1]-70);while(p2t>pier2G[1]-70&&bil(hm,PIER2_X,p2t)<ht*.86)p2t--;}pier2.push(p2t-(bil(hm,PIER2_X,p2t)-BASE)*E);
+  ctx.strokeStyle='#76603e';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(RNODE.s[0],RNODE.s[1]);ctx.lineTo(pier2G[0],p2t);ctx.stroke();ctx.strokeStyle='#b0956a';ctx.lineWidth=12;ctx.stroke();
   /* 2) 3D-Projektion mit Licht (Spalte für Spalte, vorne nach hinten) */
   const G2D=gx.getImageData(0,0,WW,WH).data;
   const cvs=document.createElement('canvas');cvs.width=WW;cvs.height=WH;const oc=cvs.getContext('2d');const out=oc.createImageData(WW,WH),O=out.data;
@@ -5066,24 +5075,26 @@ function genTerrain(){
   [[0,0,0,34,0,0,WW,34],[0,WH,0,WH-60,0,WH-60,WW,60],[0,0,110,0,0,0,110,WH],[WW,0,WW-110,0,WW-110,0,110,WH]].forEach(([a,b,c,d,x,y,w,h])=>{const g=oc.createLinearGradient(a,b,c,d);g.addColorStop(0,'rgba(10,44,72,1)');g.addColorStop(.3,'rgba(10,44,72,.62)');g.addColorStop(1,'rgba(10,44,72,0)');oc.fillStyle=g;oc.fillRect(x,y,w,h);});
   let url;try{const du=cvs.toDataURL('image/jpeg',.9),bin=atob(du.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);url=URL.createObjectURL(new Blob([u8],{type:'image/jpeg'}));}catch(e){url=cvs.toDataURL('image/jpeg',.9);}
   const hAt=(x,y)=>bil(hm,x,y);
-  TERRAIN={url,hAt,pier,ms:Math.round(performance.now()-t0)};
-  try{cvs.toBlob(bl=>{if(bl)terrainCacheSave({v:TERRAIN_VER,blob:bl,hm,GW,GH,S,pier});},'image/jpeg',.9);}catch(e){}
+  TERRAIN={url,hAt,pier,pier2,ms:Math.round(performance.now()-t0)};
+  try{cvs.toBlob(bl=>{if(bl)terrainCacheSave({v:TERRAIN_VER,blob:bl,hm,GW,GH,S,pier,pier2});},'image/jpeg',.9);}catch(e){}
   return TERRAIN;
 }
 /* Inselbild im Browser zwischenspeichern (IndexedDB), damit es beim nächsten Start sofort da ist */
-const TERRAIN_VER='isl6-'+WW+'x'+WH;
+const TERRAIN_VER='isl7-'+WW+'x'+WH;
 function terrainDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('koh-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
 function terrainCacheSave(o){terrainDB().then(db=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(o,'terrain');}).catch(()=>{});}
-function terrainCacheLoad(){return terrainDB().then(db=>new Promise(res=>{const tx=db.transaction('kv','readonly'),q=tx.objectStore('kv').get('terrain');q.onsuccess=()=>{const o=q.result;if(!o||o.v!==TERRAIN_VER||TERRAIN)return res(false);const {hm,GW,GH,S}=o;const bil=(x,y)=>{const fx=Math.min(GW-1.001,Math.max(0,x/S)),fy=Math.min(GH-1.001,Math.max(0,y/S)),i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*GW+i;return hm[k]*(1-u)*(1-v)+hm[k+1]*u*(1-v)+hm[k+GW]*(1-u)*v+hm[k+GW+1]*u*v;};TERRAIN={url:URL.createObjectURL(o.blob),hAt:bil,pier:o.pier,ms:0,cached:1};res(true);};q.onerror=()=>res(false);})).catch(()=>false);}
+function terrainCacheLoad(){return terrainDB().then(db=>new Promise(res=>{const tx=db.transaction('kv','readonly'),q=tx.objectStore('kv').get('terrain');q.onsuccess=()=>{const o=q.result;if(!o||o.v!==TERRAIN_VER||TERRAIN)return res(false);const {hm,GW,GH,S}=o;const bil=(x,y)=>{const fx=Math.min(GW-1.001,Math.max(0,x/S)),fy=Math.min(GH-1.001,Math.max(0,y/S)),i=fx|0,j=fy|0,u=fx-i,v=fy-j,k=j*GW+i;return hm[k]*(1-u)*(1-v)+hm[k+1]*u*(1-v)+hm[k+GW]*(1-u)*v+hm[k+GW+1]*u*v;};TERRAIN={url:URL.createObjectURL(o.blob),hAt:bil,pier:o.pier,pier2:o.pier2,ms:0,cached:1};res(true);};q.onerror=()=>res(false);})).catch(()=>false);}
 const TERRAIN_P=(typeof indexedDB!=='undefined')?terrainCacheLoad():Promise.resolve(false);
 function buildStatic(){
   initDefs();const T=TERRAIN||genTerrain();const rng=mulberry(1187);let o='';
   o+=`<rect x="-900" y="-700" width="${WW+1800}" height="${WH+1400}" fill="#0a2c48"/><image href="${T.url}" x="0" y="0" width="${WW}" height="${WH}" preserveAspectRatio="none"/>`;
-  const [px0,py0]=T.pier,SHP=[[px0+128,1010],[400,985],[1400,1022],[1010,1022],[430,14],[2040,8],[px0+14,py0+30]],nearShip=(x,y)=>SHP.some(([a,b])=>Math.abs(x-a)<95&&y>b-120&&y<b+40);let fx='';
+  const [px0,py0]=T.pier,SHP=[[px0+128,1010],[400,985],[1400,1022],[1010,1022],[430,14],[2040,8],[px0+14,py0+30],[T.pier2[0],T.pier2[1]+30],[EV_POS(T)[0],EV_POS(T)[1]]],nearShip=(x,y)=>SHP.some(([a,b])=>Math.abs(x-a)<95&&y>b-120&&y<b+40);let fx='';
   for(let i=0,n=0;i<900&&n<150;i++){const x=rng()*WW,y=rng()*WH;if(T.hAt(x,y)>-.05)continue;n++;if(nearShip(x,y))continue;fx+=`<path class="wave" style="animation-delay:${(rng()*6).toFixed(1)}s" d="M${x.toFixed(0)} ${y.toFixed(0)} q8 -4 16 0 q8 4 16 0" stroke="#d6eef6" stroke-width="1.6" fill="none" opacity=".4"/>`;}
   for(let i=0,n=0;i<600&&n<40;i++){const x=rng()*WW,y=rng()*WH;if(T.hAt(x,y)>-.04)continue;n++;if(nearShip(x,y))continue;fx+=`<ellipse class="twk" style="animation-delay:${(rng()*3).toFixed(1)}s" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="6" ry="1.3" fill="#fff"/>`;}
   const [px,py]=T.pier;
-  o+=lit(`<g transform="translate(${px} ${py-8})"><rect x="-6" y="10" width="6" height="74" fill="#4a3020"/><rect x="28" y="10" width="6" height="74" fill="#4a3020"/><rect x="-2" y="-2" width="32" height="84" fill="#8a5a32"/>${[...Array(9)].map((_,i)=>`<path d="M-2 ${5+i*8.6} L30 ${5+i*8.6}" stroke="#4a3020" stroke-width="1.2"/>`).join('')}</g>`);
+  [[px,py],[T.pier2[0]-15,T.pier2[1]]].forEach(([px,py])=>{fx+=lit(`<g transform="translate(${px} ${py-8})"><rect x="-6" y="10" width="6" height="74" fill="#4a3020"/><rect x="28" y="10" width="6" height="74" fill="#4a3020"/><rect x="-2" y="-2" width="32" height="84" fill="#8a5a32"/>${[...Array(9)].map((_,i)=>`<path d="M-2 ${5+i*8.6} L30 ${5+i*8.6}" stroke="#4a3020" stroke-width="1.2"/>`).join('')}</g>`);});
+  {const [x,b0,a]=T.pier2,b=b0-6,n=Math.max(3,Math.round((b-a)/6.5));let st='';for(let i=0;i<n;i++){const y=a+(b-a)*i/n,h=(b-a)/n;st+=`<rect x="${x-12}" y="${y.toFixed(1)}" width="24" height="${(h+.5).toFixed(1)}" fill="#5a3a20"/><rect x="${x-12}" y="${y.toFixed(1)}" width="24" height="${(h*.6).toFixed(1)}" fill="#a8743f"/>`;}
+   fx+=lit(`<g>${st}<path d="M${x-13} ${a-9}V${b}M${x+13} ${a-9}V${b}" stroke="#4a3020" stroke-width="3" stroke-linecap="round"/><path d="M${x-13} ${a-9}V${b-9}M${x+13} ${a-9}V${b-9}" stroke="#8a5a32" stroke-width="1.4"/></g>`);}
   fx+=ship(430,14,.34,'fisch','#e4d6ae')+ship(2040,8,.34,'fisch','#c98a6a','','',1)+ship(400,985,.72,'karacke','#f3ead2','#a8281f','kreuz')+ship(1010,1022,.5,'fisch','#dcc99a')+ship(px+128,1010,.66,'kogge','#efe6cc','#2f5a94','krone',1)+ship(1400,1022,.5,'kogge','#f0e4c4','#c08a2a','lilie',1);
   [[1902,560],[1929,572],[1878,575],[300,580],[327,590],[1560,760],[1580,772]].forEach(([x,y])=>{if(T.hAt(x,y)<.03)return;o+=`<g transform="translate(${x} ${y}) scale(.8)"><ellipse cx="2" cy="5" rx="9" ry="2.5" fill="url(#gSh)"/><ellipse cx="0" cy="0" rx="8" ry="5.5" fill="#f4f1e8"/><ellipse cx="-2" cy="-2" rx="5" ry="2.5" fill="#fff"/><circle cx="7" cy="-2" r="3" fill="#3a3530"/></g>`;});
   {const pts=[];for(let i=0;i<RIVER.length-1;i++){const p0=RIVER[Math.max(0,i-1)],p1=RIVER[i],p2=RIVER[i+1],p3=RIVER[Math.min(RIVER.length-1,i+2)];for(let q=0;q<8;q++){const t=q/8,t2=t*t,t3=t2*t;const x=.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),y=.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3);const hh=T.hAt(x,y);if(hh<.01)break;pts.push([x,y-(Math.max(hh,0)-.16)*100]);}}
@@ -5196,7 +5207,7 @@ function renderVillage(){
     }
     o+=g+'</g>';VP.push(['p'+i,o]);
   });
-  VP.push(['ev',typeof evShip==='function'?evShip():'']);VP.push(['o',OVERLAY()]);dyn=VSMK.join('')+dyn;VSMK=null;
+  VP.push(['o',OVERLAY()]);VP.push(['ev',typeof evShip==='function'?evShip():'']);dyn=VSMK.join('')+dyn;VSMK=null;
   vPatch($('#village'),VP);{const fx=$('#vfx');if(fx){if(fx._s!==STATIC_FX){fx.innerHTML='<g id="vfxs">'+STATIC_FX+'</g><g id="vfxd"></g>';fx._s=STATIC_FX;}const d=fx.querySelector('#vfxd');if(d&&d._h!==dyn){d.innerHTML=dyn;d._h=dyn;}}}updateLive();if(!GFX.anim||!GFX.fog)setTimeout(gfxApply,0);
   const w=$('#vwrap');vInit();if(w.clientWidth)vLayout();
 }
@@ -6711,6 +6722,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.26-3',t:'2026-12-26T01:40:00+01:00',sub:'Update: Neuer Steg für das Spendenschiff',body:[
+  ['Insel',['Vom Weg am Auktionshaus führt jetzt ein Pfad zu einem neuen Steg unten rechts. Dort legt das Spendenschiff an, der Name steht unter dem Schiff.','Zwei Bauplätze unter dem Auktionshaus haben die Plätze getauscht. Was dort steht, bleibt erhalten.']]]},
  {v:'2026.12.26-2',t:'2026-12-26T01:10:00+01:00',sub:'Update: Schiffe, Burghügel & lange Beutezüge',body:[
   ['Insel',['Neue, detaillierte Schiffe liegen vor der Küste: Karacke, Koggen und Fischerboote.','Die Burg steht auf einem kleinen Hügel. Die Wege enden an ihren Mauern und am Tor.']],
   ['Helden',['Im Trainingslager siehst du klar, wer trainiert: Nur ausgewählte Helden erhalten Erfahrung.','Wer trainiert, kann nicht arbeiten und nicht auf Expedition, Beutezug, ins Verlies oder in den Turm.','In Rohstoffgebäuden arbeiten jetzt ab Stufe 1 ein Held, ab Stufe 5 zwei und ab Stufe 10 drei.']],
@@ -8070,11 +8083,13 @@ async function evFlush(){if(!evOn())return;let any=0;for(const k of Object.keys(
 {const _a=addXp;addXp=function(h,amt,ups){const p=evMul('xp');return _a(h,p&&amt>0?Math.round(amt*(1+p/100)):amt,ups);};}
 {const _t=finishTrain;finishTrain=function(t){const r=_t(t);evNote('train');return r;};}
 {const _c=finishCons;finishCons=function(c){const r=_c(c);evNote('build');return r;};}
+/* Liegeplatz des Event-Schiffs rechts am Steg */
+const EV_POS=T=>T&&T.pier2?[T.pier2[0]+106,T.pier2[1]+44]:[2168,930];
 function evShip(){if(!evOn()||!EV.list.length)return '';const L=EV.list.filter(e=>evState(e)!=='cancel');if(!L.length)return '';
   const run=L.filter(e=>evState(e)==='run'),cl=L.some(evClaimable),main=L.find(e=>e.kind==='donate'&&evState(e)==='run')||run.find(e=>EVK[e.kind].goal)||run[0]||L[0],pr=EVK[main.kind].goal&&+main.goal?Math.min(1,(+main.progress||0)/ +main.goal):null;
-  const X=2085,Y=995,s=VZ.ls||1,lab=main.kind==='donate'?'Spendenschiff':'Event-Schiff';
-  return `<g class="plot evship" onclick="openModal('events')" transform="translate(${X} ${Y})"><rect x="-110" y="-180" width="220" height="210" fill="transparent"/>
-   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="4.2s" repeatCount="indefinite"/>
+  const [X,Y]=EV_POS(TERRAIN),s=VZ.ls||1,ly=26+13*s+4,lab=main.kind==='donate'?'Spendenschiff':'Event-Schiff';
+  return `<g class="plot evship" onclick="openModal('events')" transform="translate(${X} ${Y})"><rect x="-104" y="-140" width="208" height="${ly+140+24*s}" fill="transparent"/>
+   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="4.2s" repeatCount="indefinite"/><g transform="scale(.86)">
     <ellipse cx="0" cy="18" rx="96" ry="12" fill="rgba(0,20,40,.35)"/>
     <path d="M-92 -6 L92 -6 L72 22 Q0 30 -74 22Z" fill="#6b3f22" stroke="#2e1a0c" stroke-width="2.5"/><path d="M-86 2 L86 2" stroke="#a8743f" stroke-width="3"/><path d="M-80 11 L78 11" stroke="#4a2a14" stroke-width="2"/>
     ${[-46,-14,18,50].map(x=>`<circle cx="${x}" cy="7" r="3.2" fill="#f2d68f" stroke="#2e1a0c"/>`).join('')}
@@ -8083,12 +8098,12 @@ function evShip(){if(!evOn()||!EV.list.length)return '';const L=EV.list.filter(e
     <text x="16" y="-64" font-size="30" text-anchor="middle">${EVK[main.kind].ic}</text>
     <path d="M2 -128 L32 -136 L24 -126 L32 -116 L2 -120Z" fill="#c0392b"><animate attributeName="d" values="M2 -128 L32 -136 L24 -126 L32 -116 L2 -120Z;M2 -128 L30 -132 L22 -124 L33 -114 L2 -120Z;M2 -128 L32 -136 L24 -126 L32 -116 L2 -120Z" dur="1.6s" repeatCount="indefinite"/></path>
     ${main.kind==='donate'?`<g transform="translate(-72 -14)"><rect x="-10" y="-14" width="20" height="14" fill="#8b5a2b" stroke="#2e1a0c"/><rect x="12" y="-10" width="16" height="10" fill="#9a9a9a" stroke="#333"/></g>`:''}
-   </g>
-   <g transform="translate(48 -150) scale(${s})"><rect x="-84" y="-13" width="168" height="${pr!=null?36:26}" rx="12" fill="rgba(14,11,8,.86)" stroke="${cl?'#ffd84a':'rgba(242,214,143,.55)'}" stroke-width="${cl?2.5:1.2}"/>
-    <text x="0" y="5" text-anchor="middle" fill="#f2d68f" font-size="14" font-weight="700">${EVK[main.kind].ic} ${lab}</text>
-    ${pr!=null?`<rect x="-70" y="11" width="140" height="6" rx="3" fill="rgba(255,255,255,.15)"/><rect x="-70" y="11" width="${Math.max(3,140*pr)}" height="6" rx="3" fill="${pr>=1?'#5fd36b':'#f0c75a'}"/>`:''}</g>
-   ${cl?`<g transform="translate(${48+80*s} -154) scale(${s})"><circle r="15" fill="#ffd84a" stroke="#6b4a10" stroke-width="2"><animate attributeName="r" values="14;17;14" dur="1.2s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#3a2600">!</text></g>`:''}
-   ${run.length>1?`<g transform="translate(${48-80*s} -154) scale(${s})"><circle r="13" fill="#3a78e8" stroke="#0c2050" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${run.length}</text></g>`:''}</g>`;}
+   </g></g>
+   <g transform="translate(0 ${ly}) scale(${s})"><rect x="-62" y="-13" width="124" height="${pr!=null?36:26}" rx="12" fill="rgba(14,11,8,.86)" stroke="${cl?'#ffd84a':'rgba(242,214,143,.55)'}" stroke-width="${cl?2.5:1.2}"/>
+    <text x="0" y="5" text-anchor="middle" fill="#f2d68f" font-size="14" font-weight="700">${lab}</text>
+    ${pr!=null?`<rect x="-50" y="11" width="100" height="6" rx="3" fill="rgba(255,255,255,.15)"/><rect x="-50" y="11" width="${Math.max(3,100*pr)}" height="6" rx="3" fill="${pr>=1?'#5fd36b':'#f0c75a'}"/>`:''}</g>
+   ${cl?`<g transform="translate(${72*s} ${ly-4*s}) scale(${s})"><circle r="15" fill="#ffd84a" stroke="#6b4a10" stroke-width="2"><animate attributeName="r" values="14;17;14" dur="1.2s" repeatCount="indefinite"/></circle><text y="6" text-anchor="middle" font-size="18" font-weight="900" fill="#3a2600">!</text></g>`:''}
+   ${run.length>1?`<g transform="translate(${-72*s} ${ly-4*s}) scale(${s})"><circle r="13" fill="#3a78e8" stroke="#0c2050" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${run.length}</text></g>`:''}</g>`;}
 function evCard(e){const K=EVK[e.kind],st=evState(e),t=Date.now(),s=evT(e.starts_at),en=evT(e.ends_at),b=e.reward&&e.reward.boost,p=evPay(e),bo=evBoostOf(e),bact=bo&&bo.from<=t&&bo.until>t;
   const tl=st==='soon'?`⏳ beginnt in ${evLeft(s-t)}`:st==='run'?`⌛ noch ${evLeft(en-t)}`:st==='done'?'✅ Ziel erreicht':st==='fail'?'❌ Ziel nicht erreicht':'🏁 beendet';
   const goal=K.goal?+e.goal:0,prog=+e.progress||0,pc=goal?Math.min(100,prog/goal*100):0;
