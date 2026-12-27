@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.26-11">
+<meta name="app-version" content="2026.12.27-1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -938,6 +938,7 @@ html.mob .hx2 .hxbox .slots,html.mob .hx2 .hxbox .slots.sm{grid-template-columns
 html.mob .mo .muted{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.mob .mo [style="font-size:13px"]{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px!important}
 @media (min-width:901px){.lbg{grid-template-columns:repeat(6,1fr)}.lbt.big{grid-column:1/-1}}.lbt{min-height:132px}html.mob .lbs .card{flex-wrap:nowrap!important;padding:8px 10px;margin-bottom:12px!important}html.mob .lbs>.muted{font-size:12.5px}html.mob .lbg{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 6px}html.mob .lbt{padding:9px 4px 8px;min-height:0;min-width:0}html.mob .lbt.big{grid-column:1/-1}html.mob .lbt b{font-size:12px;overflow-wrap:anywhere}html.mob .lbt .lbl{font-size:11px}html.mob .lbt .lbi{font-size:24px}
 @media (min-width:901px){#modal .sheet.itm{max-width:760px;width:760px}.cmpw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 10px}}
+.fillp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fillp .btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 2px;min-width:0;line-height:1.2}.fillp .btn>b{font-size:13px}.fillp small{font-size:11px;font-weight:600;white-space:nowrap}.fillp .fillco{margin:1px 0 0}
 .fillg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 10px}
 @media (max-height:920px) and (min-width:901px){#modal .sheet.itm{padding:16px 22px}#modal .cmpsel{margin:6px 0}#modal .itm table td,#modal .itm table th{padding-top:2px;padding-bottom:2px}}
 html.mob #modal>.sheet{padding:14px 14px 12px}html.mob #modal .itm>[style*="gap:14px"]{flex-wrap:nowrap!important}html.mob #modal .itm>[style*="gap:14px"]>div:first-child{width:62px!important;flex:none}html.mob #modal .itm .btn{padding:6px 10px;font-size:12.5px}html.mob #modal .itm table td,html.mob #modal .itm table th{padding-top:2px;padding-bottom:2px}
@@ -5485,12 +5486,15 @@ function renderVillage(){
 }
 
 /* ================= Top bar / nav ================= */
-const FILLRES=['wood','stone','iron','steel'],FILL_STEP=500,FILL_AE=5;
-const fillCost=n=>Math.ceil(n/FILL_STEP)*FILL_AE;
-function fillHtml(k){const c=cap(),cur=Math.floor(G.res[k]),free=Math.max(0,c-cur),ae=G.aether||0;
-  const opts=[500,2500,10000].filter(n=>n<free).map(n=>({n,lab:'+'+fmt(n)}));opts.push({n:free,lab:'Ganz auffüllen'});
-  return `<div class="fillrow ${UI.modal&&UI.modal.arg===k?'sel':''}"><div class="fillic">${resIcon(k).replace('<svg','<svg width="30" height="30"')}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${RESN[k]}</b><span class="muted" style="font-size:12.5px">${fmt(cur)} / ${fmt(c)}</span></div><div class="bar" style="margin:4px 0 6px"><i style="width:${Math.min(100,cur/c*100)}%"></i></div>
-    ${free<=0?'<span class="ok" style="font-size:13px">✔ Lager ist voll</span>':`<div style="display:flex;gap:6px;flex-wrap:wrap">${opts.map(o=>{const co=fillCost(o.n);return `<button class="btn sm ${o.n===free?'green':''}" ${ae<co?'disabled':''} onclick="act.fill('${k}',${o.n})">${o.lab} <span class="ci fillco">${aeIc(13)}<b>${co}</b></span></button>`;}).join('')}</div>`}</div></div>`;}
+const FILLRES=['wood','stone','iron','steel'];
+/* Auffüllen nach Anteil des Lagers; Preis: 10 % kosten FILL_LV Kristalle je Lagerstufe */
+const FILL_PC=[10,25,50,100],FILL_LV=1;const fillFull=()=>10*FILL_LV*Math.max(1,G.b.warehouse||0);
+const fillFree=k=>Math.max(0,cap()-Math.floor(G.res[k]));
+const fillN=(k,p)=>{const fr=fillFree(k);return p>=100?fr:Math.min(fr,Math.round(cap()*p/100));};
+const fillCost=n=>n>0?Math.max(1,Math.ceil(n/cap()*fillFull()-.01)):0;
+function fillHtml(k){const c=cap(),cur=Math.floor(G.res[k]),free=fillFree(k),ae=G.aether||0;
+  return `<div class="fillrow ${UI.modal&&UI.modal.arg===k?'sel':''}"><div class="fillic">${resIcon(k).replace('<svg','<svg width="30" height="30"')}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${RESN[k]}</b><span class="muted" style="font-size:12.5px">${fmt(cur)} / ${fmt(c)} · ${Math.min(100,Math.floor(cur/c*100))} %</span></div><div class="bar" style="margin:4px 0 6px"><i style="width:${Math.min(100,cur/c*100)}%"></i></div>
+    ${free<=0?'<span class="ok" style="font-size:13px">Lager ist voll</span>':`<div class="fillp">${FILL_PC.map(p=>{const n=fillN(k,p),co=fillCost(n),fit=p===100||n<free,ok=fit&&ae>=co;return `<button class="btn sm ${p===100?'green':''}" ${ok?'':'disabled'} title="${!fit?'So viel Platz ist nicht mehr frei':ae<co?'Nicht genug Aetherkristalle':`${fmt(n)} ${RESN[k]} für ${co} Aetherkristall${co===1?'':'e'}`}" onclick="act.fill('${k}',${p})"><b>${p===100?'Komplett':p+' %'}</b><small>${fit?'+'+fmt(n):'kein Platz'}</small>${fit?`<span class="ci fillco">${aeIc(13)}<b>${co}</b></span>`:''}</button>`;}).join('')}</div>`}</div></div>`;}
 function renderTop(){
   $('#res').innerHTML=RES.map(r=>{const fl=FILLRES.includes(r.k);return `<div class="rchip rk-${r.k} ${fl?'fillable':''}" id="rc-${r.k}" title="${r.n}${fl?' – Klick: Lager mit Aetherkristallen auffüllen':''}" ${fl?`onclick="openModal('fill','${r.k}')"`:''}><span class="rci">${resIcon(r.k)}</span><div class="rct"><div class="v"><span id="rv-${r.k}"></span><small id="rm-${r.k}"></small></div><div class="c" id="rr-${r.k}"></div></div>${fl?'<span class="fillb">'+kic('crate')+'</span>':''}<i class="f" id="rf-${r.k}"></i></div>`;}).join('')+`<div class="rchip ae" title="Aetherkristalle – beschleunigen den Gebäudeausbau. Gibt es selten bei Aufgaben (1 %) und bei jedem 5. Stufenaufstieg (5 Stück)."><span class="rci">${AE_ICON}</span><div class="rct"><div class="v" id="rv-ae"></div><div class="c">Aetherkristalle</div></div></div>`;
   renderMe();updateTop();
@@ -6058,7 +6062,7 @@ const act={
     toast(`${m.ic} ${h.name}: ${m.n} – ${T.boost?`+${Math.round(T.boost*100)} % alle Attribute${h.work?` und +${Math.round(T.boost*100)} % Produktion in ${B[h.work].n}`:''}`:statLines(it)} für ${fmtT(dur/1000)}`,'good');
     if(UI.modal)act.closeModal();renderScreen();renderTop();renderMe();save();},
   buyMeal(id){const m=MEAL[id];if(!m)return;if(mainHero().lvl<MEALT[m.t].lv)return toast(`Ab Heldenstufe ${MEALT[m.t].lv}.`,'bad');const idx=G.inv.indexOf(null);if(idx<0)return toast('Inventar voll.','bad');const c=mealPrice(m);if(!canPay(c))return toast('Nicht genug Rohstoffe.','bad');pay(c);G.inv[idx]=genMeal(id);toast(`${m.ic} ${m.n} gekauft – im Inventar.`,'good');renderScreen();updateTop();save();},
-  fill(k,n){if(!FILLRES.includes(k))return;const free=Math.max(0,cap()-Math.floor(G.res[k]));n=Math.min(n,free);if(n<=0)return toast('Das Lager ist bereits voll.','bad');const co=fillCost(n);if((G.aether||0)<co)return toast('Nicht genug Aetherkristalle.','bad');
+  fill(k,p){if(!FILLRES.includes(k)||!FILL_PC.includes(p))return;const n=fillN(k,p);if(n<=0)return toast('Das Lager ist bereits voll.','bad');const co=fillCost(n);if((G.aether||0)<co)return toast('Nicht genug Aetherkristalle.','bad');
     G.aether-=co;G.res[k]=Math.min(cap(),G.res[k]+n);toast(`📦 +${fmt(n)} ${RESN[k]} für ${co} Aetherkristalle`,'good');save();updateTop();renderModal();},
   assign(t,id){const h=heroById(id);if(!h||h.main||h.work||!B[t].prod)return;if(h.busy)return toast(`${h.name} ist gerade ${busyTxt(h)} und kann nicht arbeiten.`,'bad');G.work=G.work||{};G.work[t]=G.work[t]||[];if(G.work[t].length>=workSlots(t))return toast('Alle Arbeitsplätze sind belegt.','bad');G.work[t].push(id);h.work=t;toast(`🛠️ ${h.name} arbeitet jetzt in: ${B[t].n} (+${heroWorkBonus(h,t)}%)`,'good');renderModal();updateTop();save();},
   unassign(t,id){const h=heroById(id);G.work=G.work||{};G.work[t]=(G.work[t]||[]).filter(x=>x!==id);if(h){if(h.busy==='work')h.busy=null;h.work=null;}renderModal();if(UI.screen!=='village')renderScreen();updateTop();save();},
@@ -6432,10 +6436,10 @@ SCREENS.ranking=()=>{
   return sheet('Rangliste',tabs+body);
 };
 
-MODALS.fill=k=>`<div class="sheet" style="max-width:860px"><div class="sheet-head"><h2>📦 Lager auffüllen</h2><button class="x" onclick="act.closeModal()">✕</button></div>
-  <p class="muted" style="margin-top:0">Fülle dein Lager sofort mit Aetherkristallen auf: <b>${FILL_AE} Aetherkristalle pro ${fmt(FILL_STEP)}</b> Rohstoffe. Möglich für Holz, Stein, Eisen und Stahl – höchstens bis zur Lagergrenze.</p>
+MODALS.fill=k=>`<div class="sheet" style="max-width:860px"><div class="sheet-head"><h2>Lager auffüllen</h2><button class="x" onclick="act.closeModal()">✕</button></div>
+  <p class="muted" style="margin-top:0">Fülle 10 %, 25 %, 50 % oder alles, was in deinem Lager noch frei ist. Die Mengen wachsen mit deinem Lager (Platz je Rohstoff: <b>${fmt(cap())}</b>), 10 % kosten auf deiner Lagerstufe <b>${fillCost(Math.round(cap()/10))} ${aeIc(13)}</b>.</p>
   <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${aeIc(18)} <span style="flex:1;margin-left:6px">Deine Aetherkristalle</span><b style="color:#c9a6ff;font-size:17px">${fmt(G.aether||0)}</b></div>
-  <div class="fillg">${FILLRES.map(fillHtml).join('')}</div></div>`;
+  <div class="fillg">${[...FILLRES].sort((a,b)=>RESN[a].localeCompare(RESN[b],'de')).map(fillHtml).join('')}</div></div>`;
 /* ================= Hafen (Expeditionen + Beutezüge) ================= */
 const AREA_IC=n=>{const m=[[/wyrm|drache/,'🐉'],[/wolf/,'🐺'],[/bär/,'🐻'],[/basilisk|schlange/,'🐍'],[/geister|schiff/,'👻'],[/thron|könig/,'👑'],[/söldner|lager/,'⛺'],[/salz|mine|stollen|höhle|grotte/,'⛏️'],[/küste|strand|bucht|insel|bernstein/,'🏝️'],[/dorf|stadt|markt/,'🏘️'],[/dorn/,'🌿'],[/forst|wald|hain/,'🌲'],[/kloster|abtei|kapelle|kirche|ketzer/,'⛪'],[/moor|sumpf|marsch|morast/,'🐸'],[/burg|feste|festung|schloss/,'🏰'],[/berg|gipfel|pass|klippe|fels|schlucht/,'⛰️'],[/wüste|sand|dünen/,'🏜️'],[/eis|frost|gletscher|schnee/,'❄️'],[/vulkan|feuer|asche|glut/,'🌋'],[/tempel|heiligtum|schrein/,'🛕'],[/turm/,'🗼'],[/grab|gruft|friedhof|toten|hünen/,'⚰️'],[/meer|fjord|tiefe|riff|strudel|see/,'🌊'],[/ruine/,'🏚️'],[/stern|himmel|götter|gott/,'✨'],[/schatten|nacht|dunkel/,'🌑']];const s=n.toLowerCase();for(const [r,i] of m)if(r.test(s))return i;return '🗺️';};
 const bestPP=n=>partyPower(G.heroes.filter(x=>!x.busy).sort((a,b)=>power(b)-power(a)).slice(0,n).map(x=>x.id));
@@ -7044,6 +7048,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.27-1',t:'2026-12-27T10:00:00+01:00',sub:'Update: Lager nach Prozent auffüllen',body:[
+  ['Lager auffüllen',['Du füllst Holz, Stein, Eisen und Stahl jetzt um 10 %, 25 %, 50 % oder komplett auf. Die Mengen richten sich nach der Größe deines Lagers.','Neuer Preis: 10 % kosten 1 Aetherkristall je Lagerstufe, ein ganzes Lager also 10 je Stufe. Bei Lagerstufe 5 sind das 5 Kristalle für 10 % und 50 für alles. Teurer als bisher wird es nie.']]]},
  {v:'2026.12.26-11',t:'2026-12-26T23:00:00+01:00',sub:'Update: Turm-Meldung entfernt',body:[
   ['Turm der Schande',['Die Kurzmeldung über Aetherkristalle nach einer gewonnenen Etage wird nicht mehr angezeigt. Sie enthielt fälschlich einen langen Programmcode. Die Kristalle bekommst du weiterhin, sie stehen im Kampfergebnis.']]]},
  {v:'2026.12.26-10',t:'2026-12-26T19:30:00+01:00',sub:'Update: Frisuren passen zur Rüstung, neue Augen',body:[
@@ -7980,7 +7986,7 @@ Object.assign(act,{
 {const AEG={
   decoBuy:[id=>DECOM[id]&&!decoOwned(id)?DECOM[id].ae:0,id=>`das Dekostück „${DECOM[id].n}“ kaufen`],
   rentBoat:[id=>BOAT[id]&&BOAT[id].ae||0,id=>`das Boot „${BOAT[id].n}“ mieten`],
-  fill:[(k,n)=>{if(!FILLRES.includes(k))return 0;const fr=Math.max(0,cap()-Math.floor(G.res[k]));n=Math.min(n,fr);return n>0?fillCost(n):0;},(k,n)=>`das Lager mit ${RESN[k]} auffüllen`],
+  fill:[(k,p)=>FILLRES.includes(k)&&FILL_PC.includes(p)?fillCost(fillN(k,p)):0,(k,p)=>p===100?`das Lager komplett mit ${RESN[k]} aufzufüllen (+${fmt(fillN(k,p))})`:`${p} % des Lagers mit ${RESN[k]} zu füllen (+${fmt(fillN(k,p))})`],
   aeSpeed:[(t,all)=>{const c=G.cons.find(x=>x.type===t);if(!c)return 0;return all?aeCost(Math.max(0,(c.end-now())/1000)):1;},(t,all)=>all?`den Ausbau von „${B[t].n}“ sofort fertigstellen`:`den Ausbau von „${B[t].n}“ um 1 Stunde beschleunigen`],
   upgradeItem:[ref=>{const it=itemByRef(ref);return it&&!G.smith?(upCost(it).ae||0):0;},ref=>{const it=itemByRef(ref);return `„${it?it.name:'Gegenstand'}“ beim Schmied verbessern`;}],
   ahBuy:[id=>{const l=(UI.ahRes||[]).find(x=>x.id===id);return l&&ahCurOf(l)==='ae'?l.price:0;},id=>{const l=(UI.ahRes||[]).find(x=>x.id===id);return `„${l?l.item.name:'Gegenstand'}“ im Auktionshaus kaufen`;}],
