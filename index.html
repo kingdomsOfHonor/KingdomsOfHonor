@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.28-3">
+<meta name="app-version" content="2026.12.28-4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -7183,6 +7183,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.28-4',t:'2026-12-28T08:00:00+01:00',sub:'Update: Mehr tägliche Pass-Aufgaben',body:[
+  ['Pass',['Im Pass gibt es jetzt 6 tägliche Aufgaben statt 3. Jede bringt weiterhin 20 Passpunkte. Schon 5 davon ergeben eine ganze Passstufe.','Neu dabei sind Aufgaben wie Gegenstände finden, einen Bau abschließen, Gold ausgeben oder einen Edelstein sockeln.','Die zusätzlichen Aufgaben für heute kommen sofort dazu. Dein bisheriger Fortschritt bleibt.']]]},
  {v:'2026.12.28-3',t:'2026-12-28T07:45:00+01:00',sub:'Update: Fester Platz für den Händler',body:[
   ['Insel',['Der geheimnisvolle Händler hält mit seiner Kutsche jetzt immer an derselben Stelle: am Weg links von der Burg.']]]},
  {v:'2026.12.28-2',t:'2026-12-28T08:30:00+01:00',sub:'Update: Der geheimnisvolle Händler',body:[
@@ -8196,7 +8198,7 @@ const PASS_DEF=(()=>{const R=s=>s.split(' ').map(x=>{const [k,n]=x.split(':');re
 ;wood:3500 stone:3500|wood:4500 stone:4500;b30:1|b30:2;item2:1|item3:1;gold:4000|gold:5000;food2:2|aether:10;iron:2000|iron:2750;knowledge:400|knowledge:600;gem2:1|gem3:1;steel:800|steel:1200;aether:5|aether:10
 ;wood:4500 stone:4500|wood:6000 stone:6000;b30:2|b30:3;drink3:1|drink3:2;gold:5000|gold:6500;food3:1|aether:10;iron:3000|iron:4000;knowledge:500|knowledge:750;item2:1|item3:1;steel:1000|steel:1500;aether:5 gem3:1|aether:10 chest:1`.replace(/\n/g,'').split(';').map(x=>x.split('|').map(R));
  return {lv:L.length,pp:100,price:80,grow:5,
-  daily:{n:3,pp:20,list:T('exp:3 loot:2 dgn:2 twt:2 train:2 bstart:2 smith:1 sell:3 eat:1 login:1 goldin:1000 equip:1')},
+  daily:{n:6,pp:20,list:T('exp:3 loot:2 dgn:2 twt:2 train:2 bstart:2 smith:1 sell:3 eat:1 login:1 goldin:1000 equip:1 find:3 bdone:1 goldout:1500 gem:1')},
   weekly:{n:5,pp:50,list:T('exp:20 loot:12 dgn:10 boss:1 tww:5 bdone:8 train:10 smith:8 find:15 goldout:10000')},
   season:{pp:80,list:T('exp:150 loot:80 dgn:80 tww:35 bdone:40 lvl:5 findr:10 gem:5 smup:5 days:40')},
   free:L.map(x=>x[0]),ae:L.map(x=>x[1])};})();
@@ -8263,6 +8265,8 @@ function passSync(){if(!G||!G.heroes||!G.heroes.length||(typeof VISIT!=='undefin
   const ss=JSON.stringify(D.season);if(S.ss!==ss){const old=[...(S.s||[])];S.s=D.season.list.filter(q=>PTASK[q.t]).map(q=>{const i=old.findIndex(o=>(o.o||o.t)===q.t);const o=i>=0?old.splice(i,1)[0]:null;const e=passEntry(q);if(e.t!==q.t)e.o=q.t;if(o){e.c=o.c;if(o.d){e.d=1;e.n=o.n;}}return e;});S.sp=D.season.pp;S.ss=ss;ch=true;}
   if(!S.w||S.w.k!==wk){S.w={k:wk,pp:D.weekly.pp,l:wk<wn?passDraw(D.weekly.list,D.weekly.n):[]};ch=true;}
   if(!S.d||S.d.k!==today){S.d={k:today,pp:D.daily.pp,l:passDraw(D.daily.list,D.daily.n)};ch=true;if(S.ld!==today){S.ld=today;pEvt('days',1);}}
+  /* mehr tägliche Aufgaben im Pass eingestellt: heute gleich ergänzen, Fortschritt bleibt */
+  if(S.d.l.length<D.daily.n&&S.d.q!==D.daily.n){const h=new Set(S.d.l.map(e=>e.t));S.d.l=S.d.l.concat(passDraw(D.daily.list.filter(q=>!h.has(q.t)),D.daily.n-S.d.l.length));S.d.q=D.daily.n;ch=true;}
   /* Kampfberichte auswerten: Expeditionen, Beutezüge, Verlies, Turm, Funde */
   const nr=G.reports.filter(r=>r.id>(S.lr||0)&&r.kind!=='raid');if(nr.length){S.lr=Math.max(...nr.map(r=>r.id));nr.forEach(r=>{const k=r.kind||'exp';
     if(k==='exp'||k==='loot')pEvt(k,1);if(k==='dungeon'&&r.win){pEvt('dgn',1);if(/Boss$/.test(r.title||''))pEvt('boss',1);}if(k==='tower'){pEvt('twt',1);if(r.win)pEvt('tww',1);}
