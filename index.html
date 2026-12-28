@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.28-7">
+<meta name="app-version" content="2026.12.28-8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -5831,6 +5831,13 @@ function renderNav(){if(typeof socDock==='function')setTimeout(socDock,0);if(typ
    if(g&&!window.MOB){const r=$('#nav').querySelector(`[data-g="${g[0]}"]`).getBoundingClientRect(),w=nm.offsetWidth/2;nm.style.left=clamp(r.left+r.width/2,w+8,innerWidth-w-8)+'px';}}
 }
 /* Zeiten auf der Karte: Expeditionen, Beutezüge, Abklingzeit von Turm und Verlies */
+/* Gruppen der Leiste öffnen sich, sobald die Maus darauf steht (nur Maus, nicht Finger) */
+{let nT=0,nK=null,yA=0,yB=0,xB=-1;const still=()=>{const u=xB<0?null:document.elementFromPoint(xB,yB);if(!u||!u.closest)return false;if(u.closest('#navmore'))return true;const b=u.closest('#nav button');return b?b.dataset.g===UI.navMore:!!u.closest('#nav');};const sl=()=>yB<yA?420:130;document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;xB=e.clientX;if(e.clientY!==yB){yA=yB;yB=e.clientY;}},{passive:true,capture:true});const go=(k,ms)=>{if(nK===k&&nT)return;clearTimeout(nT);nK=k;nT=setTimeout(()=>{nT=0;if(typeof G==='undefined'||!G||(UI.navMore||0)===k||!k&&still())return;UI.navMore=k;UI.navHov=k;renderNav();},ms);},stop=()=>{clearTimeout(nT);nT=0;};
+ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||window.MOB)return;const t=e.target.closest?e.target:null;if(!t)return;
+  const b=t.closest('#nav button');if(b){const k=b.dataset.g;if(k&&!b.classList.contains('tlock')){if(UI.navMore===k)stop();else go(k,UI.navMore?sl():60);}else if(UI.navMore)go(0,sl());return;}
+  if(t.closest('#navmore,#nav')){stop();return;}
+  if(UI.navMore)go(0,420);else stop();});
+ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;xB=-1;if(UI.navMore)go(0,300);});}
 function mapTimers(t){const el=document.getElementById('maptm');if(!el)return;const L=[],vis=document.body.classList.contains('visiting');
   if(G&&!vis){[...G.exp].filter(e=>e.end>t).sort((a,b)=>isLoot(a)-isLoot(b)||a.end-b.end).forEach(e=>{const m=isLoot(e)?LOOTM.find(x=>x.k===e.lm):null,a=m?null:AREAS[e.area];
       L.push(m?['loot',resIcon(m.k),'Beutezug '+RESN[m.k],e.end,'Beutezug: '+RESN[m.k]]:['harbor',kic('harbor'),a?a.n:'Expedition',e.end,'Expedition: '+(a?a.n:'')]);});
@@ -7355,6 +7362,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.28-8',t:'2026-12-28T12:10:00+01:00',sub:'Update: Leiste öffnet sich von selbst',body:[
+  ['Navigation',['Am PC gehen Abenteuer, Ausbau, Handel und Mehr jetzt von selbst auf, sobald du mit der Maus darauf stehst. Der erste Klick entfällt.','Am Handy tippst du wie bisher.']]]},
  {v:'2026.12.28-7',t:'2026-12-28T12:00:00+01:00',sub:'Update: Zeiten auf der Karte',body:[
   ['Karte',['Unten links auf der Insel siehst du jetzt, wie lange Expeditionen und Beutezüge noch dauern und wann du wieder in den Turm der Schande und ins Verlies kannst.','Ein Klick auf eine Zeile öffnet den passenden Bereich. Ist die Zeit um, verschwindet die Zeile.']]]},
  {v:'2026.12.28-6',t:'2026-12-28T11:30:00+01:00',sub:'Update: Oberfläche im Stil des 12. Jahrhunderts',body:[
@@ -7626,7 +7635,7 @@ Object.assign(act,{
   chatToggle(v){UI.chatOpen=v==null?!UI.chatOpen:!!v;try{localStorage.setItem('kohChat',UI.chatOpen?'1':'0');}catch(e){}chatPop();socDock();if(UI.chatOpen)setTimeout(()=>{const i=document.getElementById('chin');if(i)i.focus();},30);},
   pinfo(name){if(!name)return;const k=name.toLowerCase();pinfoLoad(name);openModal('pinfo',name);},
   meOpen(){if(!G)return;if(UI.screen==='heroes'&&UI.hero===mainHero().id)return act.screen('village');UI.hero=mainHero().id;act.screen('heroes');},
-  navMoreT(k){UI.navMore=UI.navMore===k?0:k;renderNav();},
+  navMoreT(k){if(UI.navHov===k&&UI.navMore===k){UI.navHov=0;return;}UI.navHov=0;UI.navMore=UI.navMore===k?0:k;renderNav();},
   navTap(k){UI.navMore=0;if(UI.modal)act.closeModal();if(k!=='village'&&(UI.screen===k||(k==='loot'&&UI.screen==='harbor')||(k==='auction'&&UI.screen==='market')))return act.screen('village');act.screen(k);},
   async friendAdd(name){const {data,error}=await NET.sb.rpc('friend_request',{p_name:name});if(error)return toast(NET.err(error),'bad');
     toast(data==='accepted'?`👥 Du und ${name} seid jetzt Freunde!`:`👥 Freundschaftsanfrage an ${name} geschickt.`,'good');SOC.friends=null;pinfoLoad(name);},
