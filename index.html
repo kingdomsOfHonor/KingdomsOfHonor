@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.27-9">
+<meta name="app-version" content="2026.12.28-1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -7094,6 +7094,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.28-1',t:'2026-12-28T07:15:00+01:00',sub:'Update: Spendenschiff legt ab',body:[
+  ['Insel',['Das Spendenschiff verlässt die Insel, sobald die Belohnung des Events abgeschlossen ist: Du hast sie abgeholt und der Bonus ist abgelaufen. Beim nächsten Event legt es wieder an.']]]},
  {v:'2026.12.27-9',t:'2026-12-27T20:00:00+01:00',sub:'Update: Beutezüge übersichtlicher',body:[
   ['Beutezüge',['Jeder Beutezug zeigt jetzt zuerst den Rohstoff, den du holst: mit großem Symbol, eigener Farbe und Menge. Der Ort steht klein darunter.','Auch beim Planen und bei laufenden Beutezügen siehst du sofort, worum es geht.']]]},
  {v:'2026.12.27-8',t:'2026-12-27T19:45:00+01:00',sub:'Update: Mehr Ertrag auf hohen Stufen',body:[
@@ -8965,14 +8967,16 @@ function evPaySum(p){p=p||{};const o=[];for(const k in (p.res||{}))o.push(`${fmt
   for(const k in (p.gems||{}))if(GEMK.includes(k))o.push(`${p.gems[k]}× 💎 ${gemName(k)}`);for(const k in (p.runes||{}))if(RUNES[k])o.push(`${p.runes[k]}× ${RUNES[k].ic} ${RUNES[k].n}`);return o.join(' · ');}
 const evPay=e=>e.reward&&e.reward.payload&&Object.keys(e.reward.payload).length?e.reward.payload:null;
 function evState(e){const t=Date.now(),s=evT(e.starts_at),en=evT(e.ends_at);if(e.status==='cancelled')return 'cancel';if(t<s)return 'soon';if(e.status==='done')return 'done';if(t>en)return EVK[e.kind].goal?'fail':'over';return 'run';}
-function evClaimable(e){if(e.claimed||!evPay(e))return false;const st=evState(e);if(e.kind==='gift')return st==='run'||(st==='over'&&Date.now()<evT(e.ends_at)+3*864e5);return st==='done'&&(+e.mine||0)>=Math.max(1,+e.min_contrib||1);}
+function evClaimable(e){if(e.claimed||!evPay(e))return false;const st=evState(e);if(e.kind==='gift')return st==='run'||(st==='over'&&Date.now()<evT(e.ends_at)+3*864e5);return st==='done'&&(+e.mine||0)>=Math.max(1,+e.min_contrib||1)&&Date.now()<Math.max(evT(e.ends_at),e.completed_at?evT(e.completed_at):0)+3*864e5;}
+/* Schiff liegt nur am Steg, solange das Event läuft oder bevorsteht, eine Belohnung bereitliegt oder ihr Bonus noch wirkt */
+function evShown(e){const st=evState(e);if(st==='cancel')return false;if(st==='soon'||evClaimable(e))return true;if(st==='run')return e.kind!=='gift';const b=st==='done'&&evBoostOf(e);return !!b&&b.until>Date.now();}
 const evOn=()=>typeof NET!=='undefined'&&NET.on&&NET.user&&G;
 NET.loadEvents=async function(){if(!evOn())return;try{const {data,error}=await NET.sb.rpc('events_current');if(error)throw error;evSet(data||[]);}catch(e){}};
 function evSet(list){EV.list=list;EV.at=Date.now();
   const bs=list.map(evBoostOf).filter(Boolean);const old=JSON.stringify(G.evb||[]);G.evb=bs.filter(b=>b.until>Date.now());if(JSON.stringify(G.evb)!==old){updateTop();UI.dirty=true;}
   list.forEach(e=>{const st=evState(e);if(evClaimable(e)&&!EV.seen['c'+e.id]){EV.seen['c'+e.id]=1;toast(e.kind==='gift'?`🎁 ${e.title}: Am Event-Schiff wartet ein Geschenk auf dich!`:`🎉 Gemeinschaftsziel erreicht: „${e.title}“! Hol dir deine Belohnung am Event-Schiff.`,'good');}
     if(st==='done'&&!EV.seen['d'+e.id]&&e.reward&&e.reward.boost){EV.seen['d'+e.id]=1;}});
-  const sig=list.map(e=>[e.id,e.status,e.claimed?1:0,Math.floor((+e.progress||0)*20/Math.max(1,+e.goal||1)),evState(e)].join(':')).join('|');if(sig!==EV.sig){EV.sig=sig;if(typeof renderVillage==='function')try{renderVillage();}catch(e){}}
+  const sig=list.map(e=>[e.id,e.status,e.claimed?1:0,Math.floor((+e.progress||0)*20/Math.max(1,+e.goal||1)),evState(e),evShown(e)?1:0].join(':')).join('|');if(sig!==EV.sig){EV.sig=sig;if(typeof renderVillage==='function')try{renderVillage();}catch(e){}}
   if(UI.modal&&UI.modal.fn==='events')renderModal();}
 function evNote(k){if(!evOn())return;EV.q[k]=(EV.q[k]||0)+1;clearTimeout(EV.qt);EV.qt=setTimeout(evFlush,2500);}
 async function evFlush(){if(!evOn())return;let any=0;for(const k of Object.keys(EV.q)){const n=Math.min(60,EV.q[k]||0);if(!n)continue;EV.q[k]-=n;try{const {data}=await NET.sb.rpc('event_contribute',{p_kind:k,p_n:n});if(data>0)any=1;}catch(e){}}if(any)NET.loadEvents();}
@@ -8984,7 +8988,7 @@ async function evFlush(){if(!evOn())return;let any=0;for(const k of Object.keys(
 {const _c=finishCons;finishCons=function(c){const r=_c(c);evNote('build');return r;};}
 /* Liegeplatz des Event-Schiffs rechts am Steg */
 const EV_POS=T=>T&&T.pier2?[T.pier2[0]+106,T.pier2[1]+44]:[2168,930];
-function evShip(){if(!evOn()||!EV.list.length)return '';const L=EV.list.filter(e=>evState(e)!=='cancel');if(!L.length)return '';
+function evShip(){if(!evOn()||!EV.list.length)return '';const L=EV.list.filter(evShown);if(!L.length)return '';
   const run=L.filter(e=>evState(e)==='run'),cl=L.some(evClaimable),main=L.find(e=>e.kind==='donate'&&evState(e)==='run')||run.find(e=>EVK[e.kind].goal)||run[0]||L[0],pr=EVK[main.kind].goal&&+main.goal?Math.min(1,(+main.progress||0)/ +main.goal):null;
   const [X,Y]=EV_POS(TERRAIN),s=VZ.ls||1,ly=26+13*s+4,lab=main.kind==='donate'?'Spendenschiff':'Event-Schiff';
   return `<g class="plot evship" onclick="openModal('events')" transform="translate(${X} ${Y})"><rect x="-104" y="-140" width="208" height="${ly+140+24*s}" fill="transparent"/>
