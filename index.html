@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.29-4">
+<meta name="app-version" content="2026.12.29-5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -671,7 +671,7 @@ html.mob .mhs .sheet-head h2{font-size:15.5px;white-space:normal;line-height:1.1
 .rchip .fillb svg.kic{width:12px;height:12px;filter:none;display:block}
 .muslist{display:flex;flex-direction:column;gap:5px}.mustr{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.03)}.mustr.cur{border-color:rgba(242,214,143,.5);background:linear-gradient(90deg,rgba(242,214,143,.14),rgba(242,214,143,.03))}.mustr.off{opacity:.55}.mustr label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}.mustr input{accent-color:#f2c14e;width:16px;height:16px}.mustr .mn{color:var(--muted);font-size:12px;width:14px}.mustr .mt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mustr.cur .mt{color:var(--gold2)}.mustr .md{font-size:12px;color:var(--muted);min-width:60px;text-align:right;display:flex;align-items:center;gap:5px;justify-content:flex-end}
 .mpl{display:inline-flex;gap:2px;align-items:flex-end;height:11px}.mpl i{width:3px;background:#f2c14e;border-radius:1px;animation:mpl .9s ease-in-out infinite}.mpl i:nth-child(2){animation-delay:.3s}.mpl i:nth-child(3){animation-delay:.6s}@keyframes mpl{0%,100%{height:3px}50%{height:11px}}
-.upg.up.gm::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;background:linear-gradient(135deg,#bfe9ff,#3fa0e0);transform:rotate(45deg);border:1px solid #0c2740;border-radius:1px}
+.upg.gm::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;background:linear-gradient(135deg,#bfe9ff,#3fa0e0);transform:rotate(45deg);border:1px solid #0c2740;border-radius:1px}
 .nightl{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none}
 .nightl.nm{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(2,2,10,.55)),rgba(30,18,6,.5);opacity:var(--nl,0)}
 #intro .iart,#intro .iartsh{display:none}
@@ -1258,7 +1258,7 @@ html.mob #maptm{left:5px;bottom:5px;gap:2px}html.mob #maptm button{width:154px;f
 .hx2 .hxdoll .hxv .hv{height:calc(var(--sl)*5 + 62px)!important}
 html.mob .hx2 .hxdoll .hxv .hv{height:calc(var(--sl)*5 + 46px)!important}html.mob .hxkp{height:36px;gap:6px}html.mob .hxkp b{font-size:18px}html.mob .hxkp span{font-size:12px}
 .hxbuff{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.hxbuff:empty{display:none}.hxbuff .tag{margin:0;font-size:11.5px;white-space:nowrap}
-.upw .upg.eq{display:flex!important;align-items:center;justify-content:center;text-indent:0!important;padding:0!important}.upw .upg.eq::before,.upw .upg.eq::after{content:none!important;display:none!important}.upg.eq svg{width:12px;height:12px;display:block;margin:0!important;flex:none}
+.upw .upg.eq{display:flex!important;align-items:center;justify-content:center;text-indent:0!important;padding:0!important}.upw .upg.eq::before,.upw .upg.eq:not(.gm)::after{content:none!important;display:none!important}.gemhint{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:7px 10px;border-radius:9px;border:1px solid #4d86b0;background:rgba(63,160,224,.13);font-size:13px;line-height:1.4;overflow-wrap:anywhere}.gemhint svg{flex:none;margin-top:1px}.upg.eq svg{width:12px;height:12px;display:block;margin:0!important;flex:none}
 /* Offene Attributpunkte am Helden */
 .hbpts{position:absolute;left:2px;top:0;z-index:4;min-width:20px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#ffe08a,#dc9d24);border:1px solid #fff3c8;color:#2a1604;font:800 11.5px/1 Schreiber,serif;box-shadow:0 2px 6px rgba(0,0,0,.6);cursor:pointer;font-style:normal}
 .hbpts.bz{top:20px}.hxstrip .hbpts{left:0;height:15px;min-width:16px;padding:0 4px;font-size:10px}
@@ -5587,14 +5587,23 @@ function eqTargets(h,it){
 }
 /* ---- item comparison ---- */
 function powerWith(h,k,it){const c={...h,equip:{...h.equip,[k]:it}};return power(c);}
-const gStrip=it=>it&&it.gems&&it.gems.length&&it.bs?{...it,stats:{...it.bs}}:it;
-function powerWithB(h,k,it){return powerWith(h,k,gStrip(it));}
+/* Grundgegenstand: nur die Edelsteine abziehen, Verbesserungen vom Schmied bleiben */
+function gStrip(it){if(!it||!it.gems||!it.gems.length)return it;const st={...it.stats};it.gems.forEach(k=>{const g=gemStats(k);for(const s in g){st[s]=(st[s]||0)-g[s];if(st[s]<=0)delete st[s];}});return {...it,stats:st};}
+/* Kampfkraft nach Grundwerten: am ganzen Helden zählt kein Edelstein. So hat jede Ausrüstung genau einen Wert und zwei Gegenstände können nie abwechselnd „besser“ sein. */
+function powerWithB(h,k,it){const e={};for(const q in h.equip)e[q]=gStrip(h.equip[q]);e[k]=gStrip(it);return power({...h,equip:e});}
 function eqBlockNL(h,it){const b=eqBlock(h,it);return b&&/^Benötigt Stufe/.test(b)?'':b;}
 /* Vergleich ohne Stufengrenze: zeigt, ob ein (noch zu hoher) Gegenstand besser wäre */
-function bestSwapL(h,it){const tg=eqTargets(h,it);if(!tg.length||eqBlockNL(h,it))return null;let best=null;tg.forEach(k=>{const d=powerWithB(h,k,it)-powerWithB(h,k,h.equip[k]||null);if(!best||d>best.d)best={k,d};});return best;}
-function bestSwapB(h,it){const tg=eqTargets(h,it);if(!tg.length||eqBlock(h,it))return null;let best=null;tg.forEach(k=>{const d=powerWithB(h,k,it)-powerWithB(h,k,h.equip[k]||null);if(!best||d>best.d)best={k,d};});return best;}
-function bestSwap(h,it){const tg=eqTargets(h,it);if(!tg.length||eqBlock(h,it))return null;const p0=power(h);let best=null;tg.forEach(k=>{const d=powerWith(h,k,it)-p0;if(!best||d>best.d)best={k,d};});return best;}
-function upTag(h,it){if(!h||!it)return '';if(it.slot==='meal')return '<span class="upg eq" title="Mahlzeit"><svg viewBox="0 0 24 24" fill="none" stroke="#24170d" stroke-width="2.6" stroke-linecap="round"><path d="M8 3v18M4.500 3v5a3.500 3.500 0 0 0 7 0V3M17.500 21V3c-3 2-3.500 6-3 10h3"/></svg></span>';if(it.slot==='dice')return '<span class="upg eq" title="Einsetzbar">🎲</span>';const b=bestSwapB(h,it);if(!b){const bl=(it.ilvl||1)>(h.lvl||1)?bestSwapL(h,it):null;if(bl&&bl.d>0)return `<span class="upg up lv" title="+${bl.d} Kampfkraft – besser als die aktuelle Ausrüstung, anlegbar ab Stufe ${it.ilvl} (${esc(h.name)} ist Stufe ${h.lvl})">▲</span>`;return `<span class="upg no" title="${esc(eqBlock(h,it)||'Kann nicht angelegt werden')}">✕</span>`;}if(b.d>0)return `<span class="upg up" title="+${b.d} Kampfkraft">▲</span>`;if((it.gems||[]).length){const g=bestSwap(h,it);if(g&&g.d>0)return `<span class="upg up gm" title="+${g.d} Kampfkraft durch gesockelte Edelsteine">▲</span>`;}if(b.d<0)return `<span class="upg dn" title="${b.d} Kampfkraft">▼</span>`;return '<span class="upg eq">=</span>';}
+function swapB(h,it){const tg=eqTargets(h,it);if(!tg.length)return null;let best=null;tg.forEach(k=>{const d=powerWithB(h,k,it)-powerWithB(h,k,h.equip[k]||null);if(!best||d>best.d)best={k,d};});return best;}
+function bestSwapL(h,it){return eqBlockNL(h,it)?null:swapB(h,it);}
+function bestSwap(h,it){return eqBlock(h,it)?null:swapB(h,it);}
+const bestSwapB=bestSwap;
+/* Hinweis, wenn gesockelte Edelsteine das Ergebnis der Grundwerte umdrehen */
+function gemHint(h,k,it){const old=h.equip[k]||null,a=(it&&it.gems)||[],b=(old&&old.gems)||[];if(!old||old===it||!(a.length||b.length))return null;
+  const d=powerWithB(h,k,it)-powerWithB(h,k,old),g=powerWith(h,k,it)-power(h),nm=L=>{const c={};L.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).map(x=>(c[x]>1?c[x]+'× ':'')+gemName(x)).join(', ');};
+  if(g<0&&d>=0&&b.length)return {w:'old',g,t:`Mit ${b.length>1?'den Edelsteinen':'dem Edelstein'} „${nm(b)}“ ist „${old.name}“ (angelegt) um ${fmt(-g)} Kampfkraft besser.`};
+  if(g>0&&d<=0&&a.length)return {w:'new',g,t:`Mit ${a.length>1?'den Edelsteinen':'dem Edelstein'} „${nm(a)}“ ist „${it.name}“ um ${fmt(g)} Kampfkraft besser als „${old.name}“ (angelegt).`};
+  return null;}
+function upTag(h,it){if(!h||!it)return '';if(it.slot==='meal')return '<span class="upg eq" title="Mahlzeit"><svg viewBox="0 0 24 24" fill="none" stroke="#24170d" stroke-width="2.6" stroke-linecap="round"><path d="M8 3v18M4.500 3v5a3.500 3.500 0 0 0 7 0V3M17.500 21V3c-3 2-3.500 6-3 10h3"/></svg></span>';if(it.slot==='dice')return '<span class="upg eq" title="Einsetzbar">🎲</span>';const b=bestSwapB(h,it);if(!b){const bl=(it.ilvl||1)>(h.lvl||1)?bestSwapL(h,it):null;if(bl&&bl.d>0)return `<span class="upg up lv" title="+${bl.d} Kampfkraft – besser als die aktuelle Ausrüstung, anlegbar ab Stufe ${it.ilvl} (${esc(h.name)} ist Stufe ${h.lvl})">▲</span>`;return `<span class="upg no" title="${esc(eqBlock(h,it)||'Kann nicht angelegt werden')}">✕</span>`;}const gh=gemHint(h,b.k,it),gt=gh?' · 💎 '+esc(gh.t):'',gc=gh?' gm':'';if(b.d>0)return `<span class="upg up${gc}" title="+${b.d} Kampfkraft (Grundwerte)${gt}">▲</span>`;if(b.d<0)return `<span class="upg dn${gc}" title="${b.d} Kampfkraft (Grundwerte)${gt}">▼</span>`;return `<span class="upg eq${gc}" title="Gleich starke Grundwerte${gt}">=</span>`;}
 function cmpHtml(h,it){
   const tg=eqTargets(h,it),blk=eqBlock(h,it);
   if(!tg.length||blk)return `<div class="cmp"><div class="cmph">Vergleich mit ${esc(h.name)}</div><p class="warn" style="margin:4px 0">${blk||'Kann nicht angelegt werden.'}</p></div>`;
@@ -5603,7 +5612,8 @@ function cmpHtml(h,it){
     const rows=keys.map(s_=>{const a=old?old.stats[s_]||0:0,b=it.stats[s_]||0,df=b-a,u=SECPCT[s_]?' %':'';return `<tr><td>${STN[s_]}</td><td>${a?a+u:'–'}</td><td><b>${b?b+u:'–'}</b></td><td class="${df>0?'pos':df<0?'neg':''}">${df>0?'+'+df:df<0?df:'±0'}</td></tr>`;}).join('');
     return `<div class="cmp"><div class="cmph">${lab(k)} bei ${esc(h.name)}: ${old?`<b style="color:${RAR[old.rar].c}">${esc(old.name)}</b>`:'<span class="muted">leer</span>'} → <b style="color:${RAR[it.rar].c}">${esc(it.name)}</b></div>
       <table class="cmpt"><tr><th>Wert</th><th>Angelegt</th><th>Neu</th><th>Änderung</th></tr>${rows}</table>
-      <div class="cmpp">⚔ Kampfkraft (Grundwerte, ohne Edelsteine): ${p0} → <b>${p1}</b> <span class="${d>0?'pos':d<0?'neg':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'± 0'}</span>${it.set||(old&&old.set)?' <span class="muted">(inkl. Set-Bonus)</span>':''}</div></div>`;}).join('');}
+      <div class="cmpp">⚔ Kampfkraft (Grundwerte, ohne Edelsteine): ${p0} → <b>${p1}</b> <span class="${d>0?'pos':d<0?'neg':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'± 0'}</span>${it.set||(old&&old.set)?' <span class="muted">(inkl. Set-Bonus)</span>':''}</div>${gemHintHtml(h,k,it0)}</div>`;}).join('');}
+function gemHintHtml(h,k,it){const x=gemHint(h,k,it);if(!x)return '';const L=(x.w==='old'?h.equip[k]:it).gems;return `<div class="gemhint">${gemSvg(L[0],18)}<span>${esc(x.t)}</span></div>`;}
 function cmpPicker(fn){return `<div class="cmpsel"><span class="muted">Vergleichen mit:</span>${G.heroes.map(x=>`<button class="${(heroById(UI.hero)||mainHero()).id===x.id?'on':''}" onclick="UI.hero=${x.id};${fn}">${CLS[x.cls].ic} ${esc(x.name.split(' ')[0])}</button>`).join('')}</div>`;}
 function eqBlock(h,it){
   if((it.ilvl||1)>(h.lvl||1))return `Benötigt Stufe ${it.ilvl} – ${h.name} ist erst Stufe ${h.lvl}.`;
@@ -7048,7 +7058,7 @@ function renderTop(){
 }
 /* Wie viele Gegenstände im Inventar machen einen Helden stärker? (nur neu gerechnet, wenn sich etwas ändert) */
 const UPC={s:null,m:{}};
-function heroUps(){if(!G||!G.heroes)return {};const isg=it=>it?it.id+'.'+(it.up||0)+'.'+(it.gems||[]).length+(smithBusy(it)?'b':''):'-';
+function heroUps(){if(!G||!G.heroes)return {};const isg=it=>it?it.id+'.'+(it.up||0)+'.'+JSON.stringify(it.stats)+(it.gems||[]).join('_')+(smithBusy(it)?'b':''):'-';
   const sg=G.inv.map(isg).join()+'|'+G.heroes.map(h=>h.id+':'+h.lvl+':'+(h.pts||0)+':'+EQS.map(k=>isg(h.equip[k])).join()).join('|');if(UPC.s===sg)return UPC.m;
   const m={};G.heroes.forEach(h=>{let n=0,b=null;G.inv.forEach(it=>{if(!it||it.slot==='meal'||it.slot==='dice'||smithBusy(it))return;const x=bestSwapB(h,it);if(x&&x.d>0){n++;if(!b||x.d>b.d)b={it,d:x.d};}});if(n)m[h.id]={n,b};});
   UPC.s=sg;UPC.m=m;return m;}
@@ -7176,7 +7186,7 @@ const SCREENS={
     const mt=(k,ic,n,c)=>`<button class="${it_===k?'on':''}" onclick="UI.hxInv='${k}';renderScreen()">${HXIC[ic]}<b>${n}</b><small>${c}</small></button>`;
     const menu=`<div class="hxmenu">${mt('inv','bag','Inventar',used+'/'+G.inv.length)}${mt('gem','gem','Edelsteine',gn)}${mt('chest','chest','Truhen',cn)}<button onclick="openModal('decoinv')">${HXIC.deco}<b>Deko-Lager</b><small>${(G.decoInv||[]).length}</small></button><button onclick="UI.shT='scr';act.shopOpen()" title="Bauschriftrollen und Aethershop">${scrIc(SCRM.b10,26)}<b>Rollen</b><small>${scrAll()}</small></button></div>`;
     const invBody=it_==='gem'?gemInvHtml():it_==='chest'?chestInvHtml():
-      `<div class="hxsort">${invSortHtml()}${nUp&&!h.busy?`<button class="btn green sm" onclick="act.autoEquip()" title="Legt alle Gegenstände aus dem Inventar an, die ${esc(h.name)} stärker machen">✨ Beste anlegen (${nUp})</button>`:''}</div><div class="slots">${invL.slice(ipg*PZ,ipg*PZ+PZ).join('')}</div>${invBar}<p class="muted hxhint" title="Klick: vergleichen, anlegen, verkaufen · Doppelklick oder ⚡: sofort anlegen · auf einen Ausrüstungsplatz ziehen"><span class="upg up sm">▲</span> stärker <span class="upg up lv sm">▲</span> stärker, Stufe zu hoch <span class="upg dn sm">▼</span> schwächer <span class="upg no sm">✕</span> passt nicht</p>
+      `<div class="hxsort">${invSortHtml()}${nUp&&!h.busy?`<button class="btn green sm" onclick="act.autoEquip()" title="Legt alle Gegenstände aus dem Inventar an, deren Grundwerte für ${esc(h.name)} besser sind. Edelsteine zählen dabei nicht.">✨ Beste anlegen (${nUp})</button>`:''}</div><div class="slots">${invL.slice(ipg*PZ,ipg*PZ+PZ).join('')}</div>${invBar}<p class="muted hxhint" title="Klick: vergleichen, anlegen, verkaufen · Doppelklick oder ⚡: sofort anlegen · auf einen Ausrüstungsplatz ziehen"><span class="upg up sm">▲</span> stärker <span class="upg up lv sm">▲</span> stärker, Stufe zu hoch <span class="upg dn sm">▼</span> schwächer <span class="upg up gm sm">▲</span> Edelstein ändert das Ergebnis <span class="upg no sm">✕</span> passt nicht</p>
       ${junkHtml()}`;
     const infBody=inf==='sec'?secHtml(h)+`${setActive(h).map(({s:sid,n})=>`<div style="margin-top:6px;font-size:13px"><span class="tag" style="border-color:#3fd07f;color:#8ee6a9">🧩 ${SETS[sid].n} ${n}/${SETS[sid].p.length}</span> ${n>=2?`<b style="color:#8ee6a9">+${Math.round(SET_BON[n]*100)}%</b> auf die Set-Teile`:'<span class="muted">ab 2 Teilen aktiv</span>'}</div>`).join('')}`:inf==='opt'?`<div class="hxopt"><div class="muted" style="font-size:12.5px">${h.equip.armor?TOPS[h.equip.armor.look]||h.equip.armor.base:'Standard-Outfit: '+TOPS[CLS_OUT[h.cls].top]}</div>${h.equip.helmet?`<button class="btn ghost sm" style="margin-top:6px" onclick="act.toggleHelm(${h.id})">${h.hideHelm?'👁️ Helm anzeigen':'🙈 Helm ausblenden'}</button>`:''}${h.main?`<button class="btn ghost sm" style="margin-top:6px" onclick="act.custOpen()">✂️ Aussehen anpassen ${G.custUsed?`(${aeIc(12)} 10)`:'(1× kostenlos)'}</button>`:''}${h.skill?`<div style="margin-top:6px;font-size:13.5px;color:#e8c98a">${skillTxt(h)}${h.work?` · <button class="btn ghost sm" onclick="act.unassign('${h.work}',${h.id})">Von der Arbeit abziehen</button>`:` · <span class="muted">einsetzen über das Gebäude im Dorf</span>`}</div>`:''}${!h.main&&!h.busy?(UI.confirm==='dismiss'+h.id?`<div style="margin-top:8px">${(()=>{const its=Object.values(h.equip).filter(Boolean);return `<div class="dwarn"><b>⚠️ ${esc(h.name)} wirklich entlassen?</b><br>${its.length?`Alle angelegten Gegenstände verschwinden mit dem Helden und sind <b>für immer verloren</b> (${its.length} Stück):<div style="margin:4px 0">${its.map(it=>`<span style="color:${RAR[it.rar].c};font-weight:700">${esc(it.name)}</span>`).join(', ')}</div>Lege wertvolle Gegenstände vorher ab (Klick auf das Item → „Ablegen“).`:'Der Held trägt keine Gegenstände.'}</div>`;})()}<button class="btn red sm" onclick="act.dismiss(${h.id})">Ja, entlassen – Gegenstände gehen verloren</button> <button class="btn ghost sm" onclick="act.confirm(null)">Abbrechen</button></div>`:`<button class="btn ghost sm" style="margin-top:8px" onclick="act.confirm('dismiss${h.id}')">Entlassen</button>`):''}</div>`:attrHtml(h);
     return sheet('Helden & Inventar',`<div class="hx hx2" data-m="${hm}"><div class="hxstrip">${heroSlots().map(q=>q.h?`<button class="${q.h.id===h.id?'on':''}" onclick="act.selHero(${q.h.id})" title="${esc(q.h.name)}">${heroMed(q.h)}<small>${esc(q.h.name.split(' ')[0])}</small>${ptsBadge(q.h)}${upBadge(q.h)}</button>`:`<button class="${q.lock?'lock':'free'}" onclick="${q.lock?`toast('Freigeschaltet ab Stufe ${q.lock} deines Hauptcharakters.')`:`act.openB('tavern')`}">${heroMed(null,q.lock)}<small>${q.lock?`ab St. ${q.lock}`:'Frei'}</small></button>`).join('')}</div>
@@ -7591,14 +7601,14 @@ const act={
   selHero(id){UI.hero=id;UI.confirm=null;renderScreen();},
   invClick(i){clearTimeout(UI._ict);UI._ict=setTimeout(()=>openModal('item',i),240);},
   quickEquip(i){clearTimeout(UI._ict);if(UI.modal&&UI.modal.fn==='item')act.closeModal();const it=G.inv[i],h=heroById(UI.hero)||mainHero();if(!it)return;if(it.slot==='meal')return openModal('item',i);if(it.slot==='dice'){UI.dz=null;return openModal('dice',i);}if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');
-    const b=bestSwap(h,it);if(!b)return openModal('item',i);const p0=power(h);act.equip(i,b.k);const d=power(h)-p0;if(d)toast(`⚡ ${h.name} legt ${it.name} an (${d>0?'+':''}${d} Kampfkraft).`,d>0?'good':'');},
+    const b=bestSwap(h,it);if(!b)return openModal('item',i);const gh=gemHint(h,b.k,it);act.equip(i,b.k);if(b.d||gh)toast(`⚡ ${h.name} legt ${it.name} an (${b.d>0?'+':''}${b.d} Kampfkraft nach Grundwerten).${gh?' 💎 '+gh.t.replace(' (angelegt)',''):''}`,b.d>0?'good':'');},
   dropEquip(slot){const i=UI.dragInv;UI.dragInv=null;document.body.classList.remove('eqdrag');if(i==null)return;const it=G.inv[i],h=heroById(UI.hero)||mainHero();if(!it)return;if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');
     if(!eqTargets(h,it).includes(slot))return toast(`${it.name} passt nicht auf diesen Platz.`,'bad');{const bl=eqBlock(h,it);if(bl)return toast(bl,'bad');}act.equip(i,slot);},
-  autoEquip(){const h=heroById(UI.hero)||mainHero();if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');const p0=power(h);let n=0;
+  autoEquip(){const h=heroById(UI.hero)||mainHero();if(h.busy)return toast(`${h.name} ist gerade unterwegs.`,'bad');const p0=power(h),b0=powerWithB(h,'main',h.equip.main||null);let n=0;
     for(let g=0;g<40;g++){let best=null;G.inv.forEach((it,i)=>{if(!it||it.slot==='meal'||it.slot==='dice')return;const b=bestSwap(h,it);if(b&&b.d>0&&(!best||b.d>best.d))best={i,k:b.k,d:b.d};});if(!best)break;
       const it=G.inv[best.i];G.inv[best.i]=h.equip[best.k]||null;h.equip[best.k]=it;n++;}
     if(!n)return toast('Es gibt nichts Besseres im Inventar.');if(G.tut)G.tut.equip=1;
-    toast(`✨ ${h.name} legt ${n} Gegenstand${n>1?'e':''} an (+${power(h)-p0} Kampfkraft).`,'good');renderScreen();save();},
+    {const db=powerWithB(h,'main',h.equip.main||null)-b0,dg=power(h)-p0;toast(`✨ ${h.name} legt ${n} ${n>1?'Gegenstände':'Gegenstand'} an (+${fmt(db)} Kampfkraft nach Grundwerten).${dg<0?` 💎 Mit den bisherigen Edelsteinen waren es ${fmt(-dg)} Kampfkraft mehr. Sockle sie um, damit der Wechsel sich lohnt.`:''}`,'good');}renderScreen();save();},
   eqClick(s){openModal('eq',s);},
   goInv(){act.screen('heroes');},
   equip(i,to){
@@ -8630,6 +8640,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.29-5',t:'2026-12-29T15:00:00+01:00',sub:'Update: Gegenstände werden wieder richtig verglichen',body:[
+  ['Vergleich',['Ob ein Gegenstand besser ist, entscheiden jetzt überall nur noch seine Grundwerte. Edelsteine zählen dabei nicht mit, Verbesserungen vom Schmied schon.','Zwei Gegenstände werden nicht mehr abwechselnd als besser angezeigt.','Ist ein Gegenstand nur durch seine Edelsteine stärker, steht das als Hinweis dabei, mit dem Namen des Edelsteins. Am Pfeil erkennst du es an einem kleinen blauen Stein.']]]},
  {v:'2026.12.29-4',t:'2026-12-29T16:00:00+01:00',sub:'Update: Alle Gegenstände sehen jetzt viel echter aus',body:[
   ['Gegenstände',['Metall, Holz, Leder, Stoff, Knochen und Edelsteine haben jetzt echte Oberflächen mit Kratzern, Maserung, Falten und Spiegelungen.','In Fugen liegen Schatten, und Kanten sind sichtbar abgenutzt.','Fast alle bisherigen Helme, Schilde, Äxte, Kolben, Hämmer, Bögen, Armbrüste und Bücher haben neue, viel feinere Formen.']],
   ['Übersicht',['Stäbe zeigen im Inventar jetzt ihren Kopf und Bögen ihre ganze Form. So erkennst du sie leichter.','Werte und Namen deiner Gegenstände sind unverändert.']]]},
@@ -9567,7 +9579,7 @@ function tipHtml(it){if(!it||['gem','cos','rune','meal','dice'].includes(it.slot
   const lab=k==='off'?'Nebenhand':k==='ring1'?'Ring 1':k==='ring2'?'Ring 2':k==='main'?'Haupthand':EQN[k];
   const p0=powerWithB(h,k,old),p1=powerWithB(h,k,it),d=p1-p0,hasG=(it.gems||[]).length||(old&&(old.gems||[]).length);
   const right=old?tipPane(gStrip(old)):`<div class="tipane"><div class="tiimg" style="--rc:#555"><span style="font-size:34px;opacity:.5">∅</span></div><div class="tibody"><div class="tin muted">Platz ist leer</div><div class="tisub">Noch nichts angelegt</div></div></div>`;
-  const foot=(blk?`<div class="tifoot tdn">✕ ${blk}</div>`:`<div class="tifoot">⚔️ Kampfkraft von <b>${esc(h.name)}</b>: ${fmt(p0)} → <b>${fmt(p1)}</b> <span class="${d>0?'tdp':d<0?'tdn':'tde'}" style="font-weight:800">(${d>0?'+':''}${fmt(d)})</span></div>`)+(hasG&&!blk?(()=>{const q0=power(h),q1=powerWith(h,k,it),dg=q1-q0;return `<div class="tifoot" style="margin-top:4px">💎 Mit Edelsteinen: ${fmt(q0)} → <b>${fmt(q1)}</b> <span class="${dg>0?'tdp':dg<0?'tdn':'tde'}" style="font-weight:800">(${dg>0?'+':''}${fmt(dg)})</span></div>`;})():'')+`<div class="muted" style="font-size:11px;margin-top:4px">Vergleich der Grundwerte${hasG?' – die Zeile „Mit Edelsteinen“ rechnet gesockelte Edelsteine mit':''}</div>`;
+  const foot=(blk?`<div class="tifoot tdn">✕ ${blk}</div>`:`<div class="tifoot">⚔️ Kampfkraft von <b>${esc(h.name)}</b>: ${fmt(p0)} → <b>${fmt(p1)}</b> <span class="${d>0?'tdp':d<0?'tdn':'tde'}" style="font-weight:800">(${d>0?'+':''}${fmt(d)})</span></div>`)+(hasG&&!blk?(()=>{const q0=power(h),q1=powerWith(h,k,it),dg=q1-q0;return `<div class="tifoot" style="margin-top:4px">💎 Mit Edelsteinen: ${fmt(q0)} → <b>${fmt(q1)}</b> <span class="${dg>0?'tdp':dg<0?'tdn':'tde'}" style="font-weight:800">(${dg>0?'+':''}${fmt(dg)})</span></div>`;})():'')+(blk?'':gemHintHtml(h,k,it))+`<div class="muted" style="font-size:11px;margin-top:4px">Vergleich der Grundwerte${hasG?' – die Zeile „Mit Edelsteinen“ rechnet gesockelte Edelsteine mit':''}</div>`;
   return {c:1,h:`<div class="ticols"><div class="ticol"><div class="tilab">🔍 Dieser Gegenstand</div>${tipPane(gStrip(it),old?gStrip(old):null)}</div><div class="ticol tieqc"><div class="tilab">🛡️ Angelegt · ${esc(h.name.split(' ')[0])} · ${lab}</div>${right}</div></div>${foot}`};}
 (function(){if(typeof window==='undefined')return;let el=null,cur=null;const fine=()=>window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
   const box=()=>{if(!el){el=document.createElement('div');el.id='itip';document.body.appendChild(el);}return el;};
