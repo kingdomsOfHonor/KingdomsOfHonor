@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="app-version" content="2026.12.30-3">
+<meta name="app-version" content="2026.12.30-4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#18130d">
@@ -7788,7 +7788,7 @@ const MODALS={
     const col=ch>=.75?'#8ed26a':ch>=.4?'#f0c75a':'#ff8f78';
     return `<div class="sheet wide"><div class="sheet-head"><h2>Expedition: ${a.n}</h2><button class="x" onclick="act.closeModal()">✕</button></div><div class="expinfo"><div class="exic">${AREA_IC(a.n)}<span>${ai+1}</span></div><div style="flex:1;min-width:220px"><p style="margin:0 0 4px">${a.d}</p><div class="muted" style="font-size:13px">Gegner: <b>${a.e}</b> · Anführer: <b>${FOES[ai][1]}</b> · empfohlen ab ca. Heldenstufe ${a.lv}</div></div><div class="foe2">${foePic(FOES[ai][0],"md")}${foePic(FOES[ai][1],"md boss")}</div></div>
      <div class="expstats"><div><span>⏳ Dauer</span><b>${fmtT(a.t*durMult())}</b>${boatOn()?`<small>inkl. ${boatOn().n} −${Math.round(boatF()*100)} %</small>`:''}</div><div><span>⚔️ Erforderte Kampfkraft</span><b>${fmt(a.p)}</b><small>deine Gruppe: <b style="color:${pp>=a.p?'#8ed26a':'#ff8f78'}">${fmt(pp)}</b></small></div><div><span>🎯 Gewinnchance</span><b style="color:${UI.sel.length?col:'var(--muted)'}">${UI.sel.length?Math.round(ch*100)+' %':'–'}</b><small>${UI.sel.length?`${UI.sel.length} Held${UI.sel.length>1?'en':''} gewählt`:'Wähle Helden aus'}</small></div><div><span>🎁 Beute</span><b>~${fmt(a.gold)} Gold</b><small>${a.xp} EP pro Held · Ausrüstung</small></div></div>
-     <h4>🛡️ Heldenauswahl <span class="muted" style="font-weight:400;font-size:13px">· bis zu 4 Helden, verschiedene Klassen geben Bonus</span></h4><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px">${list}</div><div class="card" style="margin-top:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div>Gruppenkraft: <b>${fmt(pp)}</b> / ${fmt(a.p)}</div><div>Erfolgschance: <b style="color:${col};font-size:20px">${Math.round(ch*100)}%</b></div><button class="btn green" style="margin-left:auto" ${UI.sel.length?'':'disabled'} onclick="act.sail(${ai})">⛵ Segel setzen</button></div></div>`;
+     <h4>🛡️ Heldenauswahl <span class="muted" style="font-weight:400;font-size:13px">· die stärkste freie Gruppe ist vorausgewählt, bis zu 4 Helden</span></h4><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px">${list}</div><div class="card" style="margin-top:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div>Gruppenkraft: <b>${fmt(pp)}</b> / ${fmt(a.p)}</div><div>Erfolgschance: <b style="color:${col};font-size:20px">${Math.round(ch*100)}%</b></div><button class="btn green" style="margin-left:auto" ${UI.sel.length?'':'disabled'} onclick="act.sail(${ai})">⛵ Segel setzen</button></div></div>`;
   },
   dparty(di){
     const D=DUNG[di],st=dState()[di],k=st.p,boss=k===9,fo=boss?D.boss:D.foes[Math.floor(k/3)],P=dFoeP(di,k);
@@ -7888,7 +7888,7 @@ const act={
     pay(c);G.heroes.push(h);G.tavern.offers.splice(i,1);toast(`🍺 ${h.name} schließt sich dir an!`,'good');renderScreen();save();
   },
   refreshTavern(){if(!G.b.tavern||!payReroll('tav'))return;genOffers();toast('🍺 Neue Gäste betreten die Taverne.');renderScreen();updateTop();save();},
-  planExp(i){UI.sel=[];openModal('party',i);},
+  planExp(i){UI.sel=bestParty(4);openModal('party',i);},
   togglePick(id){const k=UI.sel.indexOf(id);if(k>=0)UI.sel.splice(k,1);else if(UI.sel.length<4)UI.sel.push(id);renderModal();},
   sail(ai){
     const maxE=2;if(shipExp().length>=maxE)return toast('Alle Schiffe sind auf See.','bad');
@@ -8295,7 +8295,11 @@ MODALS.fill=k=>`<div class="sheet" style="max-width:860px"><div class="sheet-hea
   <div class="fillg">${[...FILLRES].sort((a,b)=>RESN[a].localeCompare(RESN[b],'de')).map(fillHtml).join('')}</div></div>`;
 /* ================= Hafen (Expeditionen + Beutezüge) ================= */
 const AREA_IC=n=>{const m=[[/wyrm|drache/,'🐉'],[/wolf/,'🐺'],[/bär/,'🐻'],[/basilisk|schlange/,'🐍'],[/geister|schiff/,'👻'],[/thron|könig/,'👑'],[/söldner|lager/,'⛺'],[/salz|mine|stollen|höhle|grotte/,'⛏️'],[/küste|strand|bucht|insel|bernstein/,'🏝️'],[/dorf|stadt|markt/,'🏘️'],[/dorn/,'🌿'],[/forst|wald|hain/,'🌲'],[/kloster|abtei|kapelle|kirche|ketzer/,'⛪'],[/moor|sumpf|marsch|morast/,'🐸'],[/burg|feste|festung|schloss/,'🏰'],[/berg|gipfel|pass|klippe|fels|schlucht/,'⛰️'],[/wüste|sand|dünen/,'🏜️'],[/eis|frost|gletscher|schnee/,'❄️'],[/vulkan|feuer|asche|glut/,'🌋'],[/tempel|heiligtum|schrein/,'🛕'],[/turm/,'🗼'],[/grab|gruft|friedhof|toten|hünen/,'⚰️'],[/meer|fjord|tiefe|riff|strudel|see/,'🌊'],[/ruine/,'🏚️'],[/stern|himmel|götter|gott/,'✨'],[/schatten|nacht|dunkel/,'🌑']];const s=n.toLowerCase();for(const [r,i] of m)if(r.test(s))return i;return '🗺️';};
-const bestPP=n=>partyPower(G.heroes.filter(x=>!x.busy).sort((a,b)=>power(b)-power(a)).slice(0,n).map(x=>x.id));
+/* Stärkste Gruppe aus höchstens n freien Helden, Klassenbonus eingerechnet: alle Kombinationen vergleichen */
+function bestParty(n){const L=G.heroes.filter(x=>!x.busy).map(h=>({id:h.id,c:h.cls,p:power(h)})).sort((a,b)=>b.p-a.p);let top=[],bp=-1;
+  const go=(i,S,p)=>{if(S.length){const v=p*(1+.06*(new Set(S.map(x=>x.c)).size-1));if(v>bp+1e-6){bp=v;top=S.slice();}}if(S.length>=n)return;for(let k=i;k<L.length;k++){S.push(L[k]);go(k+1,S,p+L[k].p);S.pop();}};
+  go(0,[],0);return top.map(x=>x.id);}
+const bestPP=n=>partyPower(bestParty(n));
 const chCol=c=>c>=.8?'#7fd36a':c>=.5?'#f0c75a':'#ff8f78';
 const chCol4=c=>{const p=Math.round(c*100);return p<=50?'#e0473a':p<=75?'#f0c75a':p<=95?'#a9d84c':'#22963a';};
 function hbRun(e){const loot=isLoot(e),m=loot?LOOTM.find(x=>x.k===e.lm):null,a=loot?null:AREAS[e.area];
@@ -8907,6 +8911,8 @@ async function mrSend(){if(MRbusy||!NET.sb)return;const L=mrSet();if(!L.size)ret
   mrStore();MRbusy=false;}
 /* ================= Post vom Spielteam: Was ist neu? ================= */
 const NEWS=[
+ {v:'2026.12.30-4',t:'2026-12-30T17:30:00+01:00',sub:'Update: Beste Helden für Expeditionen vorausgewählt',body:[
+  ['Expeditionen',['Planst du eine Expedition, ist die stärkste Gruppe aus deinen freien Helden schon ausgewählt. Du kannst sie wie bisher ändern.']]]},
  {v:'2026.12.30-3',t:'2026-12-30T11:30:00+01:00',sub:'Update: Händlerware mit allen Helden vergleichen',body:[
   ['Geheimnisvoller Händler',['Bei jedem Gegenstand siehst du jetzt sofort für alle deine Helden, ob er besser oder schlechter ist als ihre Ausrüstung.','Ein Klick auf den Gegenstand zeigt alle Helden untereinander. Wähle einen Helden, um die Werte im Einzelnen zu sehen.','Der Händler bietet zusätzlich drei Gegenstände für deine Helden mit niedrigerer Stufe an.']]]},
  {v:'2026.12.30-2',t:'2026-12-30T11:00:00+01:00',sub:'Update: Expeditionen beschleunigen, Beutezüge planen',body:[
